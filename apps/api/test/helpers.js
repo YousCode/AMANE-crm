@@ -7,6 +7,10 @@ import { setDb } from '../src/lib/db.js';
 import { setClock } from '../src/lib/clock.js';
 import { drain } from '../src/lib/background.js';
 import { createApp } from '../src/app.js';
+import { setIaDebounce } from '../src/lib/whatsapp.js';
+
+// Pas d'attente de rafale pour l'assistant en test (test/assistant.test.js la règle lui-même).
+setIaDebounce(0);
 
 export const api = await createApp({ fake: false, webDist: '/nonexistent', siteDir: '/nonexistent', crmFile: null });
 export const PORT = await api.listen(0, '127.0.0.1');

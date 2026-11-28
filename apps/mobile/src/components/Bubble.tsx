@@ -95,7 +95,7 @@ export function Bubble({ m, quoted, testID }: { m: Message; quoted?: Message | n
         ) : null}
         {out && m.translation && m.translation !== m.text ? <Text style={{ fontFamily: FONT.ui, fontSize: 12.5, color: fg, opacity: 0.65 }}>{m.translation}</Text> : null}
         <View style={{ flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', gap: 5, marginTop: 1 }}>
-          {auto ? <Text style={{ fontFamily: FONT.mono, fontSize: 10, color: fg, opacity: 0.6 }}>Réponse automatique ·</Text> : by ? <Text style={{ fontFamily: FONT.mono, fontSize: 10, color: fg, opacity: 0.6 }}>{by} ·</Text> : null}
+          {auto ? <Text style={{ fontFamily: FONT.mono, fontSize: 10, color: fg, opacity: 0.6 }}>{m.by === 'ia' ? 'Assistant IA' : 'Réponse automatique'} ·</Text> : by ? <Text style={{ fontFamily: FONT.mono, fontSize: 10, color: fg, opacity: 0.6 }}>{by} ·</Text> : null}
           <Text style={{ fontFamily: FONT.mono, fontSize: 10, color: fg, opacity: 0.6 }}>{fmtTime(parseDate(m.at))}</Text>
           {tk ? <Text accessibilityLabel={TICK_L[m.status] || 'Envoyé'} style={{ fontFamily: FONT.mono, fontSize: 10, color: tk[1] === 'read' ? c.accent : tk[1] === 'fail' ? c.bad : fg, opacity: tk[1] === 'read' || tk[1] === 'fail' ? 1 : 0.6 }}>{tk[0]}</Text> : null}
         </View>
