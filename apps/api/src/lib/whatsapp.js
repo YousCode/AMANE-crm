@@ -9,6 +9,7 @@ import { normPhone } from './phone.js';
 import { detectLang, langFromPhone, guessService } from './lang.js';
 import { effectiveReglages, autoReplyText } from './autoreply.js';
 import { aiConfigured, extractRequest } from './ai.js';
+import { draftReply } from './agent.js';
 import { translateCached } from './translate.js';
 import { downloadInboundMedia, uploadToMeta, toBuffer, GRAPH_BASE as MEDIA_GRAPH_BASE } from './media.js';
 import { transcribeConfigured, transcribeMessage } from './transcribe.js';
@@ -155,7 +156,7 @@ export async function recordOutgoing(db, { convId, id, type, text, by, template,
   if (extra) Object.assign(doc, extra);
   try { await db.collection('messages').insertOne(doc); } catch (e) { if (!isDuplicate(e)) throw e; }
   const set = { lastAt: at, lastText: String(text).slice(0, 200), lastDir: 'out', lastOutAt: at, updatedAt: at, updatedBy: by };
-  if (by !== 'auto' && by !== 'rappel') set.lastHumanOutAt = at; // une réponse automatique ne « répond » pas au client
+  if (by !== 'auto' && by !== 'rappel' && by !== 'ia') set.lastHumanOutAt = at; // une réponse automatique ne « répond » pas au client
   await db.collection('conversations').updateOne({ _id: convId }, { $set: set });
   emit('message', { message: toApi(doc) });
   await emitConversation(db, convId);
@@ -424,6 +425,15 @@ async function autoReply(db, ctx) {
   if (!waConfigured()) return { skipped: 'whatsapp_off' };
   const reglages = await getReglages(db);
   if (!reglages.autoReply) return { skipped: 'desactive' };
+  if (reglages.reponseIA && aiConfigured()) {
+    const r = await iaReply(db, ctx, reglages);
+    if (!r.fallback) return r;
+  }
+  return fixedReply(db, ctx, reglages);
+}
+
+/** Accusé de réception fixe (jour / nuit), au plus un toutes les 12 h. Aussi le repli quand l'IA échoue. */
+async function fixedReply(db, ctx, reglages) {
   const convCol = db.collection('conversations');
   const t = now();
   const cutoff = new Date(t - AUTO_REPLY_GAP_MS).toISOString();
@@ -436,7 +446,7 @@ async function autoReply(db, ctx) {
   if (!claimed) {
     const fixed = await convCol.updateOne({ _id: ctx.phone, lastOutAt: { $exists: false } }, { $set: { lastOutAt: '' } });
     if (!fixed.matchedCount) return { skipped: 'deja_repondu' };
-    return autoReply(db, ctx);
+    return fixedReply(db, ctx, reglages);
   }
   const { text, moment } = autoReplyText({ lang: ctx.lang, profileName: ctx.profileName, ms: t, reglages });
   try {
@@ -448,6 +458,101 @@ async function autoReply(db, ctx) {
     console.error('[amane] réponse automatique impossible', e && e.message);
     return { error: e && e.message };
   }
+}
+
+export const IA_LOCK_MS = 30 * 1000;
+// Un client écrit souvent en plusieurs messages d'affilée : l'assistant attend un instant avant de lire la conversation.
+let iaDebounceMs = 3000;
+export const setIaDebounce = (ms) => { iaDebounceMs = ms; };
+
+/**
+ * L'assistant répond lui-même (src/lib/agent.js), tant que l'équipe n'a pas écrit au client depuis 12 h,
+ * dans la limite de `iaMax` réponses, et jusqu'à ce que la demande soit complète ou confiée à l'équipe.
+ * Une rafale de messages ne reçoit qu'une réponse : un verrou par conversation, et celui qui le tient
+ * recommence si un message est arrivé pendant qu'il rédigeait.
+ * Renvoie { fallback: true } si l'IA a échoué : le texte fixe prend alors le relais.
+ */
+async function iaReply(db, ctx, reglages) {
+  const convCol = db.collection('conversations');
+  const msgCol = db.collection('messages');
+  let result = { skipped: 'rien' };
+  for (let round = 0; round < 3; round++) {
+    const t = now();
+    const conv = await convCol.findOne({ _id: ctx.phone });
+    if (!conv) return { skipped: 'conversation' };
+    const humanAt = conv.lastHumanOutAt ? Date.parse(conv.lastHumanOutAt) : 0;
+    if (humanAt && t - humanAt < AUTO_REPLY_GAP_MS) return { skipped: 'equipe' };
+    const since = new Date(Math.max(humanAt, t - WINDOW_MS)).toISOString();
+    if (conv.iaFin && conv.iaFin > since) return { skipped: 'transmis' };
+
+    const nowS = new Date(t).toISOString();
+    const got = await convCol.findOneAndUpdate(
+      { _id: ctx.phone, $or: [{ iaLock: { $exists: false } }, { iaLock: { $lt: nowS } }] },
+      { $set: { iaLock: new Date(t + IA_LOCK_MS).toISOString() } },
+    );
+    if (!got) return round === 0 ? { skipped: 'en_cours' } : result;
+    // Messages reçus (hors réactions) : sert à savoir s'il reste un message sans réponse de l'assistant.
+    const inFilter = { convId: ctx.phone, dir: 'in', type: { $ne: 'reaction' } };
+    let inCount = 0;
+    try {
+      if (round === 0 && iaDebounceMs > 0) await new Promise((r) => setTimeout(r, iaDebounceMs));
+      inCount = await msgCol.countDocuments(inFilter);
+      if (inCount <= (conv.iaSeen || 0)) return round === 0 ? { skipped: 'deja_repondu' } : result;
+      const sent = await msgCol.countDocuments({ convId: ctx.phone, dir: 'out', by: 'ia', at: { $gt: since } });
+      if (sent >= reglages.iaMax) return { skipped: 'plafond' };
+      const recent = await msgCol.find({ convId: ctx.phone, dir: { $in: ['in', 'out'] } }, { sort: { at: -1 }, limit: 12 }).toArray();
+      const transcript = recent.reverse().map((m) => ({
+        dir: m.dir,
+        by: m.by,
+        text: m.text || m.transcript || (m.media ? `[${m.type === 'audio' ? 'message vocal' : m.type}]` : ''),
+      }));
+      const premier = (await msgCol.countDocuments({ convId: ctx.phone, dir: 'out', by: 'ia' })) === 0;
+      let x;
+      try {
+        x = await draftReply({ nom: ctx.profileName || (ctx.client && ctx.client.nom), lang: conv.lang || ctx.lang, transcript, premier, ms: t, reglages });
+      } catch (e) {
+        console.error('[amane] assistant IA indisponible, texte fixe', e && (e.code || e.message));
+        return { fallback: true, error: e && (e.code || e.message) };
+      }
+      // L'équipe a pu écrire pendant la rédaction : elle a la main.
+      const again = await convCol.findOne({ _id: ctx.phone }, { projection: { lastHumanOutAt: 1 } });
+      if (again && again.lastHumanOutAt && again.lastHumanOutAt !== conv.lastHumanOutAt) return { skipped: 'equipe' };
+      let id;
+      try {
+        id = await graphSend(textPayload(ctx.phone, x.reponse), { timeoutMs: 4000 });
+      } catch (e) {
+        console.error('[amane] réponse de l’assistant impossible', e && e.message);
+        return { error: e && e.message };
+      }
+      await recordOutgoing(db, { convId: ctx.phone, id, type: 'text', text: x.reponse, by: 'ia', extra: { iaEtat: x.etat } });
+      await convCol.updateOne({ _id: ctx.phone }, { $set: { iaSeen: inCount } });
+      result = { sent: id, etat: x.etat };
+      if (x.etat !== 'continuer') {
+        const at = nowIso();
+        await convCol.updateOne({ _id: ctx.phone }, { $set: { iaFin: at, iaEtat: x.etat, iaRaison: x.raison, updatedAt: at, updatedBy: 'ia' } });
+        await recordNote(db, {
+          convId: ctx.phone,
+          by: 'ia',
+          missionId: ctx.mission && ctx.mission._id,
+          text: `Assistant : ${x.etat === 'equipe' ? 'à reprendre par l’équipe' : 'demande complète, proposition à envoyer'}${x.raison ? ' — ' + x.raison : ''}`,
+        });
+        if (x.etat === 'equipe') {
+          const nom = (ctx.client && ctx.client.nom) || ctx.profileName || '+' + ctx.phone;
+          await sendTeamAlert(db, {
+            who: (ctx.mission && ctx.mission.responsable) || 'amel',
+            texte: `Amane — ${nom} (+${ctx.phone}) attend une réponse de l’équipe sur WhatsApp : ${x.raison || shortTitle(ctx.text)}`,
+            params: [nom, shortTitle(x.raison || ctx.text)],
+          }).catch((e) => console.error('[amane] alerte équipe impossible', e && e.message));
+        }
+        return result;
+      }
+    } finally {
+      await convCol.updateOne({ _id: ctx.phone }, { $unset: { iaLock: '' } });
+    }
+    // Un message est-il arrivé pendant la rédaction ? Alors on répond aussi à celui-là.
+    if ((await msgCol.countDocuments(inFilter)) <= inCount) return result;
+  }
+  return result;
 }
 
 /** Traduction vers le français du message reçu (message.translation). */

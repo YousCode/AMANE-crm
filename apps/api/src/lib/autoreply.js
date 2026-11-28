@@ -1,11 +1,15 @@
 // Réponse automatique WhatsApp : textes par défaut (@amane/shared), horaires (Europe/Paris), prénom.
-// Jamais de prix ni d'engagement : seulement un accusé de réception personnel.
+// Texte fixe : un accusé de réception personnel (repli de l'assistant IA, src/lib/agent.js). Jamais de prix ni d'engagement.
 import { DICT, WA_LANGS, firstName as sharedFirstName, fillVars } from '@amane/shared';
 
 export const DEFAULT_TEXTES = Object.fromEntries(WA_LANGS.map((L) => [L, { jour: DICT[L]['auto.jour'], nuit: DICT[L]['auto.nuit'] }]));
 
 export const DEFAULT_REGLAGES = {
   autoReply: true,
+  // L'assistant (Claude) rédige lui-même les réponses quand une clé IA est configurée ; sinon, texte fixe.
+  reponseIA: true,
+  // Au plus tant de réponses de l'assistant d'affilée, sans message de l'équipe : ensuite, il se tait.
+  iaMax: 4,
   horaires: { debut: '09:00', fin: '21:00' },
   fuseau: 'Europe/Paris',
   textes: DEFAULT_TEXTES,
@@ -27,8 +31,11 @@ export function effectiveReglages(doc) {
   }
   let fuseau = typeof d.fuseau === 'string' && d.fuseau ? d.fuseau : 'Europe/Paris';
   try { new Intl.DateTimeFormat('fr-FR', { timeZone: fuseau }); } catch { fuseau = 'Europe/Paris'; }
+  const iaMax = Number.isInteger(d.iaMax) ? Math.min(10, Math.max(1, d.iaMax)) : DEFAULT_REGLAGES.iaMax;
   return {
     autoReply: d.autoReply !== false,
+    reponseIA: d.reponseIA !== false,
+    iaMax,
     horaires: {
       debut: HM_RE.test(h.debut || '') ? h.debut : '09:00',
       fin: HM_RE.test(h.fin || '') ? h.fin : '21:00',

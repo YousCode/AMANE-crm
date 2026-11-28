@@ -234,8 +234,9 @@ test('IA : extraction en JSON strict, ne remplit que les champs vides, brouillon
   const r = await postWebhook(inboundPayload({ from: '79161234567', name: 'Olga', text: 'Здравствуйте, нужен Urus с 7 по 9 ноября, нас трое, бюджет 4000' }));
   assert.equal(r.status, 200);
 
-  // v2 : la réception déclenche aussi la traduction vers le français (point 3) : deux appels Claude.
-  assert.equal(net.anthropicCalls.length, 2);
+  // Trois appels Claude : l'assistant (sa réponse, inutilisable ici, laisse partir le texte fixe),
+  // l'extraction et la traduction vers le français.
+  assert.equal(net.anthropicCalls.length, 3);
   const a = net.anthropicCalls.find((c) => c.body.output_config.format.schema.properties.brouillon);
   assert.equal(a.url, 'https://api.anthropic.com/v1/messages');
   assert.equal(a.headers['x-api-key'], 'sk-ant-test');
@@ -268,7 +269,7 @@ test('IA : extraction en JSON strict, ne remplit que les champs vides, brouillon
   assert.equal(conv.aiSummary, extraction.resume);
   assert.equal(conv.aiDraft, extraction.brouillon);
   assert.equal(conv.aiFields.vehicule, 'Lamborghini Urus');
-  // Le brouillon n'est jamais envoyé : seule la réponse automatique part.
+  // Le brouillon n'est jamais envoyé : seule la réponse automatique (texte fixe, repli) part.
   assert.equal(net.graphCalls.length, 1);
   assert.ok(!net.graphCalls.some((c) => JSON.stringify(c.body).includes('Amel — Amane')));
   assert.ok(db.dump('activity').some((x) => x.user === 'ia' && x.resume.startsWith('IA : complété')));

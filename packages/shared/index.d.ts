@@ -226,6 +226,10 @@ export interface Activity {
 
 export interface ReglagesGeneral {
   autoReply?: boolean;
+  /** L'assistant IA rédige les réponses (sinon texte fixe). Défaut : true. */
+  reponseIA?: boolean;
+  /** Réponses de l'assistant au plus sans message de l'équipe (1 à 10). Défaut : 4. */
+  iaMax?: number;
   horaires?: { debut: string; fin: string };
   fuseau?: string;
   textes?: Partial<Record<WaLang, { jour?: string; nuit?: string }>>;
