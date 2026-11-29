@@ -125,6 +125,23 @@ test('protection : seul l’administrateur invite sans code ; code oublié → e
   assert.equal((await call(H.auth, { method: 'POST', url: '/api/auth/oubli', body: { userId: 'amel' } })).status, 429);
 });
 
+test('INVITATIONS au démarrage : une seule fois par personne, jamais à qui a déjà un code', async () => {
+  const { db } = fresh({ BREVO_API_KEY: 'xkeysib-test', MAIL_FROM_EMAIL: 'equipe@amane.test', PUBLIC_URL: 'https://amane.paris' });
+  const sent = brevo();
+  const { invitationsAuDemarrage } = await import('../src/lib/invite.js');
+  await login('aziz', '1111');
+  const spec = 'amel:amel@example.com, youssouf:moi@example.com, aziz:aziz@example.com, inconnu:x@example.com, evan:pas-une-adresse';
+  assert.deepEqual(await invitationsAuDemarrage(db, spec), { envoyees: 2, deja: 1 });
+  assert.deepEqual(sent.map((s) => s.body.to[0].email), ['amel@example.com', 'moi@example.com']);
+  assert.ok(sent[1].body.subject.startsWith('Youssouph, '));
+  // Redémarrage : rien n'est renvoyé.
+  assert.deepEqual(await invitationsAuDemarrage(db, spec), { envoyees: 0, deja: 3 });
+  assert.equal(sent.length, 2);
+  // Le lien reçu fonctionne.
+  const t = decodeURIComponent(sent[0].body.textContent.match(/#t=([^\s]+)/)[1]);
+  assert.equal((await call(H.auth, { method: 'POST', url: '/api/auth/bienvenue', body: { t, pin: '8642' } })).status, 200);
+});
+
 test('pages /crm/bienvenue et /crm/equipe servies, e-mail lisible', async () => {
   fresh();
   for (const p of ['/crm/bienvenue', '/crm/equipe']) {

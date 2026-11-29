@@ -164,6 +164,36 @@ export function inviteMail({ userId, url, base, kind = 'invite' }) {
   return { subject, html, text };
 }
 
+/**
+ * Invitations demandées par l'hébergeur : INVITATIONS="amel:amel@exemple.fr,youssouf:moi@exemple.fr".
+ * Chaque membre n'est invité qu'une fois (invitedAt), et jamais s'il a déjà un code : redémarrer ne renvoie rien.
+ * L'adresse devient celle du compte (code oublié).
+ */
+export async function invitationsAuDemarrage(db, spec = process.env.INVITATIONS) {
+  const base = String(process.env.PUBLIC_URL || '').trim().replace(/\/+$/, '');
+  if (!/^https:\/\/[^/]+$/i.test(base)) throw new Error('PUBLIC_URL manquante pour les liens d’invitation');
+  let envoyees = 0;
+  let deja = 0;
+  for (const part of String(spec || '').split(',')) {
+    const i = part.indexOf(':');
+    if (i < 1) continue;
+    const userId = part.slice(0, i).trim().toLowerCase();
+    const email = validEmail(part.slice(i + 1));
+    if (!TEAM[userId] || !email) continue;
+    const user = await db.collection('users').findOne({ _id: userId }, { projection: { sv: 1, pinHash: 1, invitedAt: 1, email: 1 } });
+    if (user && (user.pinHash || (user.invitedAt && user.email === email))) { deja++; continue; }
+    await sendInviteMail({ to: email, userId, url: inviteUrl(base, makeInvite(userId, (user && user.sv) || 0)), base });
+    const at = new Date(now()).toISOString();
+    await db.collection('users').updateOne(
+      { _id: userId },
+      { $set: { email, nom: TEAM[userId].nom, role: TEAM[userId].role, invitedAt: at, updatedAt: at }, $setOnInsert: { createdAt: at, sv: 0 } },
+      { upsert: true },
+    );
+    envoyees++;
+  }
+  return { envoyees, deja };
+}
+
 /** Envoie l'invitation par Brevo (BREVO_API_KEY, MAIL_FROM_EMAIL ; MAIL_FROM_NAME facultatif). */
 export async function sendInviteMail({ to, userId, url, base, kind = 'invite' }) {
   const key = String(process.env.BREVO_API_KEY || '').trim();
