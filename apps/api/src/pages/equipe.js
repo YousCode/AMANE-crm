@@ -10,6 +10,8 @@ const HEAD = (title) => `<!doctype html>
 <meta name="theme-color" content="#3B0C15">
 <title>${title}</title>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="manifest" href="/crm/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/crm/icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;1,6..96,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
 <style>

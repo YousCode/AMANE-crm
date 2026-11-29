@@ -150,6 +150,19 @@ test('pages /crm/bienvenue et /crm/equipe servies, e-mail lisible', async () => 
     assert.match(r.headers.get('content-type'), /text\/html/);
     assert.match(await r.text(), /Amane/);
   }
+  // Application installable : manifeste et icônes Amane.
+  const man = await fetch(BASE + '/crm/manifest.webmanifest');
+  assert.equal(man.status, 200);
+  const mj = await man.json();
+  assert.equal(mj.short_name, 'Amane');
+  assert.equal(mj.start_url, '/crm');
+  for (const ic of mj.icons) {
+    const r = await fetch(BASE + ic.src);
+    assert.equal(r.status, 200, ic.src);
+    assert.equal(r.headers.get('content-type'), 'image/png');
+  }
+  assert.equal((await fetch(BASE + '/crm/icons/apple-touch-icon.png')).status, 200);
+  assert.equal((await fetch(BASE + '/crm/icons/..%2Fpackage.json')).status, 404);
   const m = inviteMail({ userId: 'youssouf', url: 'https://amane.paris/crm/bienvenue#t=x', base: 'https://amane.paris' });
   assert.equal(m.subject, 'Youssouph, votre accès au CRM Amane');
   assert.match(m.html, /Choisir mon code/);
