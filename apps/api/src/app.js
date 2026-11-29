@@ -102,6 +102,16 @@ export async function createApp(opts = {}) {
   app.all('/api', (req, res) => sendError(res, 404, 'introuvable', 'Route inconnue.'));
   app.all('/__dev/{*rest}', (req, res) => sendError(res, 404, 'introuvable', 'Route inconnue.'));
 
+  // Invitations de l'équipe : choisir son code depuis le lien reçu, inviter un membre par e-mail.
+  const { bienvenueHtml, equipeHtml } = await import('./pages/equipe.js');
+  const page = (html) => (req, res) => {
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+    res.setHeader('Cache-Control', 'no-store');
+    res.type('text/html; charset=utf-8').send(html());
+  };
+  app.get(['/crm/bienvenue', '/crm/bienvenue/'], page(bienvenueHtml));
+  app.get(['/crm/equipe', '/crm/equipe/'], page(equipeHtml));
+
   // Back-office React (apps/web/dist) sous /app, avec repli SPA.
   const webDist = opts.webDist ?? path.join(ROOT, 'apps/web/dist');
   if (isDir(webDist) && exists(path.join(webDist, 'index.html'))) {
