@@ -2,6 +2,47 @@
 import { devisTotals, fmtMoney, fmtDate, docLang, labelOf, MOYENS } from '@amane/shared';
 import { shell, esc, tt } from './shell.js';
 
+/** Identité légale de la société (registre du commerce, Paris). */
+export const SOCIETE = {
+  raison: 'AMANE AGENCY',
+  forme: 'SAS au capital de 1 000 €',
+  adresse: '55 avenue Marceau, 75116 Paris',
+  rcs: '133 180 562 RCS Paris',
+  siret: '133 180 562 00018',
+  tva: 'FR56133180562',
+};
+
+/** Mentions des devis et factures, par langue du client (anglais par défaut). */
+const MENTIONS = {
+  FR: {
+    emis: 'Émis par',
+    devis: 'Devis gratuit, établi d’après les informations communiquées. Il vaut contrat dès son acceptation : en ligne ci-dessous, ou signature précédée de la mention « Bon pour accord ».',
+    paiement: 'Paiement à réception, au plus tard à la date d’échéance. Pas d’escompte pour paiement anticipé. En cas de retard : pénalités au taux de 3 fois le taux d’intérêt légal et, pour les professionnels, indemnité forfaitaire de 40 € pour frais de recouvrement (art. L441-10 du Code de commerce).',
+  },
+  EN: {
+    emis: 'Issued by',
+    devis: 'Free quotation, based on the information provided. It becomes binding once accepted: online below, or by signature preceded by the words “Approved”.',
+    paiement: 'Payment on receipt, no later than the due date. No discount for early payment. Late payment: penalties at three times the French legal interest rate and, for businesses, a fixed €40 recovery fee (French Commercial Code, art. L441-10).',
+  },
+  ES: {
+    emis: 'Emitido por',
+    devis: 'Presupuesto gratuito, elaborado según la información facilitada. Es vinculante desde su aceptación: en línea a continuación, o firma precedida de la mención «Conforme».',
+    paiement: 'Pago a la recepción, a más tardar en la fecha de vencimiento. Sin descuento por pronto pago. En caso de retraso: penalizaciones al triple del tipo de interés legal francés y, para profesionales, indemnización fija de 40 € por gastos de cobro (art. L441-10 del Código de Comercio francés).',
+  },
+  AR: {
+    emis: 'صادر عن',
+    devis: 'عرض سعر مجاني، مُعدّ وفق المعلومات المقدَّمة. يصبح ملزِماً عند قبوله: عبر الإنترنت أدناه، أو بتوقيع مسبوق بعبارة «موافق عليه».',
+    paiement: 'الدفع عند الاستلام، في موعد أقصاه تاريخ الاستحقاق. لا خصم على الدفع المبكر. عند التأخير: غرامات بثلاثة أضعاف سعر الفائدة القانوني الفرنسي، وللمهنيين تعويض ثابت قدره 40 يورو عن مصاريف التحصيل (المادة L441-10 من القانون التجاري الفرنسي).',
+  },
+};
+const mentions = (L) => MENTIONS[L] || MENTIONS.EN;
+
+/** Bloc « Émis par » : la société, avec ses numéros d'immatriculation. */
+export function societeHtml(L) {
+  const s = SOCIETE;
+  return `<div class="panel"><span class="label">${esc(mentions(L).emis)}</span><p style="margin:6px 0 0">Amane · ${esc(s.raison)}, ${esc(s.forme)}<br>${esc(s.adresse)}<br>${esc(s.rcs)} · SIRET ${esc(s.siret)}<br>TVA ${esc(s.tva)}</p></div>`;
+}
+
 function parseDay(s) { const d = s ? new Date(s) : null; return d && !Number.isNaN(d.getTime()) ? d : null; }
 
 /** Corps HTML (sans coquille) d'un devis ou d'une facture. */
@@ -16,11 +57,13 @@ export function devisBody({ mission, client, kind = 'devis', L }) {
   return `<span class="label">${tt(L, fac ? 'doc.invoice' : 'doc.quote')}</span>
 <h1>${tt(L, fac ? 'doc.invoice' : 'doc.quote')} <em>${esc(num)}</em></h1>
 <p class="muted">${tt(L, 'doc.date')} : ${esc(fmtDate(dt, L, { day: 'numeric', month: 'long', year: 'numeric' }))} · ${tt(L, 'doc.ref')} : ${esc(mission.titre || '')}${fac && dv.numero ? ' · ' + tt(L, 'doc.quote') + ' ' + esc(dv.numero) : ''}</p>
+${societeHtml(L)}
 <div class="panel"><span class="label">${tt(L, 'doc.client')}</span><p style="margin:6px 0 0">${esc(client.nom || '')}<br>${esc([client.hotel, client.pays].filter(Boolean).join(', '))}${client.hotel || client.pays ? '<br>' : ''}${esc([client.email].filter(Boolean).join(' · '))}</p></div>
 <table><thead><tr><th>${tt(L, 'doc.desc')}</th><th class="n">${tt(L, 'doc.qty')}</th><th>${tt(L, 'doc.unit')}</th><th class="n">${tt(L, 'doc.pu')}</th><th class="n">${tt(L, 'doc.total')}</th></tr></thead><tbody>${rows}</tbody></table>
 <table class="tot"><tr><td>${tt(L, 'doc.total')}</td><td class="n num">${esc(fmtMoney(tot.ht, L))}</td></tr>${tot.rem ? `<tr><td>${tt(L, 'doc.discount')} ${esc(dv.remise)} %</td><td class="n num">−${esc(fmtMoney(tot.rem, L))}</td></tr>` : ''}<tr><td>${tt(L, 'doc.vat')} ${esc(tot.rate)} %</td><td class="n num">${esc(fmtMoney(tot.tva, L))}</td></tr><tr class="g"><td>${tt(L, 'doc.ttc')}</td><td class="n num">${esc(fmtMoney(tot.ttc, L))}</td></tr>${fac ? `<tr><td>${tt(L, 'doc.paid')}</td><td class="n num">${esc(fmtMoney(tot.paid, L))}</td></tr><tr class="g"><td>${tt(L, 'doc.due')}</td><td class="n num">${esc(fmtMoney(Math.max(0, tot.solde), L))}</td></tr>` : ''}</table>
 ${pays}
 <h2 style="margin-top:26px">${tt(L, 'doc.terms')}</h2><p class="muted">${tt(L, 'doc.termsTxt')}</p>
+${fac ? '' : `<p class="muted" style="font-size:13px">${esc(mentions(L).devis)}</p>`}<p class="muted" style="font-size:13px">${esc(mentions(L).paiement)}</p>
 <h2>${tt(L, 'doc.bank')}</h2><p class="muted">IBAN ${esc(process.env.BANK_IBAN || '—')} · BIC ${esc(process.env.BANK_BIC || '—')}</p>`;
 }
 

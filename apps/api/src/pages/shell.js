@@ -79,7 +79,7 @@ footer{border-top:1px solid var(--line2);padding:26px 0 34px;color:var(--fg3);fo
 <body>
 <header class="top"><div class="wrap"><a class="brand" href="/">${logo(26)}<span class="word">Amane</span></a><span class="label">Paris</span></div></header>
 <main><div class="wrap">${body}</div></main>
-<footer><div class="wrap">${slogan()}<div>Amane · Paris · <span class="ph-legal">${esc(process.env.LEGAL_LINE || '')}</span></div></div></footer>
+<footer><div class="wrap">${slogan()}<div>Amane · <span class="ph-legal">${esc(process.env.LEGAL_LINE || 'AMANE AGENCY, SAS au capital de 1 000 € · 55 avenue Marceau, 75116 Paris · 133 180 562 RCS Paris · TVA FR56133180562')}</span></div></div></footer>
 ${scripts}
 </body>
 </html>`;
