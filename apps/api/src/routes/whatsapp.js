@@ -133,7 +133,7 @@ async function note(req, res) {
 
 async function setAssigne(db, conv, assigne, user) {
   const who = assigne === '' || assigne === null ? '' : String(assigne).toLowerCase();
-  if (who && !TEAM[who]) throw new HttpError(400, 'utilisateur_inconnu', 'Prénom inconnu (amel, youssouf ou aziz).');
+  if (who && !TEAM[who]) throw new HttpError(400, 'utilisateur_inconnu', 'Prénom inconnu (amel, youssouf, aziz ou evan).');
   const r = await db.collection('conversations').findOneAndUpdate({ _id: conv._id }, { $set: { assigne: who, updatedAt: nowIso(), updatedBy: user.id } }, { returnDocument: 'after' });
   if (r) emit('conversation', { conversation: toApi(r) });
   if (who && who !== user.id) {

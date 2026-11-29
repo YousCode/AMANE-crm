@@ -1,6 +1,6 @@
 // Types d'Amane v2. Champs = ceux du CRM (crm/index.html, blank(kind)) + docs/crm-serveur.md + docs/architecture-v2.md.
 
-export type TeamId = 'amel' | 'youssouf' | 'aziz';
+export type TeamId = 'amel' | 'youssouf' | 'aziz' | 'evan';
 export type Statut = 'nouvelle' | 'proposition' | 'confirmee' | 'encours' | 'terminee' | 'perdue';
 export type ClientStatut = 'prospect' | 'client' | 'habitue' | 'vip';
 export type Langue = 'FR' | 'EN' | 'AR' | 'RU' | 'ZH' | 'ES' | 'IT' | 'DE';

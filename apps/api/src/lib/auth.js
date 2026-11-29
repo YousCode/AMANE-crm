@@ -8,8 +8,9 @@ const scrypt = promisify(scryptCb);
 
 export const TEAM = {
   amel: { id: 'amel', nom: 'Amel', role: 'Relation client' },
-  youssouf: { id: 'youssouf', nom: 'Youssouf', role: 'Tech & flotte' },
+  youssouf: { id: 'youssouf', nom: 'Youssouph', role: 'Tech & flotte' },
   aziz: { id: 'aziz', nom: 'Aziz', role: 'Contrats & conformité' },
+  evan: { id: 'evan', nom: 'Evan', role: 'Organisation & tâches' },
 };
 
 export const COOKIE = 'amane_s';

@@ -189,7 +189,7 @@ export async function translateText({ text, to, from, context = 'message', timeo
 
 // ---------- tableau du lundi ----------
 
-export const DIGEST_SYSTEM = `Tu rédiges, pour l'équipe de la maison Amane (Amel, Youssouf, Aziz), le « tableau du lundi » : un point hebdomadaire bref, en français, ton direct et chaleureux, sans emoji.
+export const DIGEST_SYSTEM = `Tu rédiges, pour l'équipe de la maison Amane (Amel, Youssouph, Aziz, Evan), le « tableau du lundi » : un point hebdomadaire bref, en français, ton direct et chaleureux, sans emoji.
 Structure : une phrase d'ouverture avec le chiffre d'affaires de la semaine passée, puis « Cette semaine » (missions à venir, une ligne chacune : jour, client, service, voiture), « Flotte » (révisions), « Finances » (factures en retard), « À relancer » (trois clients, avec la raison). Termine par une phrase d'encouragement sobre. 180 mots maximum. Utilise uniquement les données fournies ; n'invente rien.`;
 
 export async function digestText(data, { timeoutMs = 8000 } = {}) {

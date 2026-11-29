@@ -173,7 +173,7 @@ button{cursor:pointer}
 .chip i{width:6px;height:6px;border-radius:50%;background:currentColor}
 .c-nouvelle{color:var(--info)} .c-proposition{color:var(--warn)} .c-confirmee{color:var(--ok)} .c-encours{color:var(--accent)} .c-terminee{color:var(--fg-3)} .c-perdue{color:var(--bad)}
 .av{width:26px;height:30px;border-radius:13px 13px 4px 4px;display:inline-grid;place-items:center;font-family:var(--f-display);font-size:14px;color:#F6F1E8;flex:0 0 auto}
-.av.amel{background:#111111} .av.youssouf{background:#6E675F} .av.aziz{background:#8A6A3B}
+.av.amel{background:#111111} .av.youssouf{background:#6E675F} .av.aziz{background:#8A6A3B} .av.evan{background:#5B1622}
 .av.none{background:var(--line);color:var(--fg-3)}
 
 /* Kanban */
@@ -874,8 +874,9 @@ button.act-i:hover{background:var(--glass-2)}
 /* ---------- Constantes métier ---------- */
 const TEAM=[
   {id:'amel',nom:'Amel',role:'Relation client'},
-  {id:'youssouf',nom:'Youssouf',role:'Tech & flotte'},
-  {id:'aziz',nom:'Aziz',role:'Contrats & conformité'}];
+  {id:'youssouf',nom:'Youssouph',role:'Tech & flotte'},
+  {id:'aziz',nom:'Aziz',role:'Contrats & conformité'},
+  {id:'evan',nom:'Evan',role:'Organisation & tâches'}];
 const STATUTS=[
   {id:'nouvelle',label:'Nouvelle'},{id:'proposition',label:'Proposition'},{id:'confirmee',label:'Confirmée'},
   {id:'encours',label:'En cours'},{id:'terminee',label:'Terminée'},{id:'perdue',label:'Perdue'}];
@@ -924,7 +925,9 @@ const VAN_SIL='<svg viewBox="0 0 300 90" aria-hidden="true"><path d="M14 72V30c0
 /* ---------- Utilitaires ---------- */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fmtE=n=>new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(+n||0);
+/* Evan (organisation) ne voit pas les chiffres : montants masqués, Finances et Contrats absents. */
+const sansChiffres=()=>S.me==='evan';
+const fmtE=n=>sansChiffres()?'— €':new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(+n||0);
 const fmtK=n=>{n=+n||0;return Math.abs(n)>=10000?(Math.round(n/100)/10).toLocaleString('fr-FR')+' k€':fmtE(n)};
 const pad=n=>String(n).padStart(2,'0');
 const toLocal=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
@@ -1026,7 +1029,9 @@ async function boot(){
     S.mode='live';
     COLS.forEach(c=>db.collection(c).onSnapshot(snap=>{S[c]=snap.docs.map(d=>({id:d.id,...d.data()}));S.loaded.add(c);refresh()},err=>{S.mode='error';refresh()}));
   }else{
-    if(!C){const pr=await probeServer();
+    if(!C){let pr=await probeServer();
+      // Page servie par le serveur Amane : jamais de bascule sur l'appareil ; s'il redémarre, on patiente.
+      for(let n=1;SRV_PAGE&&(!pr||pr.down);n++){await new Promise(r=>setTimeout(r,Math.min(8000,1200*n)));pr=await probeServer()}
       if(pr&&pr.user){startServer(pr.user);return}
       if(pr&&pr.login){S.mode='login';refresh();showLogin();return}}
     db=deviceDB();dl=browserDL();pwa();
@@ -1040,6 +1045,8 @@ async function boot(){
 
 /* ---------- Mode serveur : API Amane (Vercel), connexion par code, synchronisation ---------- */
 const SV={user:null,health:null,authLost:false,feed:null,feedAt:0,feedBusy:false};
+/* Page servie par le serveur Amane (balise posée par l'API) : la base partagée, jamais l'appareil. */
+const SRV_PAGE=!!document.querySelector('meta[name="amane-serveur"]');
 const SRV_Q='amane.srv.queue',SRV_C='amane.srv.cache',SRV_U='amane.srv.user';
 const SCOLS=[...COLS,'reglages','conversations','messages'];
 async function api(method,path,body,o){
@@ -1058,11 +1065,12 @@ async function probeServer(){
     const j=await r.json().catch(()=>null);if(!j||typeof j!=='object')return null;
     if(r.ok&&j.user&&j.user.id)return {user:j.user};
     if(r.status===401)return {login:true};
-    return null}
+    return {down:true}}
   catch(e){let u=null;try{u=JSON.parse(localStorage.getItem(SRV_U)||'null')}catch(_){}return u&&u.id?{user:u,offline:true}:null}
   finally{clearTimeout(to)}
 }
 function startServer(user){
+  if(SRV_PAGE){try{localStorage.removeItem(DEV_KEY);localStorage.removeItem('amane.devnote')}catch(e){}}
   SV.user=user;S.me=user.id;lsSet('amane.me',user.id);lsSet(SRV_U,JSON.stringify({id:user.id,nom:user.nom,role:user.role}));
   S.mode='server';document.body.classList.add('mode-server');document.documentElement.style.overscrollBehaviorY='contain';
   $('#whoM').hidden=true;
@@ -1181,12 +1189,20 @@ function lgDots(){const d=$('#lgDots');if(!d)return;const n=Math.max(4,LG.pin.le
 function lgRender(){const b=$('#lgBody');if(!b)return;const t=teamOf(LG.who);
   if(LG.step==='who'||!t){LG.step='who';b.innerHTML=`<h1 class="lg-h">Qui êtes-vous ?</h1><p class="lg-p">Choisissez votre prénom, puis saisissez votre code personnel.</p><div class="tiles">${TEAM.map(p=>`<button class="tile" type="button" data-lgwho="${p.id}">${av(p.id)}<span><b>${p.nom}</b><span class="r">${p.role}</span></span><span class="chev">${ico('right')}</span></button>`).join('')}</div>`;return}
   const who=`<button class="lg-who" type="button" data-lgstep="who">${av(t.id)}<span>${esc(t.nom)} · changer</span></button>`;
-  if(LG.step==='setup'){b.innerHTML=`${who}<h1 class="lg-h">Première <em>connexion</em></h1><p class="lg-p">${LG.who==='youssouf'?'Saisissez le code d’installation défini sur le serveur':'Demandez le code d’installation à Youssouf'}, puis choisissez votre code personnel : 4 à 8 chiffres, que vous seul connaissez.</p>
+  if(LG.step==='setup'){b.innerHTML=`${who}<h1 class="lg-h">Première <em>connexion</em></h1><p class="lg-p">${LG.who==='youssouf'?'Saisissez le code d’installation défini sur le serveur':'Demandez le code d’installation à Youssouph'}, puis choisissez votre code personnel : 4 à 8 chiffres, que vous seul connaissez.</p>
     <form class="lg-form" id="lgForm" autocomplete="off" novalidate><div class="f"><label for="lgCode">Code d’installation</label><input id="lgCode" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(LG.code)}"></div><div class="f"><label for="lgP1">Nouveau code personnel</label><input id="lgP1" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="new-password" value="${esc(LG.p1)}"></div><div class="f"><label for="lgP2">Confirmez ce code</label><input id="lgP2" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="new-password" value="${esc(LG.p2)}"></div><div class="lg-msg ${LG.err?'err':''}" id="lgMsg" role="status" aria-live="polite">${esc(LG.msg)}</div><button class="btn primary" type="submit" ${LG.busy?'disabled':''}>${LG.busy?'Création…':'Créer mon code'}</button></form>`;return}
+  if(LG.step==='oubli'){b.innerHTML=`${who}<h1 class="lg-h">Code <em>oublié</em></h1><p class="lg-p">Recevez un lien par e-mail pour choisir un nouveau code. Il part à l’adresse enregistrée pour ${esc(t.nom)}, vaut 24 heures et ne sert qu’une fois.</p>
+    <div class="lg-msg ${LG.err?'err':''}" id="lgMsg" role="status" aria-live="polite">${esc(LG.msg)}</div>
+    <button class="btn primary" type="button" data-lgact="oubli" ${LG.busy||LG.sent?'disabled':''}>${LG.busy?'Envoi…':LG.sent?'E-mail envoyé':'M’envoyer le lien'}</button>
+    <button class="lg-link" type="button" data-lgstep="pin">Retour au code</button><button class="lg-link" type="button" data-lgstep="setup">J’ai le code d’installation</button>`;return}
   const key=k=>`<button class="key" type="button" data-key="${k}">${k}</button>`;
   b.innerHTML=`${who}<h1 class="lg-h">Bonjour, <em>${esc(t.nom)}</em>.</h1><p class="lg-p">Votre code personnel</p><div class="dots" id="lgDots" role="img"></div><div class="lg-msg" id="lgMsg" role="status" aria-live="polite"></div>
     <div class="pad" id="lgPad">${[1,2,3,4,5,6,7,8,9].map(key).join('')}<button class="key fn" type="button" data-key="del" aria-label="Effacer">${ico('del')}</button>${key(0)}<button class="key ok" type="button" data-key="ok" aria-label="Valider">${ico('check',2)}</button></div>
-    <button class="lg-link" type="button" data-lgstep="setup">Première connexion ou code oublié ?</button>`;lgDots()}
+    <button class="lg-link" type="button" data-lgstep="${S.mode==='login'||S.mode==='server'?'oubli':'setup'}">Code oublié ?</button>`;lgDots()}
+async function lgOubli(){if(LG.busy||LG.sent)return;LG.busy=true;LG.msg='';LG.err=false;lgRender();
+  try{await api('POST','/api/auth/oubli',{userId:LG.who},{auth:1});LG.sent=true;LG.msg='Si une adresse est enregistrée pour vous, le lien vient de partir. Pensez à regarder les indésirables.'}
+  catch(e){LG.err=true;LG.msg=e.status===429?'Trop de demandes. Réessayez dans une heure.':e.status===503?'L’envoi d’e-mails n’est pas encore configuré. Prévenez Youssouph.':e.code==='offline'?'Serveur injoignable. Vérifiez la connexion.':(e.message||'Envoi impossible pour l’instant.')}
+  LG.busy=false;lgRender()}
 function lgKey(k){if(LG.step!=='pin'||LG.busy)return;clearTimeout(LG.t);
   if(k==='del'){LG.pin=LG.pin.slice(0,-1)}else if(k==='ok'){if(LG.pin.length>=4)return lgSubmit()}else if(/^\d$/.test(k)&&LG.pin.length<8){LG.pin+=k;if(navigator.vibrate)try{navigator.vibrate(6)}catch(_){}}
   if(LG.err&&LG.pin.length){LG.err=false;LG.msg=''}lgDots();
@@ -1212,8 +1228,10 @@ async function logout(){const n=db&&db.state?db.state().pending:0;
   try{await api('POST','/api/auth/logout',{},{auth:1})}catch(e){}
   if(db&&db.stop)db.stop();try{[SRV_Q,SRV_C,SRV_U].forEach(k=>localStorage.removeItem(k))}catch(e){}
   location.reload()}
-document.getElementById('login').addEventListener('click',e=>{const t=e.target.closest('[data-key],[data-lgwho],[data-lgstep]');if(!t)return;
+document.getElementById('login').addEventListener('click',e=>{const t=e.target.closest('[data-key],[data-lgwho],[data-lgstep],[data-lgact]');if(!t)return;
   if(t.dataset.key){lgKey(t.dataset.key);return}
+  if(t.dataset.lgact==='oubli'){lgOubli();return}
+  if(t.dataset.lgstep||t.dataset.lgwho)LG.sent=false;
   if(t.dataset.lgwho){LG.who=t.dataset.lgwho;lsSet('amane.me',LG.who);LG.step='pin';LG.pin='';LG.msg='';LG.err=false;lgRender();return}
   if(t.dataset.lgstep){if(LG.step==='setup'){LG.code=($('#lgCode')||{}).value||LG.code}LG.step=t.dataset.lgstep;LG.pin='';LG.msg='';LG.err=false;lgRender();const f=$('#lgCode');if(f)f.focus()}});
 document.getElementById('login').addEventListener('submit',e=>{e.preventDefault();if(!LG.busy)lgSetup()});
@@ -1258,7 +1276,8 @@ function importJSON(){
     if(S.mode==='device'&&db.replaceAll){db.replaceAll(data);toast('Sauvegarde restaurée.')}
     else{for(const c of COLS)for(const o of (data[c]||[])){if(o&&o.id&&!o._demo)await save(c,o)}toast('Sauvegarde importée.')}};
   inp.click()}
-function computeDemo(){S.demoView=COLS.every(c=>S.loaded.has(c))&&S.clients.length===0&&S.missions.length===0}
+/* Exemples fictifs : seulement hors serveur (démonstration). La base de l'équipe reste vide et propre. */
+function computeDemo(){S.demoView=S.mode!=='server'&&S.mode!=='login'&&!SRV_PAGE&&COLS.every(c=>S.loaded.has(c))&&S.clients.length===0&&S.missions.length===0}
 
 /* ---------- Données d'exemple (en mémoire, jamais écrites) ---------- */
 const DEMO=(function(){
@@ -1325,7 +1344,7 @@ function seuil(v){const t=+v.tarifJour||0;return t?((+v.loyerMois||0)+(+v.charge
 function clashes(m,all){if(!m.vehiculeId||!['nouvelle','confirmee','encours','proposition'].includes(m.statut))return [];const a=parse(m.debut),b=parse(m.fin)||a;if(!a)return [];return all.filter(o=>o.id!==m.id&&o.vehiculeId===m.vehiculeId&&['confirmee','encours'].includes(o.statut)&&parse(o.debut)&&parse(o.debut)<b&&(parse(o.fin)||parse(o.debut))>a)}
 function contratScore(m){const k=m.contrat||{};const p=k.pieces||{};const steps=[!!p.permis,!!p.passeport,!!p.domicile,k.statut==='signe',!!(k.edlDepart&&k.edlDepart.fait),!!(k.edlRetour&&k.edlRetour.fait)];return {done:steps.filter(Boolean).length,total:steps.length}}
 function todos(){
-  const ms=list('missions'),now=new Date(),out={amel:[],youssouf:[],aziz:[]};
+  const ms=list('missions'),now=new Date(),out={amel:[],youssouf:[],aziz:[],evan:[]};
   ms.forEach(m=>{const c=clientOf(m),cn=c?c.nom:'Client';const a=parse(m.debut);const k=m.contrat||{};
     if(m.statut==='nouvelle')out.amel.push({sev:'bad',t:`Répondre à ${cn}`,d:m.titre,id:m.id});
     if(m.statut==='proposition'&&a&&a-now<3*864e5&&a>now)out.amel.push({sev:'warn',t:`Relancer ${cn}`,d:`${m.titre} · ${fmtDay(a)}`,id:m.id});
@@ -1341,6 +1360,10 @@ function todos(){
     if(clashes(m,ms).length)out.youssouf.push({sev:'bad',t:'Double réservation',d:`${m.titre}`,id:m.id});
   });
   ms.forEach(m=>{if(m.statut==='perdue')return;(m.taches||[]).forEach(x=>{if(x.fait||!x.resp||!out[x.resp]||!(x.t||'').trim())return;const due=parse(x.due);out[x.resp].push({sev:due&&due<sod(now)?'bad':'warn',t:x.t,d:`${m.titre}${due?' · '+fmtDay(due):''}`,id:m.id,tab:'taches'})})});
+  // Evan organise : il voit les tâches sans responsable et celles des autres qui sont en retard.
+  ms.forEach(m=>{if(m.statut==='perdue')return;(m.taches||[]).forEach(x=>{if(x.fait||!(x.t||'').trim()||x.resp==='evan')return;const due=parse(x.due);const late=due&&due<sod(now);const w=x.resp&&teamOf(x.resp);
+    if(!x.resp||!out[x.resp])out.evan.push({sev:late?'bad':'warn',t:`À attribuer : ${x.t}`,d:`${m.titre}${due?' · '+fmtDay(due):''}`,id:m.id,tab:'taches'});
+    else if(late)out.evan.push({sev:'bad',t:`En retard${w?' ('+w.nom+')':''} : ${x.t}`,d:`${m.titre} · ${fmtDay(due)}`,id:m.id,tab:'taches'})})});
   ms.forEach(m=>{if(chClashes(m,ms).length)out.youssouf.push({sev:'bad',t:'Chauffeur en double réservation',d:m.titre,id:m.id})});
   ms.forEach(m=>{const dv=m.devis;if(dv&&dv.factureNumero){const tt=dvTotals(dv);const fd=parse(dv.factureDate);if(tt.solde>0.005&&fd&&now-fd>7*864e5)out.aziz.push({sev:'bad',t:`Facture ${dv.factureNumero} en retard`,d:`${(clientOf(m)||{}).nom||''} · ${fmtE(tt.solde)}`,id:m.id,tab:'devis'})}});
   vehicles().forEach(v=>{const e=v.echeances||{};[['assurance','Assurance'],['ct','Contrôle technique'],['leasing','Fin de leasing']].forEach(([k,l])=>{const d=parse(e[k]);if(d&&d-now<30*864e5)out.youssouf.push({sev:d-now<7*864e5?'bad':'warn',t:`${l} ${v.nom}`,d:`Échéance ${fmtDay(d)}`,vid:v.id})});
@@ -1442,7 +1465,7 @@ const TXT={
  ES:{quote:'Presupuesto',invoice:'Factura',date:'Fecha',client:'Cliente',desc:'Concepto',qty:'Cant.',unit:'Unidad',pu:'Precio unitario sin IVA',total:'Total sin IVA',discount:'Descuento',vat:'IVA',ttc:'Total con IVA',paid:'Ya abonado',due:'Pendiente de pago',payments:'Pagos',terms:'Condiciones',termsTxt:'Presupuesto válido 15 días. Anticipo del 30 % a la confirmación, saldo a la entrega de las llaves. Depósito de garantía mediante preautorización bancaria para los alquileres.',bank:'Datos bancarios',prog:'Programa de su estancia',progIntro:'Este es el programa preparado para usted. Su contacto Amane sigue disponible en todo momento.',units:{jour:'día',heure:'hora',forfait:'tarifa fija'},types:{transfert:'Traslado',restaurant:'Restaurante',shopping:'Compras',visite:'Visita',hotel:'Hotel',autre:'Cita'},hello:n=>n?`Estimado/a ${n}:`:'Hola:',sign:'Atentamente,\nAmane',ref:'Referencia'},
  AR:{quote:'عرض سعر',invoice:'فاتورة',date:'التاريخ',client:'العميل',desc:'البيان',qty:'الكمية',unit:'الوحدة',pu:'سعر الوحدة دون ضريبة',total:'المجموع دون ضريبة',discount:'خصم',vat:'ضريبة القيمة المضافة',ttc:'المجموع شامل الضريبة',paid:'المدفوع',due:'المتبقي',payments:'الدفعات',terms:'الشروط',termsTxt:'العرض صالح لمدة 15 يوماً. دفعة مقدمة 30٪ عند التأكيد، والباقي عند تسليم المفاتيح. تأمين عبر حجز مسبق على البطاقة البنكية للتأجير.',bank:'البيانات البنكية',prog:'برنامج إقامتكم',progIntro:'إليكم البرنامج الذي أعددناه لكم. جهة تواصلكم في Amane متاحة في أي وقت.',units:{jour:'يوم',heure:'ساعة',forfait:'مبلغ ثابت'},types:{transfert:'تنقّل',restaurant:'مطعم',shopping:'تسوّق',visite:'زيارة',hotel:'فندق',autre:'موعد'},hello:n=>n?`مرحباً ${n}،`:'مرحباً،',sign:'مع أطيب التحيات،\nAmane',ref:'المرجع'}};
 const r2=n=>Math.round((+n||0)*100)/100;
-const fmtE2=n=>new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR',minimumFractionDigits:2,maximumFractionDigits:2}).format(+n||0);
+const fmtE2=n=>sansChiffres()?'— €':new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR',minimumFractionDigits:2,maximumFractionDigits:2}).format(+n||0);
 const fmtL=(n,L)=>new Intl.NumberFormat(LOC[L]||'fr-FR',{style:'currency',currency:'EUR',minimumFractionDigits:2,maximumFractionDigits:2}).format(+n||0);
 const today=()=>toLocal(new Date()).slice(0,10);
 const slug=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'document';
@@ -1615,14 +1638,17 @@ function vFinances(){const off=S.filters.fm||0;const ref=monthOf(off);const fd=f
 /* ---------- Rendu : coque ---------- */
 const ROUTES=[['salon','Salon'],['messages','Messages'],['demandes','Demandes'],['planning','Planning'],['clients','Clients'],['carnet','Carnet'],['flotte','Flotte'],['contrats','Contrats'],['finances','Finances'],['services','Services'],['reglages','Réglages'],['aide','Aide']];
 const SERVER_ONLY=['messages','reglages'];
-const visibleRoutes=()=>ROUTES.filter(([k])=>S.mode==='server'||!SERVER_ONLY.includes(k));
+const CHIFFRES=['finances','contrats'];
+const visibleRoutes=()=>ROUTES.filter(([k])=>(S.mode==='server'||!SERVER_ONLY.includes(k))&&!(sansChiffres()&&CHIFFRES.includes(k)));
 const routeOK=r=>visibleRoutes().some(x=>x[0]===r);
 const unreadTotal=()=>(S.conversations||[]).reduce((s,c)=>s+(+c.unread||0),0);
 const TAB_L={salon:'Aujourd’hui'};
-function tabItems(){return ['salon',S.mode==='server'?'messages':'demandes','planning','clients']}
+function tabItems(){return S.me==='evan'?['salon','planning','demandes','clients']:['salon',S.mode==='server'?'messages':'demandes','planning','clients']}
 function renderNav(){
   const t=todos();const nNew=list('missions').filter(m=>m.statut==='nouvelle').length;const nK=t.aziz.length;const nU=unreadTotal();
-  const badge=k=>k==='demandes'?nNew:k==='contrats'?nK:k==='messages'?nU:0;
+  // Badge du planning : pour Evan, les tâches à organiser (sans responsable ou en retard) ; pour chacun, ses tâches.
+  const nP=(t[S.me]||[]).filter(x=>x.tab==='taches').length;
+  const badge=k=>k==='demandes'?nNew:k==='contrats'?nK:k==='messages'?nU:k==='planning'?(S.me==='evan'?t.evan.length:nP):0;
   $('#nav').innerHTML=visibleRoutes().map(([k,l])=>{const n=badge(k);return `<button class="nav-btn" type="button" aria-label="${l}" data-route="${k}" ${S.route===k?'aria-current="page"':''}>${ico(k)}<span>${l}</span>${n?`<span class="dot">${n}</span>`:''}</button>`}).join('');
   const me=teamOf(S.me);const mb=$('#meBtn');mb.textContent=me?me.nom[0]:'?';mb.className='me-btn'+(me?' av '+me.id:'');mb.title=me?`${me.nom} · ${me.role}`:'Qui êtes-vous ?';
   const items=tabItems();const inBar=items.includes(S.route);
@@ -1647,7 +1673,7 @@ function renderHello(){
 function renderBanner(){
   let h='';
   if(S.mode==='device'&&!lsGet('amane.devnote',''))h+=`<div class="banner">${ico('alert')}<span><b>Données enregistrées sur cet appareil.</b> Elles restent dans ce navigateur et ne sont pas partagées avec les autres. Pensez à « Sauvegarder (JSON) » dans Aide de temps en temps : vider le navigateur les efface.</span><button class="btn sm" type="button" data-act="devnote-ok">Compris</button></div>`;
-  if(S.mode==='local')h+=`<div class="banner">${ico('alert')}<span><b>Mode local.</b> La base partagée n’est pas disponible ici : ouvrez cette page depuis claude.ai pour que vos fiches soient enregistrées et partagées entre Amel, Youssouf et Aziz.</span></div>`;
+  if(S.mode==='local')h+=`<div class="banner">${ico('alert')}<span><b>Mode local.</b> La base partagée n’est pas disponible ici : ouvrez cette page depuis claude.ai pour que vos fiches soient enregistrées et partagées entre Amel, Youssouph, Aziz et Evan.</span></div>`;
   if(S.mode==='error')h+=`<div class="banner">${ico('alert')}<span><b>Connexion à la base perdue.</b> Rechargez la page.</span></div>`;
   if(S.demoView)h+=`<div class="banner">${ico('spark')}<span><b>Vous regardez des exemples.</b> Ces clients et missions sont fictifs et ne sont pas enregistrés. Ils disparaissent dès que vous créez votre première fiche.</span><button class="btn sm gold" type="button" data-act="new-mission">Créer la première demande</button></div>`;
   $('#banner').innerHTML=h;
@@ -1765,12 +1791,12 @@ function vContrats(){
 function vAide(){
   const me=teamOf(S.me);
   const steps=[
-    S.mode==='server'?['Connectez-vous','Chacun entre avec son prénom et son code personnel (4 à 8 chiffres). Sur téléphone, installez l’application sur l’écran d’accueil : appeler, écrire sur WhatsApp ou lancer l’itinéraire se fait en un geste depuis chaque fiche.',`<button class="btn sm" type="button" data-act="plus">${me?'Connecté : '+esc(me.nom):'Mon compte'}</button>`]:['Choisissez qui vous êtes','Le bouton en arche en bas du rail (ou « Plus » sur téléphone) : Amel, Youssouf ou Aziz. Le Salon affiche alors vos tâches et votre prénom. Ce choix est retenu sur cet appareil.',`<button class="btn sm" type="button" data-act="who">${me?'Vous êtes '+esc(me.nom)+' · changer':'Choisir maintenant'}</button>`],
+    S.mode==='server'?['Connectez-vous','Chacun entre avec son prénom et son code personnel (4 à 8 chiffres). Sur téléphone, installez l’application sur l’écran d’accueil : appeler, écrire sur WhatsApp ou lancer l’itinéraire se fait en un geste depuis chaque fiche.',`<button class="btn sm" type="button" data-act="plus">${me?'Connecté : '+esc(me.nom):'Mon compte'}</button>`]:['Choisissez qui vous êtes','Le bouton en arche en bas du rail (ou « Plus » sur téléphone) : Amel, Youssouph ou Aziz. Le Salon affiche alors vos tâches et votre prénom. Ce choix est retenu sur cet appareil.',`<button class="btn sm" type="button" data-act="who">${me?'Vous êtes '+esc(me.nom)+' · changer':'Choisir maintenant'}</button>`],
     ['Créez une demande','« Nouvelle demande » en haut, ou le Majordome : collez le message WhatsApp du client, il crée la fiche client, la demande et un brouillon de réponse dans sa langue.',`<button class="btn sm" type="button" data-act="new-mission">${ico('plus')}Nouvelle demande</button> <button class="btn sm" type="button" data-act="mj">${ico('spark')}Majordome</button>`],
     ['Faites-la avancer','Dans Demandes, glissez la carte de colonne en colonne : Nouvelle → Proposition → Confirmée → En cours → Terminée (ou Perdue). Le Planning montre la voiture occupée et signale les doubles réservations en rouge.',`<button class="btn sm" type="button" data-route="demandes">Ouvrir les demandes</button>`],
     ['Bouclez le dossier','Dès qu’une demande est confirmée, elle apparaît dans Contrats : contrat (à rédiger, envoyé, signé), pièces du client, caution, état des lieux au départ et au retour, paiement. Le contrat se télécharge pré-rempli depuis la fiche, onglet « Contrat & dossier ».',`<button class="btn sm" type="button" data-route="contrats">Ouvrir les contrats</button>`],
     ['Tenez la flotte à jour','Dans Flotte : photos de chaque voiture (glisser-déposer ou import d’un dossier entier), « Qui est libre ? » sur une période, révisions et entretien. Les photos actuelles sont des illustrations à remplacer par les vraies.',`<button class="btn sm" type="button" data-route="flotte">Ouvrir la flotte</button>`]];
-  const roles=[['amel','Répond aux demandes, relance les propositions, tient les fiches clients et les goûts de chacun.'],['youssouf','Attribue les véhicules, prépare les départs, suit révisions, photos et doubles réservations.'],['aziz','Contrats, pièces d’identité, cautions, états des lieux, encaissement des soldes.']];
+  const roles=[['amel','Répond aux demandes, relance les propositions, tient les fiches clients et les goûts de chacun.'],['youssouf','Attribue les véhicules, prépare les départs, suit révisions, photos et doubles réservations.'],['aziz','Contrats, pièces d’identité, cautions, états des lieux, encaissement des soldes.'],['evan','Organise les tâches de l’équipe : attribue celles qui n’ont pas de responsable et suit celles en retard.']];
   const live=S.mode==='live'||S.mode==='server';
   return `<div class="view-h"><div><div class="label">Prise en main</div><h2>Comment fonctionne le CRM</h2></div></div>
   <div class="aide">
@@ -1787,7 +1813,7 @@ function vAide(){
           <div><i>·</i><span><b style="font-weight:500;color:var(--fg)">Programme</b> : les étapes du séjour, envoyées au client sur WhatsApp ou en carnet dans sa langue (FR, EN, ES, AR).</span></div>
           <div><i>·</i><span><b style="font-weight:500;color:var(--fg)">Carnet</b> : chauffeurs, restaurants, hôtels, boutiques, garages. Un chauffeur pris deux fois apparaît en rouge dans le Planning. Les commissions des partenaires se notent dans le devis.</span></div>
           <div><i>·</i><span><b style="font-weight:500;color:var(--fg)">Tâches</b> : une checklist par demande, avec un modèle par service ; chaque tâche arrive dans « À faire » de son responsable.</span></div>
-          <div><i>·</i><span><b style="font-weight:500;color:var(--fg)">Journal de flotte</b> (Youssouf) : entretiens, dommages, coûts, échéances assurance et contrôle. Pour un PV, la date suffit : le conducteur à désigner est retrouvé, et Aziz le voit dans « À faire ».</span></div>
+          <div><i>·</i><span><b style="font-weight:500;color:var(--fg)">Journal de flotte</b> (Youssouph) : entretiens, dommages, coûts, échéances assurance et contrôle. Pour un PV, la date suffit : le conducteur à désigner est retrouvé, et Aziz le voit dans « À faire ».</span></div>
           <div><i>·</i><span><b style="font-weight:500;color:var(--fg)">Finances</b> (Aziz) : facturé, encaissé, factures en retard, commissions, coûts de la flotte, export CSV.</span></div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn sm" type="button" data-act="export-json" ${dl?'':'disabled title="Disponible dans claude.ai"'}>${ico('down')}Sauvegarder toutes les données (JSON)</button>${S.mode==='device'||S.mode==='server'?`<button class="btn sm ghost" type="button" data-act="import-json">${ico('up')}${S.mode==='server'?'Importer une sauvegarde':'Restaurer une sauvegarde'}</button>`:''}</div>
@@ -1798,7 +1824,7 @@ function vAide(){
       <div class="glass panel"><div class="panel-h"><h2>Ce qui est enregistré</h2><span class="sub">${live?'base partagée active':S.mode==='device'?'enregistré dans ce navigateur':'mode local : rien n’est enregistré ici'}</span></div>
         <div class="facts">
           <div><i>·</i><span>Clients, demandes, devis, carnet, flotte, services et photos sont enregistrés dans une base commune. Ce que l’un modifie apparaît chez les autres en quelques secondes.</span></div>
-          <div><i>·</i><span>${S.mode==='server'?'Seules Amel, Youssouf et Aziz, connectés avec leur code, voient les données. Hors connexion, vos modifications attendent sur le téléphone et partent au retour du réseau.':'Seules les personnes invitées avec le droit « peut modifier » voient les données. Avec « peut voir », la page reste vide : c’est voulu.'}</span></div>
+          <div><i>·</i><span>${S.mode==='server'?'Seules Amel, Youssouph, Aziz et Evan, connectés avec leur code, voient les données. Hors connexion, vos modifications attendent sur le téléphone et partent au retour du réseau.':'Seules les personnes invitées avec le droit « peut modifier » voient les données. Avec « peut voir », la page reste vide : c’est voulu.'}</span></div>
           <div><i>·</i><span>« Qui êtes-vous ? » et vos filtres restent sur votre appareil.</span></div>
           <div><i>·</i><span>Les exemples affichés tant que la base est vide ne sont pas enregistrés et disparaissent à la première vraie fiche.</span></div>
           <div><i>·</i><span>${S.mode==='server'?'Le Majordome passe par le serveur Amane : il analyse les messages WhatsApp et rédige les brouillons, sans jamais envoyer seul.':'Le Majordome demande votre accord à sa première utilisation et ne fonctionne que dans claude.ai.'}</span></div>

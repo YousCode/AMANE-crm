@@ -535,7 +535,7 @@ test('20. Attribution d’une conversation et notes internes (jamais envoyées, 
   assert.equal(db.dump('conversations')[0].assigne, 'youssouf');
   const notes = db.dump('messages').filter((m) => m.dir === 'note');
   assert.equal(notes.length, 2, 'note de transfert + note libre');
-  assert.equal(notes[0].text, 'Amel a transmis la conversation à Youssouf.');
+  assert.equal(notes[0].text, 'Amel a transmis la conversation à Youssouph.');
   assert.equal(notes[1].by, 'amel');
   assert.equal(notes[1].type, 'note');
   assert.equal(net.graphCalls.length, n0, 'rien n’est parti vers Meta');

@@ -6,8 +6,9 @@ const freeze = (v) => (Array.isArray(v) ? Object.freeze(v.map(freeze)) : v && ty
 /** Les trois personnes de la maison. */
 export const TEAM = freeze([
   { id: 'amel', nom: 'Amel', role: 'Relation client' },
-  { id: 'youssouf', nom: 'Youssouf', role: 'Tech & flotte' },
+  { id: 'youssouf', nom: 'Youssouph', role: 'Tech & flotte' },
   { id: 'aziz', nom: 'Aziz', role: 'Contrats & conformité' },
+  { id: 'evan', nom: 'Evan', role: 'Organisation & tâches' },
 ]);
 export const TEAM_IDS = freeze(TEAM.map((t) => t.id));
 

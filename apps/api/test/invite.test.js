@@ -85,6 +85,46 @@ test('invitation : un membre connecté invite sans code ; lien expiré ou falsif
   assert.equal((await call(H.auth, { url: '/api/auth/bienvenue?t=' + encodeURIComponent(t) })).status, 410);
 });
 
+test('protection : seul l’administrateur invite sans code ; code oublié → e-mail à l’adresse enregistrée seulement', async () => {
+  fresh({ BREVO_API_KEY: 'xkeysib-test', MAIL_FROM_EMAIL: 'equipe@amane.test', PUBLIC_URL: 'https://amane.paris' });
+  const sent = brevo();
+
+  // Un membre non administrateur ne peut pas poser une adresse sur le compte d'un autre.
+  const evan = await login('evan', '2580');
+  const steal = await call(H.auth, { method: 'POST', url: '/api/auth/invite', cookie: evan, body: { userId: 'amel', email: 'pirate@example.com' } });
+  assert.equal(steal.status, 401);
+  assert.equal(sent.length, 0);
+
+  // Sans adresse enregistrée : même réponse, aucun e-mail.
+  const none = await call(H.auth, { method: 'POST', url: '/api/auth/oubli', body: { userId: 'amel' } });
+  assert.equal(none.status, 200);
+  assert.equal(sent.length, 0);
+
+  // L'administrateur invite Amel : son adresse est enregistrée.
+  const admin = await login('youssouf', '1357');
+  const inv = await call(H.auth, { method: 'POST', url: '/api/auth/invite', cookie: admin, body: { userId: 'amel', email: 'amel@example.com' } });
+  assert.equal(inv.status, 200, inv.text);
+  const t1 = linkToken(inv.json.url);
+  assert.equal((await call(H.auth, { method: 'POST', url: '/api/auth/bienvenue', body: { t: t1, pin: '2468' } })).status, 200);
+
+  // Code oublié : le lien part à l'adresse enregistrée, et seulement là.
+  const r = await call(H.auth, { method: 'POST', url: '/api/auth/oubli', body: { userId: 'amel', email: 'pirate@example.com' } });
+  assert.equal(r.status, 200);
+  const reset = sent[sent.length - 1].body;
+  assert.deepEqual(reset.to, [{ email: 'amel@example.com', name: 'Amel' }]);
+  assert.equal(reset.subject, 'Amel, votre nouveau code Amane');
+  const t2 = decodeURIComponent(reset.textContent.match(/#t=([^\s]+)/)[1]);
+  const set = await call(H.auth, { method: 'POST', url: '/api/auth/bienvenue', body: { t: t2, pin: '9753' } });
+  assert.equal(set.status, 200);
+  assert.equal((await call(H.auth, { method: 'POST', url: '/api/auth/login', body: { userId: 'amel', pin: '2468' } })).status, 401);
+  assert.equal((await call(H.auth, { method: 'POST', url: '/api/auth/login', body: { userId: 'amel', pin: '9753' } })).status, 200);
+
+  // Trois demandes par heure au plus.
+  await call(H.auth, { method: 'POST', url: '/api/auth/oubli', body: { userId: 'amel' } });
+  await call(H.auth, { method: 'POST', url: '/api/auth/oubli', body: { userId: 'amel' } });
+  assert.equal((await call(H.auth, { method: 'POST', url: '/api/auth/oubli', body: { userId: 'amel' } })).status, 429);
+});
+
 test('pages /crm/bienvenue et /crm/equipe servies, e-mail lisible', async () => {
   fresh();
   for (const p of ['/crm/bienvenue', '/crm/equipe']) {
@@ -94,7 +134,7 @@ test('pages /crm/bienvenue et /crm/equipe servies, e-mail lisible', async () => 
     assert.match(await r.text(), /Amane/);
   }
   const m = inviteMail({ userId: 'youssouf', url: 'https://amane.paris/crm/bienvenue#t=x', base: 'https://amane.paris' });
-  assert.equal(m.subject, 'Youssouf, votre accès au CRM Amane');
+  assert.equal(m.subject, 'Youssouph, votre accès au CRM Amane');
   assert.match(m.html, /Choisir mon code/);
   assert.match(m.html, /amane\.paris\/crm/);
 });

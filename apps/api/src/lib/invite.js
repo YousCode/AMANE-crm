@@ -10,6 +10,12 @@ import { TEAM, safeEqual } from './auth.js';
 
 export const INVITE_DAYS = 7;
 
+/** Qui peut inviter (et donc fixer l'adresse e-mail d'un compte) sans le code d'installation : CRM_ADMINS, sinon youssouf. */
+export function isAdmin(userId) {
+  const list = String(process.env.CRM_ADMINS || 'youssouf').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
+  return Boolean(userId) && list.includes(userId);
+}
+
 function secret() {
   const s = process.env.AUTH_SECRET || '';
   if (s.length < 32) throw new HttpError(503, 'config', 'Serveur mal configuré : AUTH_SECRET manquant ou trop court (32 caractères minimum).');
@@ -58,22 +64,34 @@ export function validEmail(v) {
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 /** L'e-mail d'invitation : sujet, HTML (tables, styles en ligne, lisible sur Gmail, Outlook, iPhone) et texte. */
-export function inviteMail({ userId, url, base }) {
+export function inviteMail({ userId, url, base, kind = 'invite' }) {
   const nom = TEAM[userId].nom;
+  const reset = kind === 'reset';
+  const DUREE = reset ? '24 heures' : `${INVITE_DAYS} jours`;
+  const P1 = reset
+    ? 'Vous avez demandé à changer votre code personnel du CRM Amane.'
+    : 'Votre espace équipe Amane est prêt : les demandes des clients, le planning, la flotte et WhatsApp, réunis au même endroit.';
+  const P2 = reset
+    ? 'Choisissez-en un nouveau (4 à 8 chiffres). L’ancien ne fonctionnera plus dès que le nouveau sera enregistré.'
+    : 'Pour l’ouvrir, choisissez votre code personnel (4 à 8 chiffres). C’est votre mot de passe : il vous servira à chaque connexion, sur ordinateur comme sur téléphone.';
+  const BTN = reset ? 'Choisir mon nouveau code' : 'Choisir mon code';
+  const NOTE = reset
+    ? 'Si vous n’êtes pas à l’origine de cette demande, ignorez ce message : votre code actuel reste valable.'
+    : 'Vous recevez ce message parce que vous faites partie de l’équipe Amane. Si vous ne l’attendiez pas, ignorez-le : sans votre code, rien ne s’ouvre.';
   const site = base.replace(/^https?:\/\//, '');
   const lien = esc(url);
   const sceau = esc(`${base}/img/cachet-cire.png`);
-  const subject = `${nom}, votre accès au CRM Amane`;
+  const subject = reset ? `${nom}, votre nouveau code Amane` : `${nom}, votre accès au CRM Amane`;
   const text = [
     `Bonjour ${nom},`,
     '',
-    'Votre espace équipe Amane est prêt : les demandes des clients, le planning, la flotte et WhatsApp, réunis au même endroit.',
+    P1,
     '',
-    'Pour l’ouvrir, choisissez votre code personnel (4 à 8 chiffres). C’est votre mot de passe : il vous servira à chaque connexion, sur ordinateur comme sur téléphone.',
+    P2,
     '',
-    `Choisir mon code : ${url}`,
+    `${BTN} : ${url}`,
     '',
-    `Ce lien est personnel et vaut ${INVITE_DAYS} jours. Ensuite, le CRM vous attend à tout moment sur ${site}/crm : votre prénom, puis votre code.`,
+    `Ce lien est personnel et vaut ${DUREE}. Ensuite, le CRM vous attend à tout moment sur ${site}/crm : votre prénom, puis votre code.`,
     '',
     'Amane — Conciergerie privée à Paris',
     'Arrive as a Guest. Leave with a Story.',
@@ -102,20 +120,20 @@ export function inviteMail({ userId, url, base }) {
       <div style="font-size:30px;line-height:1.2;">Bonjour <em style="color:#5B1622;">${esc(nom)}</em>,</div>
     </td></tr>
     <tr><td style="padding:14px 40px 0;font-family:'Helvetica Neue',Arial,sans-serif;font-size:16px;line-height:1.65;color:#3A2E27;">
-      Votre espace équipe Amane est prêt : les demandes des clients, le planning, la flotte et WhatsApp, réunis au même endroit.
+      ${esc(P1)}
     </td></tr>
     <tr><td style="padding:14px 40px 0;font-family:'Helvetica Neue',Arial,sans-serif;font-size:16px;line-height:1.65;color:#3A2E27;">
-      Pour l’ouvrir, choisissez votre <strong style="color:#15110F;">code personnel</strong> (4 à 8 chiffres). C’est votre mot de passe : il vous servira à chaque connexion, sur ordinateur comme sur téléphone.
+      ${esc(P2)}
     </td></tr>
     <tr><td align="center" style="padding:34px 40px 10px;">
       <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
         <td align="center" bgcolor="#5B1622" style="background:#5B1622;border:1px solid #B8955C;">
-          <a href="${lien}" target="_blank" style="display:inline-block;padding:16px 34px;font-family:'Helvetica Neue',Arial,sans-serif;font-size:13px;letter-spacing:3px;text-transform:uppercase;color:#F6F1E8;text-decoration:none;">Choisir mon code</a>
+          <a href="${lien}" target="_blank" style="display:inline-block;padding:16px 34px;font-family:'Helvetica Neue',Arial,sans-serif;font-size:13px;letter-spacing:3px;text-transform:uppercase;color:#F6F1E8;text-decoration:none;">${esc(BTN)}</a>
         </td>
       </tr></table>
     </td></tr>
     <tr><td align="center" style="padding:8px 40px 0;font-family:'Helvetica Neue',Arial,sans-serif;font-size:12px;line-height:1.6;color:#8A7A6A;">
-      Ce lien est personnel et vaut ${INVITE_DAYS} jours.
+      Ce lien est personnel et vaut ${DUREE}.
     </td></tr>
     <tr><td style="padding:34px 40px 0;">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
@@ -137,7 +155,7 @@ export function inviteMail({ userId, url, base }) {
     </td></tr>
   </table>
   <div style="max-width:560px;padding:16px 8px 0;font-family:'Helvetica Neue',Arial,sans-serif;font-size:11px;line-height:1.6;color:#8A7A6A;text-align:center;">
-    Vous recevez ce message parce que vous faites partie de l’équipe Amane. Si vous ne l’attendiez pas, ignorez-le : sans votre code, rien ne s’ouvre.
+    ${esc(NOTE)}
   </div>
 </td></tr>
 </table>
@@ -147,11 +165,11 @@ export function inviteMail({ userId, url, base }) {
 }
 
 /** Envoie l'invitation par Brevo (BREVO_API_KEY, MAIL_FROM_EMAIL ; MAIL_FROM_NAME facultatif). */
-export async function sendInviteMail({ to, userId, url, base }) {
+export async function sendInviteMail({ to, userId, url, base, kind = 'invite' }) {
   const key = String(process.env.BREVO_API_KEY || '').trim();
   const from = String(process.env.MAIL_FROM_EMAIL || '').trim();
   if (!key || !from) throw new HttpError(503, 'mail_off', 'L’envoi d’e-mails n’est pas configuré (BREVO_API_KEY et MAIL_FROM_EMAIL).');
-  const { subject, html, text } = inviteMail({ userId, url, base });
+  const { subject, html, text } = inviteMail({ userId, url, base, kind });
   let r;
   try {
     r = await fetch('https://api.brevo.com/v3/smtp/email', {
@@ -163,7 +181,7 @@ export async function sendInviteMail({ to, userId, url, base }) {
         subject,
         htmlContent: html,
         textContent: text,
-        tags: ['invitation-crm'],
+        tags: [kind === 'reset' ? 'code-oublie-crm' : 'invitation-crm'],
       }),
       signal: AbortSignal.timeout(10000),
     });

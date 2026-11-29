@@ -105,7 +105,7 @@ export function bienvenueHtml() {
 }
 
 export function equipeHtml() {
-  const membres = [['amel', 'Amel', 'Relation client'], ['youssouf', 'Youssouf', 'Tech & flotte'], ['aziz', 'Aziz', 'Contrats & conformité']];
+  const membres = [['amel', 'Amel', 'Relation client'], ['youssouf', 'Youssouph', 'Tech & flotte'], ['aziz', 'Aziz', 'Contrats & conformité'], ['evan', 'Evan', 'Organisation & tâches']];
   return `${HEAD('Amane · Inviter l’équipe')}
 <main class="carte">
   ${ARCHE}
@@ -130,7 +130,7 @@ export function equipeHtml() {
 (function () {${API}
   const $ = (id) => document.getElementById(id);
   const msg = (text, kind) => { $('msg').textContent = text || ''; $('msg').className = 'msg ' + (kind || ''); };
-  api('GET', '/api/auth/me').then(() => { $('cle').hidden = true; }).catch(() => {});
+  api('GET', '/api/auth/me').then((r) => { if (r.user && r.user.id === 'youssouf') $('cle').hidden = true; }).catch(() => {});
   document.querySelectorAll('button[data-u]').forEach((b) => b.addEventListener('click', async () => {
     const u = b.dataset.u, email = $('e-' + u).value.trim();
     if (!email) return msg('Indiquez l’adresse e-mail.', 'err');

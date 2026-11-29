@@ -132,7 +132,7 @@ export async function createApp(opts = {}) {
         if (/<!doctype html>/i.test(src.slice(0, 200))) cache = { mtime: st.mtimeMs, html: src };
         else {
           const j = src.indexOf('</style>') + '</style>'.length;
-          cache = { mtime: st.mtimeMs, html: '<!doctype html>\n<html lang="fr">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n<meta name="robots" content="noindex,nofollow">\n<meta name="theme-color" content="#FAF8F4">\n<link rel="icon" type="image/svg+xml" href="/favicon.svg">\n' + src.slice(0, j) + '\n</head>\n<body>\n' + src.slice(j) + '\n</body>\n</html>\n' };
+          cache = { mtime: st.mtimeMs, html: '<!doctype html>\n<html lang="fr">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n<meta name="robots" content="noindex,nofollow">\n<meta name="amane-serveur" content="1">\n<meta name="theme-color" content="#FAF8F4">\n<link rel="icon" type="image/svg+xml" href="/favicon.svg">\n' + src.slice(0, j) + '\n</head>\n<body>\n' + src.slice(j) + '\n</body>\n</html>\n' };
         }
       }
       return cache.html;
