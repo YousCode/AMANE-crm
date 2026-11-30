@@ -3,6 +3,7 @@ import { scrypt as scryptCb, randomBytes, createHmac, createHash, timingSafeEqua
 import { promisify } from 'node:util';
 import { HttpError, parseCookies } from './http.js';
 import { now } from './clock.js';
+import { sansChiffres } from './chiffres.js';
 
 const scrypt = promisify(scryptCb);
 
@@ -24,7 +25,10 @@ export function normUserId(v) {
 
 export function publicUser(id) {
   const u = TEAM[id];
-  return u ? { id: u.id, nom: u.nom, role: u.role } : null;
+  if (!u) return null;
+  const out = { id: u.id, nom: u.nom, role: u.role };
+  if (sansChiffres(id)) out.sansChiffres = true;
+  return out;
 }
 
 // ---------- comparaisons à temps constant ----------

@@ -1,8 +1,9 @@
-// Membres sans accès aux chiffres (Evan, en alternance : il organise les tâches et le planning).
-// Le serveur ne leur envoie aucun montant, et leurs enregistrements ne peuvent ni lire ni modifier ces champs.
+// Membres sans accès aux chiffres : variable SANS_CHIFFRES de l'hébergeur (« aziz,evan »), vide par défaut.
+// Toute l'équipe voit les montants, les devis et les factures ; un prénom listé ici ne reçoit plus aucun montant,
+// et ses enregistrements ne peuvent ni lire ni modifier ces champs.
 
-export const SANS_CHIFFRES = new Set(['evan']);
-export const sansChiffres = (userId) => SANS_CHIFFRES.has(String(userId || '').toLowerCase());
+const liste = () => new Set(String(process.env.SANS_CHIFFRES || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean));
+export const sansChiffres = (userId) => liste().has(String(userId || '').toLowerCase());
 
 /** Champs financiers, par collection. */
 const CHAMPS = {

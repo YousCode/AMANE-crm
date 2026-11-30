@@ -7,6 +7,7 @@ import { nowIso } from '../lib/clock.js';
 import { alertPv } from '../lib/alerts.js';
 import { track } from '../lib/background.js';
 import { sansChiffres, preserver } from '../lib/chiffres.js';
+import { rapportDe } from '../lib/rapports.js';
 
 const DOC_LIMIT = 512 * 1024;
 const RESERVED = new Set(['_id', 'updatedAt', 'createdAt', 'updatedBy']);
@@ -30,11 +31,14 @@ async function doc(req, res, col, id) {
   const { db, user } = await auth(req);
   checkCol(col);
   checkId(id);
+  // Un compte rendu n'est écrit (ou retiré) que par son auteur : « evan-2026-12-01 » appartient à Evan.
+  if (col === 'rapports' && !rapportDe(user.id, id)) throw new HttpError(403, 'rapport_autre', 'Chacun écrit son propre compte rendu.');
   if (req.method === 'DELETE') {
     await softDelete(db, col, id, user.id);
     return sendJson(res, 200, { ok: true });
   }
   let fields = cleanFields(await readJson(req, DOC_LIMIT));
+  if (col === 'rapports') fields = { ...fields, user: user.id, date: id.slice(user.id.length + 1) };
   // Un membre sans chiffres n'a jamais reçu les montants : on garde ceux de la base, quoi qu'il envoie.
   if (sansChiffres(user.id)) fields = preserver(col, fields, await db.collection(col).findOne({ _id: id }));
   let before = null;

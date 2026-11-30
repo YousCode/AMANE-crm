@@ -6,7 +6,8 @@ import { newId, toApi } from './db.js';
 import { emit } from './bus.js';
 import { normPhone } from './phone.js';
 
-export const WRITABLE = ['clients', 'missions', 'vehicules', 'services', 'partenaires', 'reglages'];
+// taches : tableau d'équipe (Kanban) ; rapports : compte rendu du jour, un par membre et par jour (« evan-2026-12-01 »).
+export const WRITABLE = ['clients', 'missions', 'vehicules', 'services', 'partenaires', 'reglages', 'taches', 'rapports'];
 export const SYNCED = [...WRITABLE, 'conversations', 'messages'];
 /** Collections annoncées sur le WebSocket (`{type:'change', col, doc}`). */
 export const BROADCAST = [...WRITABLE, 'rappels'];

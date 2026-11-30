@@ -196,10 +196,17 @@ export async function invitationsAuDemarrage(db, spec = process.env.INVITATIONS)
 
 /** Envoie l'invitation par Brevo (BREVO_API_KEY, MAIL_FROM_EMAIL ; MAIL_FROM_NAME facultatif). */
 export async function sendInviteMail({ to, userId, url, base, kind = 'invite' }) {
+  const { subject, html, text } = inviteMail({ userId, url, base, kind });
+  await envoyerMail({ to, name: TEAM[userId].nom, subject, html, text, tag: kind === 'reset' ? 'code-oublie-crm' : 'invitation-crm' });
+}
+
+export const mailConfigure = () => Boolean(String(process.env.BREVO_API_KEY || '').trim() && String(process.env.MAIL_FROM_EMAIL || '').trim());
+
+/** Un e-mail par Brevo. Erreur HTTP 503 si l'envoi n'est pas configuré, 502 si Brevo refuse. */
+export async function envoyerMail({ to, name, subject, html, text, tag }) {
   const key = String(process.env.BREVO_API_KEY || '').trim();
   const from = String(process.env.MAIL_FROM_EMAIL || '').trim();
   if (!key || !from) throw new HttpError(503, 'mail_off', 'L’envoi d’e-mails n’est pas configuré (BREVO_API_KEY et MAIL_FROM_EMAIL).');
-  const { subject, html, text } = inviteMail({ userId, url, base, kind });
   let r;
   try {
     r = await fetch('https://api.brevo.com/v3/smtp/email', {
@@ -207,11 +214,11 @@ export async function sendInviteMail({ to, userId, url, base, kind = 'invite' })
       headers: { 'api-key': key, 'content-type': 'application/json', accept: 'application/json' },
       body: JSON.stringify({
         sender: { name: String(process.env.MAIL_FROM_NAME || 'Amane').trim() || 'Amane', email: from },
-        to: [{ email: to, name: TEAM[userId].nom }],
+        to: [{ email: to, name }],
         subject,
         htmlContent: html,
         textContent: text,
-        tags: [kind === 'reset' ? 'code-oublie-crm' : 'invitation-crm'],
+        tags: [tag || 'crm'],
       }),
       signal: AbortSignal.timeout(10000),
     });

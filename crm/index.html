@@ -201,6 +201,65 @@ body.is-dragging{user-select:none;-webkit-user-select:none}
 .card .cf{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .card .amt{font-family:var(--f-mono);font-size:13px}
 .card .ex{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--fg-3)}
+/* Tâches d'équipe et compte rendu du jour */
+.kanban.tk{grid-template-columns:repeat(4,minmax(200px,1fr));align-items:start}
+.tcol{min-height:150px}
+.tk-h{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--fg-2)}
+.tcard{padding:13px 14px;border-radius:12px;display:flex;flex-direction:column;gap:8px;cursor:pointer;transition:transform .18s,border-color .2s,box-shadow .2s;animation:tkIn .28s ease both}
+.tcard:hover{transform:translateY(-2px);border-color:var(--line)}
+.tcard:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tcard.urg{box-shadow:inset 3px 0 0 var(--bad)}
+.tcard.done{opacity:.82}.tcard.done .tk-t{text-decoration:line-through;text-decoration-color:var(--accent);color:var(--fg-2)}
+.tk-t{font-weight:500;line-height:1.3;overflow-wrap:anywhere}
+.tcard .cf{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tcard .cm{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--fg-3)}
+.tcard .cm svg{width:14px;height:14px;flex:0 0 auto}
+.tcard .cm.late{color:var(--bad)}
+.tcard:hover .mv,.tcard:focus-within .mv{opacity:1}
+@keyframes tkIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.tcard{animation:none;transition:none}}
+.tk-note{font-size:13px;line-height:1.45;color:var(--fg-2);white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.tk-u{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--bad);margin-right:2px}
+.tk-vide{font-size:13px;color:var(--fg-3);padding:10px 4px}
+.tk-form{cursor:default;gap:10px;animation:none}
+.tk-form:hover{transform:none}
+.tk-in{width:100%;min-height:40px;border-radius:10px;border:1px solid var(--line-2);background:var(--glass);padding:8px 11px;color:var(--fg)}
+textarea.tk-in{resize:vertical;line-height:1.5}
+.tk-in:focus{outline:none;border-color:var(--accent)}
+.tk-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.tk-2 label,.tk-l{display:flex;flex-direction:column;gap:4px;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--fg-3)}
+.tk-l{margin:16px 0 6px}
+.tk-chk{display:flex;align-items:center;gap:8px;font-size:13.5px}
+.tk-chk input{width:18px;height:18px}
+.tk-act{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.tk-meta{font-size:12px;color:var(--fg-3)}
+.tk-cr-row{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start;margin:0 0 18px}
+.kanban.tk+.tk-cr-row{margin-top:18px}
+.tk-cr .tk-act{margin-top:18px}
+.tk-st{display:inline-flex;align-items:center;gap:6px;font-size:13px;white-space:nowrap}
+.tk-st svg{width:15px;height:15px}
+.tk-st.ok{color:var(--ok)}.tk-st.late{color:var(--bad)}.tk-st.due{color:var(--warn)}.tk-st.off{color:var(--fg-3)}
+.tk-done{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px;font-size:13.5px}
+.tk-done li{display:flex;gap:8px;align-items:flex-start}.tk-done svg{width:15px;height:15px;color:var(--ok);flex:0 0 auto;margin-top:2px}
+.tk-hist{max-height:680px;overflow:auto;margin:0 -4px;padding:0 4px}
+.tk-hr{border-bottom:1px solid var(--line-2);padding:11px 2px}
+.tk-hr:last-child{border-bottom:0}
+.tk-hr summary,.tk-hr.miss{display:flex;align-items:center;gap:10px;list-style:none}
+.tk-hr summary{cursor:pointer}
+.tk-hr summary::-webkit-details-marker{display:none}
+.tk-hr summary>span,.tk-hr.miss>span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.tk-hr summary .sub,.tk-hr.miss .sub{font-size:12.5px;color:var(--fg-3)}
+.tk-hr.miss .sub{color:var(--bad)}
+.tk-hr summary::after{content:"";margin-left:auto;width:8px;height:8px;border-right:1.5px solid var(--fg-3);border-bottom:1.5px solid var(--fg-3);transform:rotate(45deg);transition:transform .2s}
+.tk-hr[open] summary::after{transform:rotate(-135deg)}
+.tk-txt{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.55;margin:10px 0 0 36px}
+.tk-hr .tk-done,.tk-hr .tk-l{margin-left:36px}
+.tk-sem{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 4px}
+.tk-sem span{font-size:11.5px;letter-spacing:.08em;padding:4px 9px;border-radius:999px;border:1px solid var(--line-2);color:var(--fg-3)}
+.tk-sem span.ok{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 45%,transparent)}
+.tk-sem span.miss{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 45%,transparent)}
+@media (max-width:1000px){.tk-cr-row{grid-template-columns:1fr}}
+@media (max-width:760px){.kanban.tk{grid-template-columns:repeat(4,minmax(80vw,1fr))}.tk-in{font-size:16px;min-height:46px}.tk-hist{max-height:none}}
 
 /* Table-ish lists */
 .list{display:flex;flex-direction:column}
@@ -915,7 +974,7 @@ const I={
   sms:'M4 5h16v11H9l-5 4zM8 9.5h8M8 12.5h5', mail:'M3.5 6h17v12h-17zM3.5 7l8.5 6 8.5-6',
   nav:'M3.5 11.2L20.5 3.5l-7.7 17-1.9-7.4z', more:'M5 12h.01M12 12h.01M19 12h.01',
   logout:'M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10', send:'M4 12.5L20.5 4 16 20.5l-4.2-6.3zM11.8 14.2L20.5 4',
-  check:'M5 12.5l4.5 4.5L19 7.5', del:'M9 5.5h11v13H9l-6-6.5zM12.5 9.5l5 5M17.5 9.5l-5 5', hist:'M3.5 12a8.5 8.5 0 1 0 2.5-6M3.5 4v4h4M12 8v4.5l3 2'
+  check:'M5 12.5l4.5 4.5L19 7.5', taches:'M10 6h10M10 12h10M10 18h10M3.5 6l1.5 1.5L7.5 5M3.5 12l1.5 1.5 2.5-2.5M3.5 18l1.5 1.5 2.5-2.5', del:'M9 5.5h11v13H9l-6-6.5zM12.5 9.5l5 5M17.5 9.5l-5 5', hist:'M3.5 12a8.5 8.5 0 1 0 2.5-6M3.5 4v4h4M12 8v4.5l3 2'
 };
 const ico=(k,w)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w||1.6}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${I[k]||I.spark}"/></svg>`;
 const SVC_ICON={location:'flotte',chauffeur:'key',van:'van',shopping:'bag',sejour:'star',transfert:'plane',conciergerie:'services',clip:'cam'};
@@ -925,8 +984,8 @@ const VAN_SIL='<svg viewBox="0 0 300 90" aria-hidden="true"><path d="M14 72V30c0
 /* ---------- Utilitaires ---------- */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-/* Evan (organisation) ne voit pas les chiffres : montants masqués, Finances et Contrats absents. */
-const sansChiffres=()=>S.me==='evan';
+/* Membre sans chiffres (variable SANS_CHIFFRES du serveur, personne par défaut) : montants masqués, Finances et Contrats absents. */
+const sansChiffres=()=>!!(S.mode==='server'&&SV.user&&SV.user.sansChiffres);
 const fmtE=n=>sansChiffres()?'— €':new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(+n||0);
 const fmtK=n=>{n=+n||0;return Math.abs(n)>=10000?(Math.round(n/100)/10).toLocaleString('fr-FR')+' k€':fmtE(n)};
 const pad=n=>String(n).padStart(2,'0');
@@ -989,7 +1048,7 @@ const initial=s=>{const m=String(s||'').replace(/^(M\.|Mme|Mlle|Mr|Mrs|Ms|Dr)\s+
 
 /* ---------- État & stockage ---------- */
 const COLS=['clients','missions','vehicules','services','partenaires'];
-const S={clients:[],missions:[],vehicules:[],services:[],partenaires:[],reglages:[],conversations:[],messages:[],loaded:new Set(),mode:'boot',me:lsGet('amane.me',''),route:'salon',convId:null,demoView:false,filters:{mine:false,svc:'',q:'',week:0,todo:''}};
+const S={clients:[],missions:[],vehicules:[],services:[],partenaires:[],reglages:[],conversations:[],messages:[],taches:[],rapports:[],loaded:new Set(),mode:'boot',me:lsGet('amane.me',''),route:'salon',convId:null,demoView:false,filters:{mine:false,svc:'',q:'',week:0,todo:''}};
 let db=null,dl=null,sampleFn=null,assets=null;
 const mem={clients:new Map(),missions:new Map(),vehicules:new Map(),services:new Map(),partenaires:new Map()};
 
@@ -1048,7 +1107,7 @@ const SV={user:null,health:null,authLost:false,feed:null,feedAt:0,feedBusy:false
 /* Page servie par le serveur Amane (balise posée par l'API) : la base partagée, jamais l'appareil. */
 const SRV_PAGE=!!document.querySelector('meta[name="amane-serveur"]');
 const SRV_Q='amane.srv.queue',SRV_C='amane.srv.cache',SRV_U='amane.srv.user';
-const SCOLS=[...COLS,'reglages','conversations','messages'];
+const SCOLS=[...COLS,'reglages','conversations','messages','taches','rapports'];
 async function api(method,path,body,o){
   let r;try{r=await fetch(path,{method,credentials:'same-origin',cache:'no-store',headers:body!==undefined?{'content-type':'application/json',accept:'application/json'}:{accept:'application/json'},body:body!==undefined?JSON.stringify(body):undefined})}
   catch(e){throw {code:'offline',status:0,message:'Hors ligne'}}
@@ -1077,7 +1136,7 @@ function startServer(user){
   dl=browserDL();assets=serverAssets();sampleFn=serverSample();db=serverDB();
   SCOLS.forEach(c=>db.collection(c).onSnapshot(snap=>{S[c]=snap.docs.map(d=>({id:d.id,...d.data()}));S.loaded.add(c);onServerData(c)}));
   db.start();
-  api('GET','/api/health').then(h=>{SV.health=h||{};if(h&&h.ia===false)sampleFn=null;refresh();if(DR.open)drawRender()}).catch(()=>{});
+  api('GET','/api/health?detail=1').then(h=>{SV.health=h||{};if(h&&h.ia===false)sampleFn=null;refresh();if(DR.open)drawRender()}).catch(()=>{});
   loadFeed();pwa();
   if(!routeOK(S.route)){S.route='salon';S.convId=null}
   if(S.route==='messages'&&S.convId)markRead(S.convId);
@@ -1661,19 +1720,19 @@ function vFinances(){const off=S.filters.fm||0;const ref=monthOf(off);const fd=f
   <p class="muted-s" style="margin-top:12px">Montants TTC. Le résultat est une estimation de trésorerie, pas une comptabilité : il ne tient compte ni des salaires, ni de la TVA à reverser, ni des impôts.</p>`}
 
 /* ---------- Rendu : coque ---------- */
-const ROUTES=[['salon','Salon'],['messages','Messages'],['demandes','Demandes'],['planning','Planning'],['clients','Clients'],['carnet','Carnet'],['flotte','Flotte'],['contrats','Contrats'],['finances','Finances'],['services','Services'],['reglages','Réglages'],['aide','Aide']];
-const SERVER_ONLY=['messages','reglages'];
+const ROUTES=[['salon','Salon'],['messages','Messages'],['demandes','Demandes'],['taches','Tâches'],['planning','Planning'],['clients','Clients'],['carnet','Carnet'],['flotte','Flotte'],['contrats','Contrats'],['finances','Finances'],['services','Services'],['reglages','Réglages'],['aide','Aide']];
+const SERVER_ONLY=['messages','reglages','taches'];
 const CHIFFRES=['finances','contrats'];
 const visibleRoutes=()=>ROUTES.filter(([k])=>(S.mode==='server'||!SERVER_ONLY.includes(k))&&!(sansChiffres()&&CHIFFRES.includes(k)));
 const routeOK=r=>visibleRoutes().some(x=>x[0]===r);
 const unreadTotal=()=>(S.conversations||[]).reduce((s,c)=>s+(+c.unread||0),0);
 const TAB_L={salon:'Aujourd’hui'};
-function tabItems(){return S.me==='evan'?['salon','planning','demandes','clients']:['salon',S.mode==='server'?'messages':'demandes','planning','clients']}
+function tabItems(){return S.mode!=='server'?['salon','demandes','planning','clients']:S.me==='evan'?['salon','taches','demandes','planning']:['salon','messages','taches','planning']}
 function renderNav(){
   const t=todos();const nNew=list('missions').filter(m=>m.statut==='nouvelle').length;const nK=t.aziz.length;const nU=unreadTotal();
   // Badge du planning : pour Evan, les tâches à organiser (sans responsable ou en retard) ; pour chacun, ses tâches.
   const nP=(t[S.me]||[]).filter(x=>x.tab==='taches').length;
-  const badge=k=>k==='demandes'?nNew:k==='contrats'?nK:k==='messages'?nU:k==='planning'?(S.me==='evan'?t.evan.length:nP):0;
+  const badge=k=>k==='demandes'?nNew:k==='contrats'?nK:k==='messages'?nU:k==='planning'?(S.me==='evan'?t.evan.length:nP):k==='taches'?tkBadge():0;
   $('#nav').innerHTML=visibleRoutes().map(([k,l])=>{const n=badge(k);return `<button class="nav-btn" type="button" aria-label="${l}" data-route="${k}" ${S.route===k?'aria-current="page"':''}>${ico(k)}<span>${l}</span>${n?`<span class="dot">${n}</span>`:''}</button>`}).join('');
   const me=teamOf(S.me);const mb=$('#meBtn');mb.textContent=me?me.nom[0]:'?';mb.className='me-btn'+(me?' av '+me.id:'');mb.title=me?`${me.nom} · ${me.role}`:'Qui êtes-vous ?';
   const items=tabItems();const inBar=items.includes(S.route);
@@ -1699,6 +1758,7 @@ function renderBanner(){
   let h='';
   if(S.mode==='device'&&!lsGet('amane.devnote',''))h+=`<div class="banner">${ico('alert')}<span><b>Données enregistrées sur cet appareil.</b> Elles restent dans ce navigateur et ne sont pas partagées avec les autres. Pensez à « Sauvegarder (JSON) » dans Aide de temps en temps : vider le navigateur les efface.</span><button class="btn sm" type="button" data-act="devnote-ok">Compris</button></div>`;
   if(S.mode==='local')h+=`<div class="banner">${ico('alert')}<span><b>Mode local.</b> La base partagée n’est pas disponible ici : ouvrez cette page depuis claude.ai pour que vos fiches soient enregistrées et partagées entre Amel, Youssouph, Aziz et Evan.</span></div>`;
+  if(crDue()&&S.route!=='taches')h+=`<div class="banner">${ico('clock')}<span><b>Ton compte rendu de 17 h.</b> Note ce que tu as fait aujourd’hui, les tâches terminées et ce qui bloque.</span><button class="btn sm gold" type="button" data-route="taches">Écrire mon compte rendu</button></div>`;
   if(S.mode==='error')h+=`<div class="banner">${ico('alert')}<span><b>Connexion à la base perdue.</b> Rechargez la page.</span></div>`;
   if(S.demoView)h+=`<div class="banner">${ico('spark')}<span><b>Vous regardez des exemples.</b> Ces clients et missions sont fictifs et ne sont pas enregistrés. Ils disparaissent dès que vous créez votre première fiche.</span><button class="btn sm gold" type="button" data-act="new-mission">Créer la première demande</button></div>`;
   $('#banner').innerHTML=h;
@@ -1708,11 +1768,11 @@ function render(){
   renderNav();renderHello();renderBanner();
   const v=$('#view');const r=S.route;
   const bc=document.body.classList;[...bc].filter(x=>x.startsWith('route-')).forEach(x=>bc.remove(x));bc.add('route-'+r);
-  bc.toggle('has-thread',r==='messages'&&!!S.convId&&!!byId(S.conversations||[],S.convId)&&isM());bc.toggle('no-fab',r==='messages'||r==='reglages'||r==='aide');
+  bc.toggle('has-thread',r==='messages'&&!!S.convId&&!!byId(S.conversations||[],S.convId)&&isM());bc.toggle('no-fab',r==='messages'||r==='reglages'||r==='aide'||r==='taches');
   // Garder la saisie et la position de défilement quand la synchronisation redessine l'écran
   const ae=document.activeElement;const keep=ae&&ae.id&&v.contains(ae)?{id:ae.id,s:ae.selectionStart,e:ae.selectionEnd}:null;
   const sc={};v.querySelectorAll('[data-keep-scroll]').forEach(el=>{sc[el.dataset.keepScroll]=[el.scrollTop,el.scrollHeight-el.clientHeight-el.scrollTop<40]});
-  v.innerHTML=r==='salon'?(isM()?vSalonM():vSalon()):r==='messages'?vMessages():r==='reglages'?vReglages():r==='demandes'?vDemandes():r==='planning'?vPlanning():r==='clients'?vClients():r==='flotte'?vFlotte():r==='contrats'?vContrats():r==='aide'?vAide():r==='carnet'?vCarnet():r==='finances'?vFinances():vServices();
+  v.innerHTML=r==='salon'?(isM()?vSalonM():vSalon()):r==='messages'?vMessages():r==='reglages'?vReglages():r==='demandes'?vDemandes():r==='planning'?vPlanning():r==='clients'?vClients():r==='flotte'?vFlotte():r==='contrats'?vContrats():r==='aide'?vAide():r==='carnet'?vCarnet():r==='finances'?vFinances():r==='taches'?vTaches():vServices();
   v.querySelectorAll('[data-keep-scroll]').forEach(el=>{const o=sc[el.dataset.keepScroll];if(o&&!o[1])el.scrollTop=o[0];else if(o||el.dataset.bottom)el.scrollTop=el.scrollHeight});
   if(keep){const el=document.getElementById(keep.id);if(el&&v.contains(el)){el.focus({preventScroll:true});try{if(keep.s!=null)el.setSelectionRange(keep.s,keep.e)}catch(_){}}}
   if(r==='messages')autoGrow($('#cmpIn'));
@@ -1813,6 +1873,112 @@ function vContrats(){
     return `<button class="row contrats" type="button" data-open="mission:${m.id}:contrat"><span style="min-width:0"><div class="main-t">${esc(m.titre)}</div><div class="sub-t">${esc(c?c.nom:'—')} · ${fmtDay(parse(m.debut))} · ${chip(m.statut)}</div><div class="prog"><i style="width:${sc.done/sc.total*100}%"></i></div></span>
     <span class="hide-m">${ckc(k.statut==='signe',label(CONTRAT_ST,k.statut||'a_rediger'),k.statut==='envoye')}</span><span class="hide-m">${ckc(pc===3,pc+'/3',pc>0)}</span><span class="hide-m">${ckc(['preautorisee','encaissee','restituee'].includes(k.cautionStatut)||!(+k.caution),(+k.caution)?fmtK(k.caution):'—',false)}</span><span class="hide-m">${ckc(k.edlDepart&&k.edlDepart.fait,'État des lieux')}</span><span class="hide-m">${ckc(k.edlRetour&&k.edlRetour.fait,'État des lieux')}</span><span class="num" style="font-size:12.5px;color:${m.paiement==='solde'?'var(--ok)':m.statut==='terminee'?'var(--bad)':'var(--fg-2)'}">${esc(label(PAIEMENT_ST,m.paiement||'non'))}</span></button>`}).join(''):`<div class="empty"><div class="arch"></div>Aucun dossier ouvert. Les missions avec véhicule apparaissent ici dès leur proposition.</div>`}</div></div>`;
 }
+/* ---------- Tâches d'équipe (Kanban) et compte rendu du jour ---------- */
+const TK_COLS=[{id:'afaire',label:'À faire'},{id:'encours',label:'En cours'},{id:'avalider',label:'À valider'},{id:'fait',label:'Fait'}];
+const TK={edit:null,draft:null,who:lsGet('amane.tkwho',''),cr:null,open:new Set()};
+const CR_DEBUT='2026-11-30';
+const JOURS_L=['','lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'];
+const dayKey=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const dowISO=d=>d.getDay()||7;
+/* Jours de compte rendu de chacun (variable RAPPORTS du serveur) : Evan, en alternance, lundi, mardi et mercredi. */
+const joursCR=u=>(((SV.health&&SV.health.rapports)||{evan:[1,2,3]})[u])||[];
+const crJoursTxt=u=>joursCR(u).map(n=>JOURS_L[n]).join(', ').replace(/, ([^,]*)$/,' et $1');
+const crDu=(u,d)=>joursCR(u).includes(dowISO(d));
+const crOf=(u,day)=>byId(S.rapports||[],u+'-'+day);
+const crSent=r=>!!(r&&r.envoyeAt&&String(r.fait||'').trim());
+const tkCol=t=>TK_COLS.some(c=>c.id===t.colonne)?t.colonne:'afaire';
+function tachesFaitesAuj(u){const k=dayKey(new Date());return (S.taches||[]).filter(t=>tkCol(t)==='fait'&&t.faitAt&&dayKey(new Date(t.faitAt))===k&&(t.faitPar===u||t.resp===u))}
+function crDue(){const now=new Date();return S.mode==='server'&&crDu(S.me,now)&&now.getHours()>=15&&!crSent(crOf(S.me,dayKey(now)))}
+function tkBadge(){return (S.taches||[]).filter(t=>t.resp===S.me&&tkCol(t)!=='fait').length+(crDue()?1:0)}
+function tkCard(t,col,today){const due=parse(t.echeance);const late=due&&col!=='fait'&&sod(due)<today;const i=TK_COLS.findIndex(x=>x.id===col);const urg=t.urgent&&col!=='fait';
+  return `<div class="glass lit tcard${urg?' urg':''}${col==='fait'?' done':''}" role="button" tabindex="0" data-tkedit="${esc(t.id)}" aria-label="Modifier : ${esc(t.titre||'tâche')}">
+    <div class="tk-t">${urg?'<span class="tk-u">Urgent</span> ':''}${esc(t.titre||'Sans titre')}</div>
+    ${t.note?`<div class="tk-note">${esc(t.note)}</div>`:''}
+    <div class="cf">${av(t.resp)}<span class="cm${late?' late':''}">${col==='fait'&&t.faitAt?ico('check')+esc((teamOf(t.faitPar)||{}).nom||'')+' · '+esc(relTime(t.faitAt)):due?ico('clock')+(late?'En retard · ':'')+esc(fmtDay(due)):''}</span></div>
+    <div class="mv"><button type="button" data-tkmove="${esc(t.id)}:-1" aria-label="Colonne précédente" ${i===0?'disabled':''}>‹</button><span>${col==='fait'?'Terminée':'Déplacer'}</span><button type="button" data-tkmove="${esc(t.id)}:1" aria-label="Colonne suivante" ${i===TK_COLS.length-1?'disabled':''}>›</button></div></div>`}
+function tkForm(t){const d=TK.draft||{};const isNew=!t;
+  return `<div class="glass tcard tk-form">
+    <input class="tk-in" id="tkTitre" data-tk="titre" placeholder="La tâche (ex. relancer le carrossier)" value="${esc(d.titre||'')}" maxlength="140" aria-label="Titre de la tâche">
+    <textarea class="tk-in" id="tkNote" data-tk="note" rows="2" placeholder="Détails, client, lien…" aria-label="Détails">${esc(d.note||'')}</textarea>
+    <div class="tk-2"><label>Pour<select class="tk-in" id="tkResp" data-tk="resp"><option value="">À attribuer</option>${TEAM.map(p=>`<option value="${p.id}" ${d.resp===p.id?'selected':''}>${esc(p.nom)}</option>`).join('')}</select></label>
+    <label>Échéance<input class="tk-in" type="date" id="tkEch" data-tk="echeance" value="${esc(d.echeance||'')}"></label></div>
+    <label class="tk-chk"><input type="checkbox" id="tkUrg" data-tk="urgent" ${d.urgent?'checked':''}>Urgent</label>
+    <div class="tk-act"><button class="btn sm primary" type="button" data-act="tq-save">${isNew?'Ajouter':'Enregistrer'}</button><button class="btn sm" type="button" data-act="tq-cancel">Annuler</button>${isNew?'':`<button class="btn sm danger" type="button" data-act="tq-del">${TK.confirmDel?'Confirmer la suppression':'Supprimer'}</button>`}</div>
+    ${isNew?'':`<div class="tk-meta">Créée par ${esc((teamOf(t.par)||{}).nom||'—')}${t.createdAt?' · '+esc(relTime(t.createdAt)):''}</div>`}</div>`}
+/* Brouillon du compte rendu : gardé sur l'appareil tant qu'il n'est pas envoyé (rechargement, synchronisation). */
+function crDraft(now){const day=dayKey(now),me=S.me,r=crOf(me,day);
+  if(!TK.cr||TK.cr.day!==day||TK.cr.user!==me){let ls=null;try{ls=JSON.parse(lsGet('amane.cr',''))}catch(e){}
+    TK.cr=ls&&ls.day===day&&ls.user===me?{...ls,dirty:true}:{day,user:me,fait:'',bloquant:'',demain:''}}
+  if(!TK.cr.dirty&&r){TK.cr.fait=r.fait||'';TK.cr.bloquant=r.bloquant||'';TK.cr.demain=r.demain||''}
+  return TK.cr}
+function crPanel(now){const me=S.me,day=dayKey(now),r=crOf(me,day),sent=crSent(r),du=crDu(me,now),c=crDraft(now),j=joursCR(me);
+  const st=sent?`<span class="tk-st ok">${ico('check')}Envoyé à ${esc(fmtTime(parse(r.envoyeAt)))}</span>`:du&&now.getHours()>=17?`<span class="tk-st late">${ico('alert')}En retard</span>`:du?`<span class="tk-st due">${ico('clock')}Avant 17 h</span>`:`<span class="tk-st off">${j.length?'Pas de journée Amane':'Facultatif'}</span>`;
+  const faites=tachesFaitesAuj(me);
+  return `<div class="glass panel tk-cr"><div class="panel-h"><h2>Mon compte rendu</h2>${st}</div>
+    <p class="muted-s">${esc(dayLabel(now))}${j.length?` · tes jours : ${esc(crJoursTxt(me))}, à envoyer avant 17 h`:''}</p>
+    <label class="tk-l" for="crFait">Ce que j’ai fait aujourd’hui</label>
+    <textarea class="tk-in" id="crFait" data-cr="fait" rows="6" placeholder="— Devis envoyé à M. …&#10;— Planning du week-end mis à jour&#10;— Appel au garage pour la révision">${esc(c.fait)}</textarea>
+    <div class="tk-l">Tâches terminées aujourd’hui</div>
+    ${faites.length?`<ul class="tk-done">${faites.map(t=>`<li>${ico('check')}${esc(t.titre)}</li>`).join('')}</ul>`:`<p class="muted-s">Aucune pour l’instant : passe tes cartes dans « Fait », elles s’ajoutent ici toutes seules.</p>`}
+    <label class="tk-l" for="crBloq">Ce qui bloque, mes questions</label>
+    <textarea class="tk-in" id="crBloq" data-cr="bloquant" rows="2" placeholder="Facultatif">${esc(c.bloquant)}</textarea>
+    <label class="tk-l" for="crDemain">Ma prochaine journée</label>
+    <textarea class="tk-in" id="crDemain" data-cr="demain" rows="2" placeholder="Facultatif">${esc(c.demain)}</textarea>
+    <div class="tk-act"><button class="btn primary" type="button" data-act="cr-send">${ico('send')}${sent?'Mettre à jour':'Envoyer mon compte rendu'}</button></div></div>`}
+/* Comptes rendus des 14 derniers jours, et ceux qui manquent (jours travaillés, après 17 h). */
+function crHist(now){const days=[...Array(14)].map((_,i)=>addD(sod(now),-i));const rows=[];
+  days.forEach(d=>{const k=dayKey(d);TEAM.forEach(p=>{const r=crOf(p.id,k);
+    if(crSent(r))rows.push({d,k,p,r});else if(k>=CR_DEBUT&&crDu(p.id,d)&&(!sameDay(d,now)||now.getHours()>=17))rows.push({d,k,p,miss:true})})});
+  const sem=TEAM.filter(p=>joursCR(p.id).length).map(p=>{const mon=addD(sod(now),-((now.getDay()+6)%7));
+    return `<div class="tk-sem" aria-label="Semaine de ${esc(p.nom)}">${av(p.id)}${joursCR(p.id).map(n=>{const d=addD(mon,n-1),k=dayKey(d);const ok=crSent(crOf(p.id,k));const miss=!ok&&k>=CR_DEBUT&&(d<sod(now)||sameDay(d,now)&&now.getHours()>=17);return `<span class="${ok?'ok':miss?'miss':''}">${JOURS_L[n].slice(0,3)}. ${ok?'✓':miss?'✗':'·'}</span>`}).join('')}</div>`}).join('');
+  let h='',last='';
+  rows.forEach(x=>{if(x.k!==last){h+=`<div class="day-sep">${esc(dayLabel(x.d))}</div>`;last=x.k}
+    if(x.miss){h+=`<div class="tk-hr miss">${av(x.p.id)}<span><b>${esc(x.p.nom)}</b><span class="sub">Pas de compte rendu</span></span></div>`;return}
+    const r=x.r,n=(r.termine||[]).length,id=r.id||x.p.id+'-'+x.k;const open=TK.open.has(id)||(!TK.open.has('~'+id)&&sameDay(x.d,now));
+    h+=`<details class="tk-hr" data-crid="${esc(id)}"${open?' open':''}><summary>${av(x.p.id)}<span><b>${esc(x.p.nom)}</b><span class="sub">${esc(fmtTime(parse(r.envoyeAt)))}${n?` · ${n} tâche${n>1?'s':''} terminée${n>1?'s':''}`:''}${r.bloquant?' · un point bloquant':''}</span></span></summary>
+      <div class="tk-txt">${esc(r.fait)}</div>${n?`<div class="tk-l">Terminé</div><ul class="tk-done">${r.termine.map(t=>`<li>${ico('check')}${esc(t)}</li>`).join('')}</ul>`:''}${r.bloquant?`<div class="tk-l">Bloquant</div><div class="tk-txt" style="margin-top:0">${esc(r.bloquant)}</div>`:''}${r.demain?`<div class="tk-l">Prochaine journée</div><div class="tk-txt" style="margin-top:0">${esc(r.demain)}</div>`:''}</details>`});
+  return `<div class="glass panel"><div class="panel-h"><h2>Comptes rendus</h2><span class="sub">14 derniers jours</span></div>${sem}<div class="tk-hist" data-keep-scroll="crh">${h||'<div class="empty"><div class="arch"></div>Aucun compte rendu pour l’instant.</div>'}</div></div>`}
+function vTaches(){
+  const now=new Date(),today=sod(now),who=TK.who;
+  const all=(S.taches||[]).filter(t=>!who||t.resp===who||TK.edit===t.id);
+  const cols=TK_COLS.map(c=>{const it=all.filter(t=>tkCol(t)===c.id);
+    it.sort(c.id==='fait'?(a,b)=>String(b.faitAt||'').localeCompare(String(a.faitAt||'')):(a,b)=>(b.urgent?1:0)-(a.urgent?1:0)||String(a.echeance||'9').localeCompare(String(b.echeance||'9'))||String(a.createdAt||'').localeCompare(String(b.createdAt||'')));
+    const shown=c.id==='fait'?it.filter(t=>!t.faitAt||now-new Date(t.faitAt)<14*864e5||TK.edit===t.id):it;
+    const body=shown.map(t=>TK.edit===t.id?tkForm(t):tkCard(t,c.id,today)).join('');
+    return `<div class="col tcol" data-tcol="${c.id}"><div class="col-h"><span class="tk-h">${esc(c.label)}</span><span class="s">${it.length}</span></div>${c.id==='afaire'&&TK.edit==='new'?tkForm():''}${body||(c.id==='afaire'&&TK.edit==='new'?'':`<div class="tk-vide">${c.id==='fait'?'Rien de terminé ces 14 derniers jours.':c.id==='afaire'?'Rien à faire : ajoutez une tâche.':'Aucune tâche.'}</div>`)}</div>`}).join('');
+  const crTop=crDu(S.me,now)&&!crSent(crOf(S.me,dayKey(now)));
+  const row=`<div class="tk-cr-row">${crPanel(now)}${crHist(now)}</div>`;
+  return `<div class="view-h"><div><div class="label">Équipe</div><h2>Tâches</h2></div><div class="tools">
+    <select class="field-inline" id="tkWho" aria-label="Tâches de"><option value="">Tout le monde</option>${TEAM.map(p=>`<option value="${p.id}" ${who===p.id?'selected':''}>${esc(p.nom)}</option>`).join('')}</select>
+    <button class="btn sm primary" type="button" data-act="tq-new">${ico('plus')}Tâche</button></div></div>
+    ${crTop?row:''}<p style="margin:-4px 0 14px;color:var(--fg-3);font-size:13px">Touchez une carte pour la modifier ; les flèches ‹ › la font avancer jusqu’à « Fait ».</p>
+    <div class="kanban tk">${cols}</div>${crTop?'':row}`;
+}
+async function tkMove(id,dir){const t=byId(S.taches||[],id);if(!t)return;const i=TK_COLS.findIndex(x=>x.id===tkCol(t))+dir;if(i<0||i>=TK_COLS.length)return;
+  const col=TK_COLS[i].id;const o={...t,colonne:col};if(col==='fait'){o.faitAt=nowISO();o.faitPar=S.me}else{delete o.faitAt;delete o.faitPar}
+  await save('taches',o);if(col==='fait')toast('Bravo, tâche terminée.')}
+async function tkAct(a){
+  if(a==='tq-new'){TK.edit='new';TK.confirmDel=false;TK.draft={titre:'',note:'',resp:TK.who||'',echeance:'',urgent:false};render();const el=$('#tkTitre');if(el)el.focus();return}
+  if(a==='tq-cancel'){TK.edit=null;TK.draft=null;render();return}
+  if(a==='tq-save'){const d=TK.draft||{};const titre=String(d.titre||'').trim();if(!titre){toast('Donnez un titre à la tâche.');const el=$('#tkTitre');if(el)el.focus();return}
+    const isNew=TK.edit==='new';const base=isNew?{colonne:'afaire',par:S.me}:{...(byId(S.taches||[],TK.edit)||{colonne:'afaire'})};
+    const o={...base,titre,note:String(d.note||'').trim(),resp:d.resp||'',echeance:d.echeance||'',urgent:!!d.urgent};if(!isNew)o.id=TK.edit;
+    TK.edit=null;TK.draft=null;await save('taches',o);toast(isNew?'Tâche ajoutée.':'Tâche enregistrée.');return}
+  if(a==='tq-del'){if(!TK.confirmDel){TK.confirmDel=true;render();return}const id=TK.edit;TK.edit=null;TK.draft=null;TK.confirmDel=false;if(id&&id!=='new'){await remove('taches',id);toast('Tâche supprimée.')}return}
+  if(a==='cr-send'){const c=TK.cr||crDraft(new Date());if(!String(c.fait||'').trim()){toast('Écris d’abord ce que tu as fait aujourd’hui.');const el=$('#crFait');if(el)el.focus();return}
+    const id=S.me+'-'+c.day;const prev=byId(S.rapports||[],id);
+    await save('rapports',{...(prev||{}),id,user:S.me,date:c.day,fait:String(c.fait).trim(),bloquant:String(c.bloquant||'').trim(),demain:String(c.demain||'').trim(),termine:tachesFaitesAuj(S.me).map(t=>t.titre),envoyeAt:(prev&&prev.envoyeAt)||nowISO(),majAt:nowISO()});
+    try{localStorage.removeItem('amane.cr')}catch(e){}TK.cr=null;toast(prev?'Compte rendu mis à jour.':'Compte rendu envoyé. Bonne soirée !');return}
+}
+function tkEdit(id){const t=byId(S.taches||[],id);if(!t)return;TK.edit=id;TK.confirmDel=false;TK.draft={titre:t.titre||'',note:t.note||'',resp:t.resp||'',echeance:t.echeance||'',urgent:!!t.urgent};render();const el=$('#tkTitre');if(el)el.focus({preventScroll:true})}
+function tkInput(el){if(el.dataset.tk!==undefined){if(TK.draft)TK.draft[el.dataset.tk]=el.type==='checkbox'?el.checked:el.value;return true}
+  if(el.dataset.cr!==undefined){const c=crDraft(new Date());c[el.dataset.cr]=el.value;c.dirty=true;lsSet('amane.cr',JSON.stringify(c));return true}
+  if(el.id==='tkWho'){TK.who=el.value;lsSet('amane.tkwho',el.value);render();return true}return false}
+document.addEventListener('input',e=>{if(e.target&&e.target.dataset)tkInput(e.target)});
+document.addEventListener('change',e=>{if(e.target&&e.target.dataset&&(e.target.type==='checkbox'||e.target.tagName==='SELECT'))tkInput(e.target)});
+document.addEventListener('toggle',e=>{const d=e.target;if(!d||!d.dataset||!d.dataset.crid)return;const id=d.dataset.crid;if(d.open){TK.open.add(id);TK.open.delete('~'+id)}else{TK.open.delete(id);TK.open.add('~'+id)}},true);
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='tkTitre'){e.preventDefault();tkAct('tq-save')}else if(e.key==='Escape'&&TK.edit&&e.target&&e.target.closest&&e.target.closest('.tk-form')){tkAct('tq-cancel')}else if(e.key==='Enter'&&e.target&&e.target.matches&&e.target.matches('.tcard[data-tkedit]')){tkEdit(e.target.dataset.tkedit)}});
+
 function vAide(){
   const me=teamOf(S.me);
   const steps=[
@@ -1821,7 +1987,7 @@ function vAide(){
     ['Faites-la avancer','Dans Demandes, glissez la carte de colonne en colonne : Nouvelle → Proposition → Confirmée → En cours → Terminée (ou Perdue). Le Planning montre la voiture occupée et signale les doubles réservations en rouge.',`<button class="btn sm" type="button" data-route="demandes">Ouvrir les demandes</button>`],
     ['Bouclez le dossier','Dès qu’une demande est confirmée, elle apparaît dans Contrats : contrat (à rédiger, envoyé, signé), pièces du client, caution, état des lieux au départ et au retour, paiement. Le contrat se télécharge pré-rempli depuis la fiche, onglet « Contrat & dossier ».',`<button class="btn sm" type="button" data-route="contrats">Ouvrir les contrats</button>`],
     ['Tenez la flotte à jour','Dans Flotte : photos de chaque voiture (glisser-déposer ou import d’un dossier entier), « Qui est libre ? » sur une période, révisions et entretien. Les photos actuelles sont des illustrations à remplacer par les vraies.',`<button class="btn sm" type="button" data-route="flotte">Ouvrir la flotte</button>`]];
-  const roles=[['amel','Répond aux demandes, relance les propositions, tient les fiches clients et les goûts de chacun.'],['youssouf','Attribue les véhicules, prépare les départs, suit révisions, photos et doubles réservations.'],['aziz','Contrats, pièces d’identité, cautions, états des lieux, encaissement des soldes.'],['evan','Organise les tâches de l’équipe : attribue celles qui n’ont pas de responsable et suit celles en retard.']];
+  const roles=[['amel','Répond aux demandes, relance les propositions, tient les fiches clients et les goûts de chacun.'],['youssouf','Attribue les véhicules, prépare les départs, suit révisions, photos et doubles réservations.'],['aziz','Contrats, pièces d’identité, cautions, états des lieux, encaissement des soldes.'],['evan','Rédige les devis, organise les tâches de l’équipe (onglet Tâches) et envoie son compte rendu avant 17 h, les lundis, mardis et mercredis.']];
   const live=S.mode==='live'||S.mode==='server';
   return `<div class="view-h"><div><div class="label">Prise en main</div><h2>Comment fonctionne le CRM</h2></div></div>
   <div class="aide">
@@ -2318,7 +2484,9 @@ function act(a){
 }
 document.addEventListener('click',async e=>{
   if(e.target.closest('a[href]'))return;
-  const t=e.target.closest('[data-pt],[data-fm],[data-move],[data-route],[data-open],[data-act],[data-tab],[data-week],[data-todo],[data-f-mine],[data-pi],[data-who],[data-aitype],[data-conv],[data-qr],[data-rglang],[data-lst],[data-dview],[data-pview]');if(!t||t.closest('#login'))return;
+  const t=e.target.closest('[data-pt],[data-fm],[data-move],[data-route],[data-open],[data-act],[data-tab],[data-week],[data-todo],[data-f-mine],[data-pi],[data-who],[data-aitype],[data-conv],[data-qr],[data-rglang],[data-lst],[data-dview],[data-pview],[data-tkedit],[data-tkmove]');if(!t||t.closest('#login'))return;
+  if(t.dataset.tkmove){const [id,dir]=t.dataset.tkmove.split(':');tkMove(id,+dir);return}
+  if(t.dataset.tkedit){tkEdit(t.dataset.tkedit);return}
   if(t.dataset.route){if(t.dataset.route==='messages'&&t.closest('.rail,.tabbar,#plusM'))S.convId=isM()?null:S.convId;go(t.dataset.route);return}
   if(t.dataset.conv){openConv(t.dataset.conv);return}
   if(t.dataset.qr!==undefined){const cv=byId(S.conversations||[],S.convId);if(cv){const L=convLang(cv);const f=(QR[L]||QR.EN)[+t.dataset.qr];if(f)insertCmp(f(qrName(cv)))}return}
@@ -2360,6 +2528,7 @@ document.addEventListener('click',async e=>{
   else if(a==='del-yes'){await remove(colOf(DR.kind),DR.id);closeDrawer();toast('Supprimé')}
   else if(a==='new-mission-for'){openDrawer('mission',null,'main',{clientId:DR.id})}
   else if(a==='dl-contrat'){readForm();try{await dl.save({filename:`contrat-amane-${(DR.draft.titre||'mission').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').slice(0,40)}.html`,data:contratHTML(DR.draft)})}catch(err){if(err&&err.code!=='cancelled'&&err.code!=='declined')toast('Téléchargement impossible.')}}
+  else if(a&&/^(tq-(new|cancel|save|del)|cr-send)$/.test(a)){tkAct(a)}
   else if(a&&/^(dv|pay|com|pr|tk|jr)-/.test(a)){conciergeAct(a,t)}
   else if(a==='ics')dlSave('amane-planning.ics',planningICS());
   else if(a==='fin-csv'){const ref=monthOf(S.filters.fm||0);dlSave(`amane-finances-${ref.getFullYear()}-${pad(ref.getMonth()+1)}.csv`,finCSV(finData(ref)))}
