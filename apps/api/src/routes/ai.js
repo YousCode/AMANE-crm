@@ -6,6 +6,7 @@ import { aiConfigured, claude, AiError } from '../lib/ai.js';
 import { translateCached } from '../lib/translate.js';
 import { transcribeMessage, transcribeConfigured } from '../lib/transcribe.js';
 import { buildDigest } from '../lib/digest.js';
+import { sansChiffres } from '../lib/chiffres.js';
 import { nowIso } from '../lib/clock.js';
 import { toApi } from '../lib/db.js';
 import { emit } from '../lib/bus.js';
@@ -105,7 +106,8 @@ router.post('/api/transcribe', wrap(async (req, res) => {
 }));
 
 router.get('/api/digest', wrap(async (req, res) => {
-  const { db } = await auth(req);
+  const { db, user } = await auth(req);
+  if (sansChiffres(user.id)) throw new HttpError(403, 'acces_refuse', 'Accès réservé.');
   const semaine = query(req).semaine || '';
   if (semaine && !/^\d{4}-(W\d{2}|\d{2}-\d{2})$/.test(semaine)) throw new HttpError(400, 'semaine_invalide', 'Paramètre « semaine » invalide (AAAA-MM-JJ ou AAAA-Www).');
   sendJson(res, 200, await buildDigest(db, semaine));

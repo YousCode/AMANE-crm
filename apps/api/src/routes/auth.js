@@ -37,14 +37,12 @@ async function setup(req, res) {
   if (!expected) throw new HttpError(503, 'config', 'Code d’installation non configuré (AMANE_SETUP_CODE).');
   const body = await readJson(req, 4 * 1024);
   const db = await getDb();
-  const ipKey = 'setup:ip:' + clientIp(req);
-  if (await rateCount(db, ipKey) >= MAX_FAILS) throw tooMany();
-  if (!safeEqual(String(body.code ?? ''), expected)) {
-    await rateHit(db, ipKey, FAIL_WINDOW);
-    throw new HttpError(401, 'bad_code', 'Code d’installation incorrect.');
-  }
+  await checkSetupCode(db, req, body.code, expected);
   const userId = normUserId(body.userId);
   if (!TEAM[userId]) throw new HttpError(400, 'utilisateur_inconnu', 'Prénom inconnu (amel, youssouf, aziz ou evan).');
+  // Le code d'installation crée un premier PIN ; il ne remplace jamais celui d'un membre (« code oublié » sert à ça).
+  const existing = await db.collection('users').findOne({ _id: userId }, { projection: { pinHash: 1 } });
+  if (existing && existing.pinHash) throw new HttpError(409, 'deja_configure', 'Ce compte a déjà son code. Utilisez « Code oublié ».');
   const pin = String(body.pin ?? '');
   if (!validPin(pin)) throw new HttpError(400, 'pin_invalide', 'Le code PIN doit comporter de 4 à 8 chiffres.');
   const pinHash = await hashPin(pin);
@@ -67,17 +65,16 @@ async function login(req, res) {
   const pin = String(body.pin ?? '');
   const ipKey = 'login:ip:' + clientIp(req);
   const userKey = 'login:u:' + (TEAM[userId] ? userId : 'inconnu');
-  const [ipFails, userFails] = await Promise.all([rateCount(db, ipKey), rateCount(db, userKey)]);
-  if (ipFails >= MAX_FAILS || userFails >= MAX_FAILS) throw tooMany();
-  const fail = async () => {
-    await Promise.all([rateHit(db, ipKey, FAIL_WINDOW), rateHit(db, userKey, FAIL_WINDOW)]);
-    throw new HttpError(401, 'bad_pin', 'Prénom ou code PIN incorrect.');
-  };
+  // La tentative est comptée AVANT la vérification : des essais lancés en parallèle ne passent pas entre les gouttes.
+  const [ipTries, userTries] = await Promise.all([rateHit(db, ipKey, FAIL_WINDOW), rateHit(db, userKey, FAIL_WINDOW)]);
+  if (ipTries > MAX_FAILS || userTries > MAX_FAILS) throw tooMany();
+  const fail = () => { throw new HttpError(401, 'bad_pin', 'Prénom ou code PIN incorrect.'); };
   if (!TEAM[userId] || !validPin(pin)) return fail();
   const user = await db.collection('users').findOne({ _id: userId });
-  if (!user || !user.pinHash) throw new HttpError(409, 'no_pin', 'Aucun code PIN n’a encore été créé pour ce prénom.');
+  // Même réponse qu'un mauvais code : on ne révèle pas quels comptes existent.
+  if (!user || !user.pinHash) return fail();
   if (!(await verifyPin(pin, user.pinHash))) return fail();
-  await rateReset(db, userKey);
+  await Promise.all([rateReset(db, userKey), rateReset(db, ipKey)]);
   sendJson(res, 200, { user: publicUser(userId) }, { 'Set-Cookie': sessionCookie(req, makeSessionValue(userId, user.sv || 0)) });
 }
 
@@ -87,6 +84,19 @@ async function logout(req, res) {
   const db = await getDb();
   await requireSession(req, db);
   sendJson(res, 200, { ok: true }, { 'Set-Cookie': clearCookie(req) });
+}
+
+/**
+ * Vérifie le code d'installation. La tentative est comptée avant la comparaison (par IP et au total),
+ * pour qu'il ne puisse pas être deviné en rafale.
+ */
+async function checkSetupCode(db, req, code, expected) {
+  const [ipTries, allTries] = await Promise.all([
+    rateHit(db, 'setup:ip:' + clientIp(req), FAIL_WINDOW),
+    rateHit(db, 'setup:all', FAIL_WINDOW),
+  ]);
+  if (ipTries > MAX_FAILS || allTries > MAX_FAILS * 4) throw tooMany();
+  if (!safeEqual(String(code ?? ''), expected)) throw new HttpError(401, 'bad_code', 'Code d’installation incorrect.');
 }
 
 /** Enregistre le PIN d'un membre (nouvelle version `sv` : anciennes sessions et invitations caduques). */
@@ -116,21 +126,19 @@ async function invite(req, res) {
   // Seul un administrateur connecté (Youssouph) invite sans code : sinon un membre pourrait
   // poser sa propre adresse sur le compte d'un autre et le reprendre par « code oublié ».
   const by = await getSession(req, db);
-  if (!by || !isAdmin(by.id)) {
+  const admin = Boolean(by && isAdmin(by.id));
+  if (!admin) {
     const expected = process.env.AMANE_SETUP_CODE || '';
     if (!expected) throw new HttpError(503, 'config', 'Code d’installation non configuré (AMANE_SETUP_CODE).');
-    const ipKey = 'setup:ip:' + clientIp(req);
-    if (await rateCount(db, ipKey) >= MAX_FAILS) throw tooMany();
-    if (!safeEqual(String(body.code ?? ''), expected)) {
-      await rateHit(db, ipKey, FAIL_WINDOW);
-      throw new HttpError(401, 'bad_code', 'Code d’installation incorrect.');
-    }
+    await checkSetupCode(db, req, body.code, expected);
   }
   const userId = normUserId(body.userId);
   if (!TEAM[userId]) throw new HttpError(400, 'utilisateur_inconnu', 'Prénom inconnu (amel, youssouf, aziz ou evan).');
   const email = body.email ? validEmail(body.email) : '';
   if (body.email && !email) throw new HttpError(400, 'email_invalide', 'Adresse e-mail invalide.');
-  const user = await db.collection('users').findOne({ _id: userId }, { projection: { sv: 1 } });
+  const user = await db.collection('users').findOne({ _id: userId }, { projection: { sv: 1, pinHash: 1 } });
+  // Avec le seul code d'installation, un compte qui a déjà son PIN ne peut pas être repris.
+  if (!admin && user && user.pinHash) throw new HttpError(409, 'deja_configure', 'Ce compte a déjà son code. Seul un administrateur connecté peut le réinviter.');
   const base = publicBase(req);
   const url = inviteUrl(base, makeInvite(userId, (user && user.sv) || 0));
   if (email) {

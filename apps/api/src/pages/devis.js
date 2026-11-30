@@ -1,11 +1,11 @@
 // Page publique du devis (/d/:token) et rendu devis/facture pour l'espace client.
 import { devisTotals, fmtMoney, fmtDate, docLang, labelOf, MOYENS } from '@amane/shared';
 import { shell, esc, tt } from './shell.js';
+import { devisClos } from '../lib/share.js';
 
 /** Identité légale de la société (registre du commerce, Paris). */
 export const SOCIETE = {
-  raison: 'AMANE AGENCY',
-  forme: 'SAS au capital de 1 000 €',
+  raison: 'AMANE AGENCY SAS',
   adresse: '55 avenue Marceau, 75116 Paris',
   rcs: '133 180 562 RCS Paris',
   siret: '133 180 562 00018',
@@ -40,7 +40,7 @@ const mentions = (L) => MENTIONS[L] || MENTIONS.EN;
 /** Bloc « Émis par » : la société, avec ses numéros d'immatriculation. */
 export function societeHtml(L) {
   const s = SOCIETE;
-  return `<div class="panel"><span class="label">${esc(mentions(L).emis)}</span><p style="margin:6px 0 0">Amane · ${esc(s.raison)}, ${esc(s.forme)}<br>${esc(s.adresse)}<br>${esc(s.rcs)} · SIRET ${esc(s.siret)}<br>TVA ${esc(s.tva)}</p></div>`;
+  return `<div class="panel"><span class="label">${esc(mentions(L).emis)}</span><p style="margin:6px 0 0">Amane · ${esc(s.raison)}<br>${esc(s.adresse)}<br>${esc(s.rcs)} · SIRET ${esc(s.siret)}<br>TVA ${esc(s.tva)}</p></div>`;
 }
 
 function parseDay(s) { const d = s ? new Date(s) : null; return d && !Number.isNaN(d.getTime()) ? d : null; }
@@ -78,9 +78,12 @@ export function devisPage({ mission, client, token, waNumber, nowIso }) {
   const status = accepted
     ? `<div class="panel"><span class="chip">${tt(L, 'doc.acceptedAt', { date: fmtDate(dv.acceptedAt || nowIso, L, { day: 'numeric', month: 'long', year: 'numeric' }, 'Europe/Paris') })}</span><p class="ok" style="margin:12px 0 0">${tt(L, 'doc.accepted')}</p></div>`
     : refused ? '' : valid ? `<p class="muted">${tt(L, 'doc.validUntil', { date: fmtDate(valid, L, { day: 'numeric', month: 'long', year: 'numeric' }) })}</p>` : '';
-  const btns = accepted ? (ask ? `<div class="btns"><a class="btn ghost" href="${ask}" rel="noopener">${tt(L, 'doc.ask')}</a></div>` : '')
+  const clos = !accepted && devisClos(mission, Date.parse(nowIso));
+  const btns = accepted || clos ? (ask ? `<div class="btns"><a class="btn ghost" href="${ask}" rel="noopener">${tt(L, 'doc.ask')}</a></div>` : '')
     : `<div class="btns"><form method="post" action="/d/${esc(token)}/accepter" style="display:contents"><button class="btn" type="submit" id="accept">${tt(L, 'doc.accept')}</button></form>${ask ? `<a class="btn ghost" href="${ask}" rel="noopener">${tt(L, 'doc.ask')}</a>` : ''}</div>`;
-  const body = devisBody({ mission, client, kind: 'devis', L }) + status + btns + `<p class="muted" style="margin-top:18px">${tt(L, 'doc.seeYou')}</p>`;
+  // Le cachet de cire Amane, posé dans l'angle du devis (image servie par le site, amane.paris/img).
+  const cachet = `<img src="/img/cachet-cire.png" alt="" aria-hidden="true" width="112" height="112" style="float:inline-end;width:112px;height:auto;margin:-6px 0 12px 18px;transform:rotate(-9deg);filter:drop-shadow(0 6px 9px rgba(40,6,12,.45))">`;
+  const body = cachet + devisBody({ mission, client, kind: 'devis', L }) + status + btns + `<p class="muted" style="margin-top:18px">${tt(L, 'doc.seeYou')}</p>`;
   return shell({ lang: L, title: `${tt(L, 'doc.quote')} ${dv.numero || ''}`.trim(), body });
 }
 

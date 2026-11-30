@@ -49,7 +49,7 @@ router.get('/d/:token', wrap(async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('X-Robots-Tag', 'noindex, nofollow');
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
-  if (!m || !m.devis) { res.statusCode = 404; return res.end(expiredPage(String(query(req).lang || 'EN').toUpperCase())); }
+  if (!m || !m.devis) { res.statusCode = 404; return res.end(expiredPage(docLang({ langue: query(req).lang }))); }
   const client = (await db.collection('clients').findOne({ _id: m.clientId })) || {};
   await markDevisViewed(db, m);
   const waNumber = normPhone(process.env.WHATSAPP_PUBLIC_NUMBER || '') || '';
@@ -61,6 +61,7 @@ router.get('/d/:token', wrap(async (req, res) => {
 }));
 
 router.post('/d/:token/accepter', wrap(async (req, res) => {
+  requireOrigin(req);
   const { db, m, token } = await publicMission(req);
   res.setHeader('Cache-Control', 'no-store');
   if (!m || !m.devis) throw new HttpError(404, 'introuvable', 'Ce lien n’est plus valable.');
