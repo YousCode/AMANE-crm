@@ -48,6 +48,11 @@ export function client(obj) {
   text(errors, obj, 'prefs', 'Préférences', 4000);
   text(errors, obj, 'allergies', 'Allergies', 2000);
   text(errors, obj, 'marques', 'Marques', 2000);
+  text(errors, obj, 'societe', 'Raison sociale', 160);
+  text(errors, obj, 'forme', 'Forme juridique', 60);
+  text(errors, obj, 'adresse', 'Adresse', 300);
+  text(errors, obj, 'tvaIntra', 'TVA intracommunautaire', 40);
+  if (!empty(obj.siren) && !/^\d{9}$/.test(String(obj.siren).replace(/\s/g, ''))) errors.siren = 'SIREN : 9 chiffres.';
   for (const k of ['entourage', 'datesImportantes', 'attentions', 'tags']) {
     if (!empty(obj[k]) && !Array.isArray(obj[k])) errors[k] = 'Liste attendue.';
   }
@@ -121,11 +126,38 @@ export function devis(obj) {
   if (Array.isArray(obj.lignes)) {
     obj.lignes.forEach((l, i) => {
       if (!l || typeof l !== 'object') { errors[`lignes.${i}`] = 'Ligne invalide.'; return; }
-      if (!isStr(l.d) || !l.d.trim()) errors[`lignes.${i}.d`] = 'Désignation requise.';
+      if (!empty(l.type) && l.type !== 'ligne' && l.type !== 'section') errors[`lignes.${i}.type`] = 'Type de ligne inconnu.';
+      if (!isStr(l.d) || !l.d.trim()) errors[`lignes.${i}.d`] = l.type === 'section' ? 'Titre de section requis.' : 'Désignation requise.';
+      if (!empty(l.note) && !isStr(l.note)) errors[`lignes.${i}.note`] = 'Précision invalide.';
+      if (l.type === 'section') return;
       num(errors, l, 'q', 'Quantité'); if (errors.q) { errors[`lignes.${i}.q`] = errors.q; delete errors.q; }
       num(errors, l, 'pu', 'Prix unitaire'); if (errors.pu) { errors[`lignes.${i}.pu`] = errors.pu; delete errors.pu; }
       if (!empty(l.u) && !ids(UNITES).includes(l.u)) errors[`lignes.${i}.u`] = 'Unité inconnue.';
     });
+  }
+  for (const k of ['objet', 'nature', 'delai', 'ref', 'conditions']) if (!empty(obj[k]) && !isStr(obj[k])) errors[k] = 'Texte attendu.';
+  if (!empty(obj.validite)) { const v = Number(obj.validite); if (!Number.isInteger(v) || v < 1 || v > 365) errors.validite = 'Validité : un nombre de jours entre 1 et 365.'; }
+  if (obj.echeancier !== undefined && obj.echeancier !== null) {
+    if (!Array.isArray(obj.echeancier)) errors.echeancier = 'Échéancier invalide.';
+    else {
+      let sum = 0;
+      obj.echeancier.forEach((e, i) => {
+        if (!e || typeof e !== 'object') { errors[`echeancier.${i}`] = 'Échéance invalide.'; return; }
+        const v = Number(e.pct);
+        if (empty(e.pct) || !Number.isFinite(v) || v <= 0 || v > 100) errors[`echeancier.${i}.pct`] = 'Part entre 0 et 100 %.';
+        else sum += v;
+        if (!isStr(e.label) || !e.label.trim()) errors[`echeancier.${i}.label`] = 'Moment de l’échéance requis.';
+      });
+      if (obj.echeancier.length && Math.abs(sum - 100) > 0.01 && !Object.keys(errors).some((k) => k.startsWith('echeancier.'))) errors.echeancier = `Les échéances totalisent ${Math.round(sum * 100) / 100} % : il faut 100 %.`;
+    }
+  }
+  if (obj.planning !== undefined && obj.planning !== null) {
+    if (!Array.isArray(obj.planning)) errors.planning = 'Planning invalide.';
+    else obj.planning.forEach((e, i) => { if (!e || typeof e !== 'object' || !isStr(e.quoi) || !e.quoi.trim()) errors[`planning.${i}.quoi`] = 'Étape à décrire.'; });
+  }
+  for (const k of ['inclus', 'exclus']) {
+    if (obj[k] === undefined || obj[k] === null) continue;
+    if (!Array.isArray(obj[k]) || obj[k].some((x) => !isStr(x))) errors[k] = 'Liste de textes attendue.';
   }
   if (Array.isArray(obj.paiements)) {
     obj.paiements.forEach((p, i) => {

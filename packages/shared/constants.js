@@ -51,7 +51,7 @@ export const CONTRAT_ST = freeze([{ id: 'a_rediger', label: 'À rédiger' }, { i
 export const CAUTION_ST = freeze([{ id: 'aucune', label: 'Aucune' }, { id: 'preautorisee', label: 'Pré-autorisée' }, { id: 'encaissee', label: 'Encaissée' }, { id: 'restituee', label: 'Restituée' }]);
 export const PAIEMENT_ST = freeze([{ id: 'non', label: 'Non payé' }, { id: 'acompte', label: 'Acompte reçu' }, { id: 'solde', label: 'Soldé' }]);
 export const DEVIS_ST = freeze([{ id: 'brouillon', label: 'Brouillon' }, { id: 'envoye', label: 'Envoyé' }, { id: 'accepte', label: 'Accepté' }, { id: 'refuse', label: 'Refusé' }]);
-export const UNITES = freeze([{ id: 'jour', label: 'jour' }, { id: 'heure', label: 'heure' }, { id: 'forfait', label: 'forfait' }]);
+export const UNITES = freeze([{ id: 'forfait', label: 'forfait' }, { id: 'jour', label: 'jour' }, { id: 'heure', label: 'heure' }, { id: 'nuit', label: 'nuit' }, { id: 'personne', label: 'personne' }, { id: 'trajet', label: 'trajet' }, { id: 'mois', label: 'mois' }, { id: 'page', label: 'page' }]);
 export const MOYENS = freeze([{ id: 'virement', label: 'Virement' }, { id: 'cb', label: 'Carte bancaire' }, { id: 'especes', label: 'Espèces' }, { id: 'lien', label: 'Lien de paiement' }]);
 export const PART_TYPES = freeze([
   { id: 'chauffeur', label: 'Chauffeur' }, { id: 'loueur', label: 'Loueur / prestataire véhicules' }, { id: 'restaurant', label: 'Restaurant' }, { id: 'hotel', label: 'Hôtel / palace' },

@@ -150,7 +150,7 @@ export default function MissionScreen() {
                 <Chip text={label(DEVIS_ST, d.devis.statut || 'brouillon')} color={d.devis.statut === 'accepte' ? c.ok : d.devis.statut === 'refuse' ? c.bad : c.fg2} />
               </View>
               <View style={{ marginTop: 14, gap: 8 }}>
-                {d.devis.lignes.map((l, i) => <View key={i} style={{ flexDirection: 'row', gap: 10, alignItems: 'baseline' }}><Txt style={{ flex: 1, fontSize: 14 }}>{l.d}</Txt><Sub>{l.q} {l.u}</Sub><Mono style={{ fontSize: 13 }}>{fmtE2(+l.q * +l.pu)}</Mono></View>)}
+                {d.devis.lignes.map((l, i) => l.type === 'section' ? <Txt key={i} style={{ fontSize: 15, marginTop: 6 }}>{l.d}</Txt> : <View key={i} style={{ flexDirection: 'row', gap: 10, alignItems: 'baseline' }}><Txt style={{ flex: 1, fontSize: 14 }}>{l.d}</Txt><Sub>{l.q ?? ''} {l.u ?? ''}</Sub><Mono style={{ fontSize: 13 }}>{fmtE2((+(l.q ?? 0) || 0) * (+(l.pu ?? 0) || 0))}</Mono></View>)}
                 <View style={{ height: 1, backgroundColor: c.line2, marginVertical: 4 }} />
                 {[['Total HT', tot.ht], tot.rem ? ['Remise', -tot.rem] : null, [`TVA ${tot.rate} %`, tot.tva], ['Total TTC', tot.ttc], ['Déjà réglé', tot.paid], ['Reste à payer', tot.solde]].filter(Boolean).map((r) => { const [k, val] = r as [string, number]; const strong = k === 'Total TTC' || k === 'Reste à payer'; return <View key={k} style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Txt style={{ fontFamily: strong ? FONT.uiMedium : FONT.ui, fontSize: 14 }}>{k}</Txt><Mono style={{ fontSize: strong ? 15 : 13, color: k === 'Reste à payer' && val > 0 ? c.bad : c.fg }}>{fmtE2(val)}</Mono></View>; })}
               </View>

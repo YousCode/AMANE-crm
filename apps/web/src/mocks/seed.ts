@@ -1,5 +1,6 @@
 /* Données d'exemple pour le faux serveur (msw). Dates relatives à aujourd'hui pour que les écrans vivent. */
 import { VEHICULES_DEFAUT, SERVICES } from '../shared';
+import { EXEMPLE_DEVIS, EXEMPLE_MISSION_ID } from '../lib/exemples';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const t0 = new Date(); t0.setHours(0, 0, 0, 0);
@@ -21,9 +22,11 @@ export function seed() {
     { id: 'c_alrashid', nom: 'Famille Al-Rashid', tel: '+974 5512 3456', telNorm: '97455123456', langue: 'AR', pays: 'Qatar', hotel: 'Plaza Athénée, avenue Montaigne', canal: 'Apporteur', statut: 'vip', responsable: 'amel', prefs: 'Van + chauffeur arabophone, eau plate en cabine, discrétion totale.', tags: ['vip', 'famille'], nationalite: 'Qatarie', entourage: [{ nom: 'Sara', lien: 'Épouse' }, { nom: 'Yousef', lien: 'Fils, 9 ans' }], datesImportantes: [{ date: day(12), label: 'Anniversaire de Sara' }], allergies: 'Fruits à coque (Yousef)', marques: 'Dior, Chanel, Hermès', attentions: ['Eau Evian plate en cabine', 'Sièges enfant', 'Journaux en arabe'], ...stamp(-40) },
     { id: 'c_laurent', nom: 'M. Laurent Delaunay', tel: '+33 6 12 34 56 78', telNorm: '33612345678', email: 'l.delaunay@example.com', langue: 'FR', pays: 'France', canal: 'Instagram', statut: 'client', responsable: 'amel', prefs: 'Anniversaire de mariage, aime le G 63 noir.', naissance: `1985-${pad(t0.getMonth() + 1)}-${pad(Math.min(28, t0.getDate() + 3))}`, tags: ['regulier'], ...stamp(-30) },
     { id: 'c_chen', nom: 'Mme Chen Wei', tel: '+86 138 0013 8000', telNorm: '8613800138000', langue: 'EN', pays: 'Chine', hotel: 'Ritz, place Vendôme', canal: 'Palace / hôtel', statut: 'prospect', responsable: 'amel', prefs: 'Personal shopping maroquinerie, interprète souhaité.', ...stamp(-5) },
-    { id: 'c_nova', nom: 'Studio Nova Prod', tel: '+33 1 42 00 00 00', telNorm: '33142000000', email: 'prod@nova.example', langue: 'FR', pays: 'France', canal: 'Bouche-à-oreille', statut: 'habitue', responsable: 'youssouf', prefs: 'Tournages de clips, supercar à l’aube.', ...stamp(-120) },
+    { id: 'c_nova', nom: 'Studio Nova Prod', tel: '+33 1 42 00 00 00', telNorm: '33142000000', email: 'prod@nova.example', langue: 'FR', pays: 'France', canal: 'Bouche-à-oreille', statut: 'habitue', responsable: 'youssouf', prefs: 'Tournages de clips, supercar à l’aube.', societe: 'Studio Nova Prod', forme: 'SAS', siren: '000 000 042', adresse: '18 rue de Paradis, 75010 Paris', tvaIntra: 'FR00 000000042', ...stamp(-120) },
     { id: 'c_garcia', nom: 'Sra. Lucía García', tel: '+34 600 123 456', telNorm: '34600123456', langue: 'ES', pays: 'Espagne', hotel: 'Le Bristol', canal: 'WhatsApp', statut: 'client', responsable: 'amel', ...stamp(-100) },
     { id: 'c_haddad', nom: 'M. Karim Haddad', tel: '+971 50 123 4567', telNorm: '971501234567', langue: 'AR', pays: 'Émirats arabes unis', hotel: 'Four Seasons George V', canal: 'WhatsApp', statut: 'prospect', responsable: 'amel', ...stamp(0) },
+    /* Client fictif, clairement marqué « exemple », porteur du devis modèle D-2026-0003. */
+    { id: 'c_exemple', nom: 'Exemple — Société fictive', langue: 'FR', pays: 'France', canal: 'Bouche-à-oreille', statut: 'prospect', responsable: 'amel', societe: 'Société Exemple SAS (fictive)', forme: 'SAS', siren: '000 000 000', adresse: '1 rue de l’Exemple, 75000 Paris', tvaIntra: 'FR00 000000000', notes: 'Fiche d’exemple pour le devis modèle D-2026-0003 : aucune vraie personne.', ...stamp(0) },
   ];
   const partenaires = [
     { id: 'p_karim', nom: 'Karim B.', type: 'chauffeur', contact: 'Karim', tel: '+33 6 55 44 33 22', telNorm: '33655443322', langues: 'FR, AR, EN', notes: 'Carte VTC, costume sombre, arabophone.', actif: true, ...stamp(-90) },
@@ -41,6 +44,37 @@ export function seed() {
       commissions: [{ partenaireId: 'p_maroq', base: 6000, pct: 8, statut: 'attendue' }],
       programme: [{ dt: at(0, 10), type: 'transfert', lieu: 'Avenue Montaigne', client: 'Votre chauffeur vous attend dans le hall.' }, { dt: at(0, 13), type: 'restaurant', partenaireId: 'p_table', lieu: 'Paris 8e', client: 'Table pour cinq, au calme.' }, { dt: at(1, 11), type: 'shopping', partenaireId: 'p_maroq', lieu: 'Faubourg Saint-Honoré', client: 'Rendez-vous privé, salon réservé.', interne: 'Commission 8 %' }],
       taches: [{ t: 'Envoyer le programme au client', resp: 'amel', due: day(-1), fait: true }, { t: 'Confirmer la table du soir', resp: 'amel', due: day(0), fait: false }, { t: 'Plein et préparation du van', resp: 'youssouf', due: day(0), fait: false }], ...stamp(-6) },
+    /* Devis riche (sections A–D, précisions, échéancier 30 / 70, planning jour par jour, inclus / non inclus, conditions) : vitrine de l'éditeur. */
+    { id: 'm_vip', titre: 'Séjour VIP Al-Rashid — 5 jours au printemps', clientId: 'c_alrashid', service: 'sejour', vehiculeId: 'classev', debut: at(21, 14), fin: at(25, 20), lieu: 'Aéroport du Bourget', montant: 26064, statut: 'proposition', responsable: 'amel', chauffeurId: 'p_karim', chauffeur: 'Karim B.', paiement: 'non', contrat: K(),
+      devis: { numero: 'D-2026-0014', statut: 'envoye', date: day(-1), objet: 'Séjour VIP de la famille Al-Rashid à Paris', nature: 'Organisation de séjour', delai: '5 jours', ref: 'Printemps', validite: 15, remise: 0, tva: 20, paiements: [],
+        lignes: [
+          { type: 'section', d: 'Accueil & transferts' },
+          { d: 'Accueil VIP au Bourget', q: 1, u: 'forfait', pu: 650, note: 'Accueil au pied de l’avion, prise en charge des bagages, formalités facilitées.' },
+          { d: 'Transfert Le Bourget → Plaza Athénée', q: 1, u: 'trajet', pu: 280, note: 'Classe V, eau plate et presse arabe à bord.' },
+          { d: 'Transfert retour Plaza Athénée → Le Bourget', q: 1, u: 'trajet', pu: 280 },
+          { type: 'section', d: 'Véhicules & chauffeur' },
+          { d: 'Mercedes Classe V VIP', q: 5, u: 'jour', pu: 1200, note: 'Six places, sièges enfant installés, rafraîchissements à bord.' },
+          { d: 'Chauffeur privé arabophone', q: 5, u: 'jour', pu: 690, note: 'Karim B., de 9 h à minuit ; heures au-delà : 75 € HT l’heure.' },
+          { d: 'Berline Classe S avec chauffeur pour Madame', q: 2, u: 'jour', pu: 900, note: 'Après-midis shopping, avenue Montaigne et Faubourg Saint-Honoré.' },
+          { type: 'section', d: 'Expériences' },
+          { d: 'Visite privée du Louvre', q: 1, u: 'forfait', pu: 1800, note: 'Avant l’ouverture au public, guide arabophone, deux heures.' },
+          { d: 'Dîner croisière privatisé sur la Seine', q: 6, u: 'personne', pu: 260, note: 'Menu halal, table en proue, embarquement à 20 h 30.' },
+          { d: 'Personal shopping', q: 2, u: 'jour', pu: 650, note: 'Rendez-vous privés en maison, salons réservés.' },
+          { d: 'Journée Disneyland Paris, accès VIP', q: 1, u: 'forfait', pu: 2400, note: 'Guide VIP, accès prioritaire aux attractions, déjeuner réservé pour cinq.' },
+          { type: 'section', d: 'Coordination' },
+          { d: 'Conciergerie dédiée 24 h / 24', q: 5, u: 'jour', pu: 350, note: 'Amel, interlocutrice unique, joignable sur WhatsApp en arabe et en français.' },
+          { d: 'Réservations et frais de dossier', q: 1, u: 'forfait', pu: 450 },
+        ],
+        echeancier: [{ pct: 30, label: 'À la signature du devis' }, { pct: 70, label: 'Avant l’arrivée de la famille' }],
+        planning: [{ quand: 'Jour 1', quoi: 'Arrivée au Bourget, installation au Plaza Athénée', note: 'dîner à l’hôtel' }, { quand: 'Jour 2', quoi: 'Louvre en privé, après-midi shopping', note: 'Classe S pour Madame' }, { quand: 'Jour 3', quoi: 'Journée Disneyland Paris', note: 'départ 8 h 30' }, { quand: 'Jour 4', quoi: 'Faubourg Saint-Honoré, dîner croisière sur la Seine' }, { quand: 'Jour 5', quoi: 'Matinée libre, transfert retour au Bourget' }],
+        inclus: ['Véhicules, chauffeur, carburant, péages et stationnement', 'Eau plate, presse arabe et sièges enfant à bord', 'Réservations et coordination sur place 24 h / 24', 'Une interlocutrice unique sur WhatsApp'],
+        exclus: ['Hébergement au Plaza Athénée, réglé directement à l’hôtel', 'Achats personnels et pourboires', 'Heures de chauffeur après minuit (75 € HT l’heure)'],
+        conditions: 'Annulation sans frais jusqu’à 14 jours avant l’arrivée ; au-delà, l’acompte reste acquis. Le programme s’ajuste sur place selon les envies de la famille, aux tarifs de ce devis.' },
+      taches: [{ t: 'Relancer la famille sur le devis', resp: 'amel', due: day(2), fait: false }], programme: [], commissions: [], ...stamp(-1) },
+    /* Devis modèle D-2026-0003 (PDF d'exemple) : notification « Exemple » pour Amel et Youssouf dans « À faire ». */
+    { id: EXEMPLE_MISSION_ID, titre: 'Exemple de devis — Site premium & CRM', clientId: 'c_exemple', service: 'conciergerie', debut: at(7, 10), fin: at(70, 18), lieu: 'Paris', montant: 16500, statut: 'proposition', responsable: 'amel', paiement: 'non', contrat: K(),
+      devis: { ...JSON.parse(JSON.stringify(EXEMPLE_DEVIS)), date: day(0) },
+      taches: [{ t: 'Exemple : voir le devis modèle D-2026-0003', resp: 'amel', due: day(0), fait: false }, { t: 'Exemple : voir le devis modèle D-2026-0003', resp: 'youssouf', due: day(0), fait: false }], programme: [], commissions: [], ...stamp(0) },
     { id: 'm_g63', titre: 'G 63 — anniversaire de mariage', clientId: 'c_laurent', service: 'location', vehiculeId: 'g63', debut: at(1, 18), fin: at(2, 12), lieu: 'Paris 16e', montant: 1300, acompte: 400, statut: 'confirmee', responsable: 'amel', paiement: 'acompte', contrat: K({ statut: 'envoye', caution: 10000, pieces: { permis: true, passeport: false, domicile: true } }), devis: { numero: 'D-2026-0013', statut: 'envoye', date: day(-2), lignes: [{ d: 'Location G 63', q: 1, u: 'jour', pu: 650 }, { d: 'Livraison et reprise Paris 16e', q: 1, u: 'forfait', pu: 433.33 }], remise: 0, tva: 20, paiements: [{ date: day(-1), montant: 400, moyen: 'cb' }] }, taches: [], programme: [], commissions: [], ...stamp(-3) },
     { id: 'm_clip', titre: 'Tournage clip — 296 GTB à l’aube', clientId: 'c_nova', service: 'clip', vehiculeId: 'f296', debut: at(3, 5, 30), fin: at(3, 11), lieu: 'Pont Alexandre-III', montant: 2200, statut: 'proposition', responsable: 'youssouf', contrat: K(), paiement: 'non', taches: [], programme: [], commissions: [], ...stamp(-4) },
     { id: 'm_shop', titre: 'Shopping maroquinerie + interprète', clientId: 'c_chen', service: 'shopping', debut: at(2, 11), fin: at(2, 18), lieu: 'Faubourg Saint-Honoré', montant: 1800, statut: 'nouvelle', responsable: 'amel', contrat: K(), paiement: 'non', taches: [], programme: [], commissions: [], ...stamp(0) },
@@ -84,5 +118,5 @@ export function seed() {
     { id: 'a4', at: iso(-2, 10, 5), user: 'aziz', col: 'missions', docId: 'm_sejour', action: 'update', resume: 'modifié : devis, facture' },
     { id: 'a5', at: iso(-3, 16, 30), user: 'youssouf', col: 'vehicules', docId: 'm5', action: 'update', resume: 'modifié : journal, km' },
   ];
-  return { vehicules: [...vehicules, ...confies], services, clients, partenaires, missions, reglages, conversations, messages, activity, compteurs: { 'devis-2026': 13, 'facture-2026': 7 } };
+  return { vehicules: [...vehicules, ...confies], services, clients, partenaires, missions, reglages, conversations, messages, activity, compteurs: { 'devis-2026': 14, 'facture-2026': 7 } };
 }

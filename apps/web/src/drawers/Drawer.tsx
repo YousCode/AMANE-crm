@@ -4,15 +4,16 @@ import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import s from './Drawer.module.css';
 import { Icon, CarSil } from '../components/Icon';
-import { ContactBtns, Field, Check, Chip, Empty, Av, SysAv, teamOf, whoName, helloTxt, label, clientTags } from '../components/ui';
+import { ContactBtns, Field, Check, Chip, Empty, Av, SysAv, Fold, teamOf, whoName, helloTxt, label, clientTags } from '../components/ui';
 import { useStore, byId } from '../store/store';
 import { useUI, type DrawerState } from '../store/ui';
 import { useData, useIsMobile } from '../lib/hooks';
 import { svcName, services, vehicles, chauffeurs, loueurs, proprio, blank, nowLine, seuil, vehMissions, driverAt, contratHTML, partLabel, vehicleOn, ST_CHIP, isVan } from '../lib/rules';
 import { parse, fmtE, fmtDT, fmtDay, fmtK, clone, setK, getK, download, slug, relTime, today, toLocal, sod, addD, fmtDate, fmtTime } from '../lib/format';
 import { api, uploadPhoto, photoURL } from '../lib/api';
-import { STATUTS, CLIENT_STATUTS, CLIENT_TAGS, LANGUES, CANAUX, CONTRAT_ST, CAUTION_ST, PAIEMENT_ST, PART_TYPES, JOURNAL_T, CARBURANT, TEAM, clashes, chClashes, durDays, devisTotals, numeroFormat, paiementStatut, validate, type Mission, type Client, type Vehicule, type Partenaire, type Activity } from '../shared';
+import { STATUTS, CLIENT_STATUTS, CLIENT_TAGS, LANGUES, CANAUX, CONTRAT_ST, CAUTION_ST, PAIEMENT_ST, PART_TYPES, JOURNAL_T, CARBURANT, TEAM, clashes, chClashes, durDays, devisTotals, numeroFormat, paiementStatut, validate, type Mission, type Client, type Vehicule, type Partenaire, type Activity, type Devis } from '../shared';
 import { MissionTabs, ACT_CACHE } from './MissionTabs';
+import { cleanDevis } from '../lib/devis';
 import { LoueurBloc, JoursDeclares, DispoBloc } from './Prestataire';
 import { Strip } from '../screens/Flotte';
 import { convClient } from '../screens/Messages';
@@ -20,6 +21,7 @@ import { telNorm } from '../shared';
 
 const COL: Record<string, 'missions' | 'clients' | 'vehicules' | 'partenaires' | 'services'> = { mission: 'missions', client: 'clients', vehicule: 'vehicules', partenaire: 'partenaires', service: 'services' };
 export type Draft = Record<string, unknown>;
+const FORMES = ['SAS', 'SASU', 'SARL', 'EURL', 'SA', 'SCI', 'SNC', 'Entreprise individuelle', 'Association', 'Société étrangère'];
 
 export function Drawer() { const d = useUI((x) => x.drawer); if (!d) return null; return <DrawerBody key={`${d.kind}:${d.id || 'new'}`} st={d} />; }
 
@@ -51,7 +53,10 @@ function DrawerBody({ st }: { st: DrawerState }) {
 
   async function save(extra?: (d: Draft) => Promise<boolean> | boolean) {
     const n = clone(d); setErrs({});
-    if (kind === 'mission') { if (!String(n.titre || '').trim()) n.titre = `${svcName(D.services, String(n.service))}${byId(D.clients, String(n.clientId)) ? ' — ' + byId(D.clients, String(n.clientId))!.nom : ''}`; const v = validate.mission(n as Partial<Mission>); if (!v.ok) { setErrs(v.errors); toast(Object.values(v.errors)[0]); return; } }
+    if (kind === 'mission') { if (!String(n.titre || '').trim()) n.titre = `${svcName(D.services, String(n.service))}${byId(D.clients, String(n.clientId)) ? ' — ' + byId(D.clients, String(n.clientId))!.nom : ''}`;
+      /* Devis : entrées vides retirées avant la validation, pour que les erreurs pointent les bonnes lignes ; le brouillon suit. */
+      const dv0 = n.devis as Devis | null | undefined; if (dv0) { cleanDevis(dv0); dv0.paiements = (dv0.paiements || []).filter((q) => +q.montant); }
+      const v = validate.mission(n as Partial<Mission>); if (!v.ok) { if (dv0) setD((o) => ({ ...o, devis: clone(dv0) })); setErrs(v.errors); toast(Object.values(v.errors)[0]); return; } }
     if (kind === 'client') { const v = validate.client(n as Partial<Client>); if (!v.ok) { setErrs(v.errors); toast(Object.values(v.errors)[0]); return; } }
     if (kind === 'vehicule' && !String(n.nom || '').trim()) { setErrs({ nom: 'Indiquez le modèle.' }); toast('Indiquez le modèle.'); return; }
     if (kind === 'partenaire' && !String(n.nom || '').trim()) { setErrs({ nom: 'Indiquez un nom.' }); toast('Indiquez un nom.'); return; }
@@ -61,9 +66,9 @@ function DrawerBody({ st }: { st: DrawerState }) {
       if (m.chauffeurId) { const ch = byId(D.partenaires, m.chauffeurId); if (ch) m.chauffeur = ch.nom; }
       m.taches = (m.taches || []).filter((x) => String(x.t || '').trim()); m.programme = (m.programme || []).filter((x) => x.dt || x.lieu || x.client);
       m.commissions = (m.commissions || []).filter((c) => c.partenaireId || +(c.base ?? 0)); m.commissions.forEach((c) => { if (c.statut === 'recue' && !c.recueLe) c.recueLe = today(); if (c.statut !== 'recue') delete c.recueLe; });
-      if (m.devis) { const dv = m.devis; dv.lignes = (dv.lignes || []).filter((l) => String(l.d || '').trim() || +l.pu); dv.paiements = (dv.paiements || []).filter((q) => +q.montant); if (!dv.date) dv.date = today();
+      if (m.devis) { const dv = m.devis; if (!dv.date) dv.date = today();
         try { const y = new Date().getFullYear(); if (!dv.numero) dv.numero = numeroFormat('devis', y, await counter('devis-' + y)); if (dv.wantFacture && !dv.factureNumero) { dv.factureNumero = numeroFormat('facture', y, await counter('facture-' + y)); dv.factureDate = today(); } } catch { toast('Numérotation impossible pour l’instant (hors ligne ?), réessayez.'); return; }
-        delete dv.wantFacture; const tt = devisTotals(dv); if (dv.lignes.length) m.montant = tt.ttc; if (dv.paiements.length) { m.acompte = tt.paid; m.paiement = paiementStatut(m); } }
+        delete dv.wantFacture; const tt = devisTotals(dv); if (dv.lignes.some((l) => l.type !== 'section')) m.montant = tt.ttc; if ((dv.paiements || []).length) { m.acompte = tt.paid; m.paiement = paiementStatut(m); } }
       (n as Draft).aiDraft = undefined; delete (n as Draft).aiDraft;
     }
     if (kind === 'vehicule') n.journal = ((n.journal as Vehicule['journal']) || []).filter((j) => j.dt || j.desc || +(j.cout || 0) || j.photo);
@@ -107,7 +112,7 @@ function DrawerBody({ st }: { st: DrawerState }) {
       {v && m.debut ? <div className="note">Repère : {durDays(m)} jour{durDays(m) > 1 ? 's' : ''} × {fmtE(v.tarifJour)} = <b className="num">{fmtE(est)}</b> au tarif {v.nom}.{(+(m.montant || 0)) && (+(m.montant || 0)) < est * .85 ? ' Le montant saisi est plus de 15 % sous ce repère.' : ''}</div> : null}
     </>;
     else if (tab === 'act') body = <><p className="muted" style={{ margin: 0 }}>Qui a modifié cette demande, et quand.</p><ActList id={curId} /></>;
-    else body = <MissionTabs tab={tab} d={m} D={D} upd={upd} setD={setD as (f: (o: Draft) => Draft) => void} save={save} curId={curId} isNew={isNew} />;
+    else body = <MissionTabs tab={tab} d={m} D={D} upd={upd} setD={setD as (f: (o: Draft) => Draft) => void} save={save} curId={curId} isNew={isNew} errs={errs} />;
     if (tab === 'contrat' && !isNew) foot = <button className="btn sm" type="button" onClick={() => download(`contrat-amane-${slug(m.titre || 'mission')}.html`, contratHTML(D, { ...m, id: curId || '' }))}><Icon k="down" />Télécharger le contrat</button>;
   }
   if (kind === 'client') {
@@ -122,6 +127,14 @@ function DrawerBody({ st }: { st: DrawerState }) {
       <div className="f full"><span className="lab">Documents reçus</span><div className="checks">{[['passeport', 'Passeport'], ['permis', 'Permis'], ['domicile', 'Justificatif de domicile']].map(([x, l]) => <Check key={x} k={`docs.${x}`} label={l} checked={!!(c.docs || {})[x]} onChange={upd} />)}</div></div>
       <div className="f full"><span className="lab">Étiquettes</span><div className="checks">{CLIENT_TAGS.map((x) => <Check key={x.id} k={x.id} label={x.label} checked={tags.includes(x.id)} onChange={(k, v) => toggleTag(k, v)} />)}</div></div>
       <Field k="prefs" label="Goûts et préférences" value={c.prefs} onChange={upd} type="textarea" full /><Field k="notes" label="Notes internes" value={c.notes} onChange={upd} type="textarea" full />
+      <div className="f full"><Fold title="Société (facturation pro)" meta={c.societe ? <span dir="auto">{c.societe}</span> : 'Client professionnel'} open={!!(c.societe || c.siren || c.forme || c.adresse || c.tvaIntra)} force={!!(errs.societe || errs.siren || errs.forme || errs.adresse || errs.tvaIntra)} testid="client-societe">
+        <p className="muted" style={{ margin: 0 }}>Raison sociale, SIREN, adresse et TVA figurent dans le bloc « Client » des devis et factures.</p>
+        <div className="fg"><Field k="societe" label="Raison sociale" value={c.societe} onChange={upd} full ph="Ex. Orion Family Office SAS" err={errs.societe} />
+          <div className="f"><label htmlFor="f_forme">Forme juridique</label><input id="f_forme" list="formesJur" value={c.forme || ''} placeholder="SAS, SARL, Ltd…" onChange={(e) => upd('forme', e.target.value)} aria-invalid={!!errs.forme} /><datalist id="formesJur">{FORMES.map((x) => <option key={x} value={x} />)}</datalist>{errs.forme && <span className="err">{errs.forme}</span>}</div>
+          <Field k="siren" label="SIREN" value={c.siren} onChange={upd} ph="9 chiffres" err={errs.siren} />
+          <Field k="adresse" label="Adresse de facturation" value={c.adresse} onChange={upd} full ph="Numéro, rue, code postal, ville, pays" err={errs.adresse} />
+          <Field k="tvaIntra" label="TVA intracommunautaire" value={c.tvaIntra} onChange={upd} ph="FR00 123456789" err={errs.tvaIntra} /></div>
+      </Fold></div>
     </div>;
     if (tab === 'plus') body = <>
       <div className="sec-t">Entourage</div>

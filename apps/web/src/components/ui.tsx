@@ -1,5 +1,5 @@
 /* Primitives : chips, avatars, boutons de contact, champs, toasts. */
-import React from 'react';
+import React, { useEffect, useId, useState } from 'react';
 import { Icon } from './Icon';
 import { TEAM, STATUTS, waLink, mapsLink, telNorm, type Client } from '../shared';
 import { useUI } from '../store/ui';
@@ -69,3 +69,10 @@ export function Field({ k, label, value, onChange, type = 'text', full, ph, opts
 export const Check = ({ k, label, checked, onChange }: { k: string; label: string; checked: boolean; onChange: (k: string, v: boolean) => void }) => <label><input type="checkbox" checked={!!checked} onChange={(e) => onChange(k, e.target.checked)} />{label}</label>;
 export const Spark = ({ vals }: { vals: number[] }) => { const w = 90, h = 34, mx = Math.max(1, ...vals); const pts = vals.map((v, i) => [i * (w / (vals.length - 1 || 1)), h - 3 - (v / mx) * (h - 8)]); const d = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' '); const last = pts[pts.length - 1]; return <svg className="spark" viewBox={`0 0 ${w} ${h}`} aria-hidden="true"><path d={`${d} L${w} ${h} L0 ${h}Z`} fill="var(--panel2)" /><path d={d} fill="none" stroke="var(--accent)" strokeWidth="1.5" /><circle cx={last[0]} cy={last[1]} r="2.6" fill="var(--accent)" /></svg>; };
 export const Kpi = ({ label: l, v, h, col, spark }: { label: string; v: React.ReactNode; h?: React.ReactNode; col?: string; spark?: number[] }) => <div className="panel kpi"><div className="label">{l}</div><div className="v num" style={col ? { color: col } : undefined}>{v}</div>{h && <div className="h">{h}</div>}{spark && <Spark vals={spark} />}</div>;
+
+/** Bloc repliable : en-tête cliquable (titre, résumé à droite), fermé par défaut s'il est vide ; s'ouvre de lui-même quand `force` passe à vrai (erreur à montrer). */
+export function Fold({ title, meta, open: init, force, children, testid }: { title: string; meta?: React.ReactNode; open?: boolean; force?: boolean; children: React.ReactNode; testid?: string }) {
+  const [open, setOpen] = useState(!!init); const id = useId();
+  useEffect(() => { if (force) setOpen(true); }, [force]);
+  return <section className={`fold${open ? ' on' : ''}`} data-testid={testid}><button type="button" className="fold-h" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}><span className="fold-t">{title}</span>{meta ? <span className="fold-m">{meta}</span> : null}<Icon k="chevDown" /></button>{open && <div id={id} className="fold-b">{children}</div>}</section>;
+}

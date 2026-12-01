@@ -68,3 +68,6 @@
   .finK{grid-template-columns:1fr 1fr;gap:10px}
   .win{height:130px}
 }
+/* Réglages › Documents : identité de la maison par groupes (société, banque, contact). */
+.mzG{display:flex;flex-direction:column;gap:10px;padding-top:14px;margin-top:14px;border-top:1px solid var(--line2)}
+.mzG:first-of-type{margin-top:4px}

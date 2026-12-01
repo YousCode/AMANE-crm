@@ -12,7 +12,7 @@ export type ContratStatut = 'a_rediger' | 'envoye' | 'signe';
 export type CautionStatut = 'aucune' | 'preautorisee' | 'encaissee' | 'restituee';
 export type PaiementStatut = 'non' | 'acompte' | 'solde';
 export type DevisStatut = 'brouillon' | 'envoye' | 'accepte' | 'refuse';
-export type Unite = 'jour' | 'heure' | 'forfait';
+export type Unite = 'forfait' | 'jour' | 'heure' | 'nuit' | 'personne' | 'trajet' | 'mois' | 'page';
 export type Moyen = 'virement' | 'cb' | 'especes' | 'lien';
 export type PartType = 'chauffeur' | 'loueur' | 'restaurant' | 'hotel' | 'boutique' | 'garage' | 'assurance' | 'autre';
 export type ProgType = 'transfert' | 'restaurant' | 'shopping' | 'visite' | 'hotel' | 'autre';
@@ -57,13 +57,44 @@ export interface Client extends ServerFields {
   allergies?: string;
   marques?: string;
   attentions?: string[];
+  /** Client professionnel : raison sociale, forme juridique, SIREN, adresse de facturation, TVA intracommunautaire. */
+  societe?: string;
+  forme?: string;
+  siren?: string;
+  adresse?: string;
+  tvaIntra?: string;
   _demo?: number;
 }
 
-export interface Ligne { d: string; q: number | string; u: Unite | string; pu: number | string }
+/**
+ * Ligne de devis. `type: 'section'` : intertitre (A, B, C…) sans montant ; les lignes qui suivent lui appartiennent
+ * et sont numérotées A1, A2… sur le document. `note` : précision en petit sous la désignation.
+ */
+export interface Ligne { d: string; q?: number | string; u?: Unite | string; pu?: number | string; type?: 'ligne' | 'section'; note?: string }
+/** Échéance de paiement : part du TTC (en %) et moment (« À la signature »). */
+export interface Echeance { pct: number | string; label: string }
+/** Étape du planning prévisionnel : quand (« Sem. 1 », « 12 mars »), quoi, précision. */
+export interface EtapePlanning { quand: string; quoi: string; note?: string }
 export interface Reglement { date?: string; moyen?: Moyen | string; montant: number | string; note?: string }
 export interface Devis {
   numero?: string;
+  /** Objet du devis (défaut : titre de la demande). */
+  objet?: string;
+  /** Nature de la prestation (« Prestation de services », « Location de véhicule »). */
+  nature?: string;
+  /** Délai ou durée (« 9 semaines », « 3 jours »). */
+  delai?: string;
+  /** Référence courte affichée à côté de l'objet. */
+  ref?: string;
+  /** Durée de validité du devis en jours (défaut 15). */
+  validite?: number | string;
+  /** Échéancier de paiement ; la somme des parts vaut 100 %. */
+  echeancier?: Echeance[];
+  planning?: EtapePlanning[];
+  inclus?: string[];
+  exclus?: string[];
+  /** Conditions particulières, affichées avant les conditions générales. */
+  conditions?: string;
   date?: string;
   statut?: DevisStatut;
   lignes?: Ligne[];
@@ -436,7 +467,7 @@ export function validatePartenaire(obj: unknown): ValidationResult;
 export function validateService(obj: unknown): ValidationResult;
 
 // ---------- documents A4 (devis, facture, carnet de séjour) ----------
-export type MaisonKey = 'raison' | 'adresse' | 'siren' | 'tva' | 'iban' | 'bic' | 'tel' | 'email' | 'site';
+export type MaisonKey = 'raison' | 'capital' | 'adresse' | 'siren' | 'rcs' | 'siret' | 'tva' | 'titulaire' | 'iban' | 'bic' | 'tel' | 'email' | 'site';
 export type Maison = Record<MaisonKey, string>;
 export const MAISON_FIELDS: readonly { k: MaisonKey; label: string; placeholder: string }[];
 export const DOC_COLORS: Readonly<Record<string, string>>;
@@ -445,7 +476,14 @@ export function escHtml(s: unknown): string;
 export function maisonInfo(raw?: Partial<Record<MaisonKey, unknown>> | null, defaults?: Partial<Record<MaisonKey, unknown>> | null): Maison;
 /** Champs légaux manquants pour une facture conforme. */
 export function maisonMissing(m?: Partial<Maison> | null): MaisonKey[];
-export function docShell(o: { lang?: string; title?: string; body?: string; legal?: boolean; kind?: string; num?: string; meta?: string; maison?: Partial<Maison> | null; placeholders?: boolean; after?: string; extraHead?: string }): string;
+/** Feuille A4 autonome, paginée à l'écran large et à l'impression (script inline) ; `short` = bandeau compact des pages suivantes, `next` = « Suite … page {n} ». */
+export function docShell(o: { lang?: string; title?: string; body?: string; legal?: boolean; kind?: string; num?: string; meta?: string; short?: { title?: string; meta?: string }; next?: string; maison?: Partial<Maison> | null; placeholders?: boolean; after?: string; extraHead?: string }): string;
+/** SIREN (9 chiffres) ou SIRET (14) saisi sans espaces → « 133 180 562 » / « 133 180 562 00018 ». */
+export function fmtId(v: unknown, n: 9 | 14): string;
+/** Lignes numérotées comme sur le document : sections A, B… avec sous-total HT, lignes A1, A2… (hors section : 1, 2…). */
+export function devisRows(dv: Partial<Devis> | null | undefined): { type: 'section' | 'ligne'; code: string; ligne: Ligne; total: number; section?: string }[];
+/** Montants TTC de l'échéancier, au centime ; la dernière échéance absorbe l'écart d'arrondi quand les parts font 100 %. */
+export function echeancierAmounts(dv: Partial<Devis> | null | undefined, ttc?: number): { pct: number; label: string; montant: number }[];
 export function devisDoc(o: { mission: Partial<Mission> & Record<string, any>; client?: Partial<Client> | null; kind?: 'devis' | 'facture'; maison?: Partial<Maison> | null; placeholders?: boolean; after?: string; lang?: string }): string;
 export function programmeSteps<T extends { dt?: string }>(mission: { programme?: T[] } | null | undefined): T[];
 export function carnetDoc(o: { mission: Partial<Mission> & Record<string, any>; client?: Partial<Client> | null; partenaires?: readonly { id?: string; _id?: string; nom?: string; adresse?: string }[]; maison?: Partial<Maison> | null; lang?: string }): string;

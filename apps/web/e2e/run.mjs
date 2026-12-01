@@ -64,6 +64,45 @@ const journeys = {
     if (!isMobile(vp)) await page.click('[data-testid="card-m_g63"]'); else await page.click('[data-testid="lcard-m_g63"]');
     await page.click('[data-testid="tab-devis"]'); await page.waitForFunction(() => document.querySelector('#f_devis_statut')?.value === 'accepte');
   },
+  /* Éditeur de devis : section, ligne avec précision, échéancier 30 / 70, enregistrement (numéro attribué), aperçu dans un nouvel onglet. */
+  async 'devis section échéancier'(page, vp) {
+    await login(page); await page.goto(BASE + '/demandes');
+    if (isMobile(vp)) await page.click('[data-testid="lcard-m_shop"]', { position: { x: 60, y: 22 } }); else await page.click('[data-testid="card-m_shop"]');
+    await page.waitForSelector('[data-testid="drawer"]'); await page.click('[data-testid="tab-devis"]'); await page.click('[data-testid="dv-new"]');
+    await page.fill('#f_devis_delai', '1 jour');
+    await page.click('[data-testid="dv-add-section"]'); await page.fill('[aria-label="Titre de la section A"]', 'Shopping privé');
+    await page.click('[data-testid="dv-add-ligne"]'); await page.fill('[aria-label="Désignation A1"]', 'Interprète mandarin'); await page.fill('[aria-label="Prix unitaire HT A1"]', '400');
+    if (isMobile(vp)) { await page.click('[data-testid="dv-l-2"] [data-act="more"]'); await page.click('[data-testid="dv-l-2"] [data-act="m-note"]'); } else await page.click('[data-testid="dv-l-2"] [data-act="note"]');
+    await page.fill('[aria-label="Précision A1"]', 'Demi-journée, rendez-vous au Ritz');
+    if (!/400,00/.test(await page.textContent('[data-testid="dv-s-1"]'))) throw new Error('sous-total de la section absent');
+    await page.click('[data-testid="fold-echeancier"] .fold-h'); await page.click('[data-testid="ech-30-70"]');
+    await page.fill('[aria-label="Part de l’échéance 2 (%)"]', '60'); await page.waitForSelector('[data-testid="ech-alert"]');
+    await page.fill('[aria-label="Part de l’échéance 2 (%)"]', '70'); if (await page.locator('[data-testid="ech-alert"]').count()) throw new Error('alerte 100 % encore affichée');
+    await page.click('[data-testid="save"]'); await page.waitForFunction(() => /^D-\d{4}-\d{4}$/.test(document.querySelector('[data-testid="dv-num"]')?.textContent || ''));
+    await page.waitForFunction(() => !!window.__amaneMock.state().db.missions.get('m_shop').devis?.numero, null, { timeout: 8000 });
+    const dv = await page.evaluate(() => window.__amaneMock.state().db.missions.get('m_shop').devis);
+    const i = dv.lignes.findIndex((l) => l.type === 'section');
+    if (i < 0 || dv.lignes[i].d !== 'Shopping privé' || dv.lignes[i + 1]?.note !== 'Demi-journée, rendez-vous au Ritz' || dv.delai !== '1 jour') throw new Error('devis enregistré incomplet : ' + JSON.stringify(dv).slice(0, 300));
+    if (JSON.stringify(dv.echeancier.map((e) => e.pct)) !== '[30,70]') throw new Error('échéancier non enregistré');
+    const [pop] = await Promise.all([page.context().waitForEvent('page'), page.click('[data-testid="dv-apercu"]')]);
+    await pop.waitForLoadState('domcontentloaded'); const html = await pop.content();
+    if (!html.includes(dv.numero) || !html.includes('Interprète mandarin') || !html.includes('Shopping privé')) throw new Error('aperçu incomplet');
+    await pop.close();
+  },
+  /* Notification « Exemple » (nouveau modèle de devis D-2026-0003) : Amel la voit, ouvre l'exemple, la ferme (ne revient pas) ; Youssouf la voit aussi. */
+  async 'notification exemple'(page, vp) {
+    await login(page, 'amel'); await page.goto(BASE + '/'); await page.waitForSelector('[data-testid="exemple-banner"]');
+    if (!/D-2026-0003/.test(await page.textContent('[data-testid="exemple-banner"]'))) throw new Error('bandeau sans le numéro du modèle');
+    const pdf = await page.getAttribute('[data-testid="exemple-banner"] a', 'href'); const st = await page.evaluate(async (u) => (await fetch(u)).status, pdf); if (st !== 200) throw new Error('PDF exemple introuvable : ' + pdf);
+    await page.click('[data-testid="exemple-ouvrir"]'); await page.waitForSelector('[data-testid="dv-num"]');
+    if ((await page.textContent('[data-testid="dv-num"]')) !== 'D-2026-0003') throw new Error('demande exemple non ouverte');
+    if ((await page.inputValue('[aria-label="Titre de la section C"]')) !== 'CRM sur mesure') throw new Error('sections du devis exemple absentes');
+    await page.click('[data-testid="drawer"] button[aria-label="Fermer"]'); await page.click('[data-testid="exemple-fermer"]');
+    if (await page.locator('[data-testid="exemple-banner"]').count()) throw new Error('bandeau encore affiché après fermeture');
+    await page.reload(); await page.waitForFunction(() => document.querySelector('[data-testid="live"]')?.textContent?.includes('Synchronisé'), null, { timeout: 15000 }); await page.waitForTimeout(400);
+    if (await page.locator('[data-testid="exemple-banner"]').count()) throw new Error('bandeau revenu après rechargement');
+    await page.goto(BASE + '/reglages'); await page.click('text=Se déconnecter'); await page.evaluate(() => localStorage.removeItem('amane.me')); await login(page, 'youssouf'); await page.goto(BASE + '/'); await page.waitForSelector('[data-testid="exemple-banner"]');
+  },
   async relances(page, vp) {
     await login(page); await page.goto(BASE + '/relances'); await page.waitForSelector('[data-testid^="relance-"]');
     const n = await page.locator('[data-testid^="relance-"]').count(); if (n < 2) throw new Error('moins de deux relances');

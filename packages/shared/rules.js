@@ -162,7 +162,7 @@ export const round2 = (n) => Math.round((+n || 0) * 100) / 100;
 /** Totaux d'un devis : HT, remise, base, TVA (20 % par défaut), TTC, réglé, solde. */
 export function devisTotals(dv) {
   dv = dv || {};
-  const ht = (dv.lignes || []).reduce((x, l) => x + (+l.q || 0) * (+l.pu || 0), 0);
+  const ht = (dv.lignes || []).reduce((x, l) => x + (l && l.type === 'section' ? 0 : (+l.q || 0) * (+l.pu || 0)), 0);
   const rem = ht * (+dv.remise || 0) / 100;
   const base = ht - rem;
   const rate = dv.tva === '' || dv.tva == null ? 20 : +dv.tva;

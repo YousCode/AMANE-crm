@@ -7,7 +7,7 @@ import { useStore, byId } from '../store/store';
 import { useUI } from '../store/ui';
 import { clone, setK, getK, pad } from '../lib/format';
 import { useShallow } from 'zustand/react/shallow';
-import { MAISON_FIELDS, maisonInfo, maisonMissing, devisDoc, type Maison } from '../shared';
+import { MAISON_FIELDS, maisonInfo, maisonMissing, devisDoc, type Maison, type MaisonKey } from '../shared';
 
 export const RG_LANGS = ['FR', 'EN', 'AR', 'ES', 'RU'];
 export const RG_DEF = { autoReply: true, horaires: { debut: '09:00', fin: '21:00' }, fuseau: 'Europe/Paris', textes: {
@@ -28,6 +28,15 @@ type G = typeof RG_DEF;
 function current(reg: Record<string, unknown>[]): G { const d = (byId(reg as { id: string }[], 'general') || {}) as Record<string, unknown>; const r = clone(RG_DEF); if (typeof d.autoReply === 'boolean') r.autoReply = d.autoReply; if (d.horaires) Object.assign(r.horaires, d.horaires); if (d.fuseau) r.fuseau = String(d.fuseau); Object.entries((d.textes as Record<string, Record<string, string>>) || {}).forEach(([L, t]) => { r.textes[L] = { ...(r.textes[L] || { jour: '', nuit: '' }), ...Object.fromEntries(Object.entries(t || {}).filter(([, v]) => v)) }; }); return r; }
 function currentRappels(reg: Record<string, unknown>[]) { const d = (byId(reg as { id: string }[], 'rappels') || {}) as Record<string, unknown>; const r = clone(RAPPEL_DEF); Object.entries(r).forEach(([k, v]) => { const x = d[k] as { on?: boolean; textes?: Record<string, string> } | undefined; if (x) { if (typeof x.on === 'boolean') v.on = x.on; Object.assign(v.textes, Object.fromEntries(Object.entries(x.textes || {}).filter(([, t]) => t))); } }); return r; }
 
+/* Identité de la maison en trois groupes (société, banque, contact) ; un champ ajouté à MAISON_FIELDS sans groupe rejoint « Contact ». */
+const MZ_GROUPS: [string, MaisonKey[]][] = [['Société', ['raison', 'capital', 'adresse', 'siren', 'rcs', 'siret', 'tva']], ['Coordonnées bancaires', ['titulaire', 'bic', 'iban']], ['Contact', ['tel', 'email', 'site']]];
+const MZ_FULL: string[] = ['adresse', 'iban'];
+/** Mentions non bloquantes mais attendues sur un devis soigné (pied légal, coordonnées bancaires). */
+const MZ_CONSEIL: MaisonKey[] = ['capital', 'rcs', 'siret', 'titulaire', 'iban', 'bic'];
+function maisonGroups() {
+  const known = new Set(MZ_GROUPS.flatMap(([, ks]) => ks)); const extra = MAISON_FIELDS.filter((f) => !known.has(f.k));
+  return MZ_GROUPS.map(([g, ks], i) => [g, [...ks.map((k) => MAISON_FIELDS.find((f) => f.k === k)).filter((f): f is (typeof MAISON_FIELDS)[number] => !!f), ...(i === MZ_GROUPS.length - 1 ? extra : [])]] as const);
+}
 const maisonDoc = (reg: Record<string, unknown>[]): Maison => maisonInfo((byId(reg as { id: string }[], 'maison') || null) as never);
 /** Facture d'exemple pour vérifier l'en-tête et le pied avant d'envoyer un vrai document. */
 export function maisonSample(m: Maison) {
@@ -41,7 +50,7 @@ export function Reglages() {
   const [mz, setMz] = useState<Maison>(() => maisonDoc(reglages)); const [mzDirty, setMzDirty] = useState(false);
   useEffect(() => { if (!dirty) { setG(current(reglages)); setRp(currentRappels(reglages)); } if (!mzDirty) setMz(maisonDoc(reglages)); }, [reglages, dirty, mzDirty]);
   const updM = (k: keyof Maison, v: string) => { setMz({ ...mz, [k]: v }); setMzDirty(true); };
-  const missing = maisonMissing(mz); const labelOf = (k: string) => MAISON_FIELDS.find((f) => f.k === k)?.label || k;
+  const missing = maisonMissing(mz); const conseil = MZ_CONSEIL.filter((k) => !missing.includes(k) && MAISON_FIELDS.some((f) => f.k === k) && !String(mz[k] || '').trim()); const labelOf = (k: string) => MAISON_FIELDS.find((f) => f.k === k)?.label || k;
   const me = teamOf(user?.id); const upd = (k: string, v: unknown) => { const n = clone(g); setK(n as unknown as Record<string, unknown>, k, v); setG(n); setDirty(true); };
   const updR = (k: string, v: unknown) => { const n = clone(rp); setK(n as unknown as Record<string, unknown>, k, v); setRp(n); setDirty(true); };
   async function save() { const base = (byId(reglages as { id: string }[], 'general') || {}) as Record<string, unknown>; const o: Record<string, unknown> = { ...clone(base), ...clone(g), id: 'general' }; delete o.updatedBy; await put('reglages', o); const rb = (byId(reglages as { id: string }[], 'rappels') || {}) as Record<string, unknown>; await put('reglages', { ...clone(rb), ...clone(rp), id: 'rappels' }); const tb = (byId(reglages as { id: string }[], 'templates') || {}) as Record<string, unknown>; if (!tb.id) await put('reglages', { id: 'templates', templates: TEMPLATES_DEF }); setDirty(false); toast('Réglages enregistrés'); }
@@ -70,8 +79,9 @@ export function Reglages() {
         <p className="muted" style={{ marginTop: 10 }}>Les modèles sont validés par Meta. Hors fenêtre, le fil propose automatiquement « Envoyer le modèle » avec les variables remplies.</p></div>}
       {tab === 'maison' && <div className="panel pad" data-testid="rg-maison"><div className="panel-h"><h2>Identité de la maison</h2><span className="sub">devis, factures, carnets de séjour</span></div>
         <p className="muted" style={{ marginTop: 0 }}>Ces informations figurent sur chaque devis et chaque facture, y compris ceux que le client ouvre par lien. Une facture doit porter la raison sociale, l’adresse du siège, le SIREN et le numéro de TVA.</p>
-        <div className="fg">{MAISON_FIELDS.map((f) => <div key={f.k} className={'f' + (f.k === 'adresse' || f.k === 'raison' ? ' full' : '')}><label htmlFor={`mz_${f.k}`}>{f.label}</label><input id={`mz_${f.k}`} value={mz[f.k]} placeholder={f.placeholder} autoComplete="off" spellCheck={false} onChange={(e) => updM(f.k, e.target.value)} /></div>)}</div>
-        {missing.length ? <p style={{ color: 'var(--warn)', marginBottom: 0 }} data-testid="mz-missing">À compléter avant d’envoyer une facture : {missing.map(labelOf).join(', ')}.</p> : <p style={{ color: 'var(--ok)', marginBottom: 0 }}>Mentions légales complètes.</p>}</div>}
+        {maisonGroups().map(([g, fs]) => <div key={g} className={s.mzG}><div className="label">{g}</div><div className="fg">{fs.map((f) => <div key={f.k} className={'f' + (MZ_FULL.includes(f.k) ? ' full' : '')}><label htmlFor={`mz_${f.k}`}>{f.label}</label><input id={`mz_${f.k}`} value={mz[f.k] || ''} placeholder={f.placeholder} autoComplete="off" spellCheck={false} onChange={(e) => updM(f.k, e.target.value)} /></div>)}</div></div>)}
+        {missing.length ? <p style={{ color: 'var(--warn)', marginBottom: 0 }} data-testid="mz-missing">À compléter avant d’envoyer une facture : {missing.map(labelOf).join(', ')}.</p> : <p style={{ color: 'var(--ok)', marginBottom: 0 }}>Mentions obligatoires complètes.</p>}
+        {conseil.length ? <p className="muted" style={{ marginBottom: 0 }} data-testid="mz-conseil">Recommandé pour un devis complet : {conseil.map(labelOf).join(', ')}.</p> : null}</div>}
     </div><div className="stack">
       {tab === 'maison' && <div className="panel pad"><div className="panel-h"><h2>Aperçu</h2><span className="sub">facture d’exemple, A4</span></div><p className="muted" style={{ marginTop: 0 }}>Le gabarit de la maison : bandeau bordeaux aux arcades, totaux sur pierre, pied légal. Les champs vides apparaissent entre crochets dans le back-office et sont masqués sur les pages du client.</p><button className="btn sm" type="button" onClick={preview}><Icon k="down" />Ouvrir une facture d’exemple</button></div>}
       {tab === 'auto' && <div className="panel pad"><div className="panel-h"><h2>Aperçu</h2><span className="sub">{L} · tel que le client le reçoit</span></div><div className={s.pvPh}><div className={s.cap}>Ouvert · {g.horaires.debut} – {g.horaires.fin}{jour ? ' · maintenant' : ''}</div><div className="bub out" style={{ maxWidth: '94%' }} dir="auto">{String(t.jour || '').replace(/\{prenom\}/g, nm)}</div><div className={s.cap}>Fermé{jour ? '' : ' · maintenant'}</div><div className="bub out" style={{ maxWidth: '94%' }} dir="auto">{String(t.nuit || '').replace(/\{prenom\}/g, nm)}</div>{!g.autoReply && <div className={s.cap} style={{ color: 'var(--warn)' }}>Réponse automatique désactivée</div>}</div></div>}
