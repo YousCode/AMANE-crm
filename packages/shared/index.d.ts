@@ -492,6 +492,37 @@ export function devisDoc(o: { mission: Partial<Mission> & Record<string, any>; c
 export function programmeSteps<T extends { dt?: string }>(mission: { programme?: T[] } | null | undefined): T[];
 export function carnetDoc(o: { mission: Partial<Mission> & Record<string, any>; client?: Partial<Client> | null; partenaires?: readonly { id?: string; _id?: string; nom?: string; adresse?: string }[]; maison?: Partial<Maison> | null; lang?: string }): string;
 
+// ---------- éditeur de devis (logique pure, partagée avec le CRM historique) ----------
+/** Numéro affiché de chaque ligne : « A », « B »… pour une section, « A1 », « A2 »… pour ses lignes, « 1 », « 2 »… avant toute section. */
+export function lineNums(ls: readonly Ligne[] | null | undefined): string[];
+/** Sous-total HT de chaque section, indexé par la position de la section. */
+export function sectionTotals(ls: readonly Ligne[] | null | undefined): Record<number, number>;
+/** Fin (exclue) du bloc d'une section. */
+export function blockEnd(ls: readonly Ligne[], i: number): number;
+/** Peut-on monter (-1) / descendre (1) l'élément `i` ? */
+export function canMove(ls: readonly Ligne[] | null | undefined, i: number, dir: -1 | 1): boolean;
+/** Monte ou descend une ligne (échange avec la voisine) ou une section avec toutes ses lignes. */
+export function moveLine<T extends Ligne>(ls: readonly T[] | null | undefined, i: number, dir: -1 | 1): { lignes: T[]; index: number };
+/** Duplique une ligne, ou une section avec toutes ses lignes. */
+export function duplicateLine<T extends Ligne>(ls: readonly T[] | null | undefined, i: number): { lignes: T[]; index: number };
+/** Préréglages d'échéancier : « 30 / 70 », « 30 / 40 / 30 », « 100 % à la commande ». */
+export const ECH_PRESETS: readonly { readonly id: string; readonly label: string; readonly items: readonly Echeance[] }[];
+export function echSum(e?: readonly Echeance[] | null): number;
+export function echOk(e?: readonly Echeance[] | null): boolean;
+/** « Les échéances totalisent 90 % : il manque 10 %. » (chaîne vide quand la somme fait 100 %). */
+export function echMessage(e?: readonly Echeance[] | null): string;
+/** Champs copiés par « Reprendre un devis » (jamais numéro, statut, dates, règlements, facture ni lien). */
+export const REPRISE_KEYS: readonly ('lignes' | 'echeancier' | 'planning' | 'inclus' | 'exclus' | 'conditions' | 'nature' | 'delai')[];
+export function reprendreDevis(src: Devis, cible?: Devis | null): Devis;
+
+// ---------- devis exemple D-2026-0003 ----------
+export const EXEMPLE_NUMERO: string;
+export const EXEMPLE_TITRE: string;
+/** « exemples/devis-exemple-D-2026-0003.pdf », relatif à la base du back-office (/app/ en production). */
+export const EXEMPLE_PDF_PATH: string;
+/** Devis modèle complet (4 sections, 18 lignes, 13 750 € HT, 16 500 € TTC), figé. */
+export const EXEMPLE_DEVIS: Readonly<Devis & { lignes: Ligne[] }>;
+
 // ---------- véhicules des prestataires ----------
 export const DISPO_ST: readonly Labelled<DispoStatut>[];
 export function normDispos(list: unknown): DispoPeriode[];

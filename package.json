@@ -22,10 +22,11 @@
     "start": "npm run start --workspace apps/api",
     "test": "npm test --workspace packages/shared && npm test --workspace apps/api && npm test --workspace apps/web && npm test --workspace apps/mobile",
     "typecheck": "npm run typecheck --workspace apps/web && npm run typecheck --workspace apps/mobile && npm run typecheck --workspace apps/site",
-    "test:crm": "node crm/tests/e2e.js && node crm/tests/e2e-conciergerie.js && node crm/tests/e2e-appareil.js && node crm/tests/e2e-serveur.js",
+    "test:crm": "node crm/tests/e2e.js && node crm/tests/e2e-conciergerie.js && node crm/tests/e2e-appareil.js && node crm/tests/e2e-serveur.js && node crm/tests/e2e-devis.js",
     "test:site": "node site/tests/e2e-formulaire.cjs",
     "test:nouveau-site": "npm run build --workspace apps/site && node apps/site/e2e/site.mjs",
-    "build:vercel": "python3 site/make_vercel.py && python3 site/make_crm_vercel.py"
+    "build:crm-docs": "node scripts/crm-docs.mjs",
+    "build:vercel": "npm run build:crm-docs && python3 site/make_vercel.py && python3 site/make_crm_vercel.py"
   },
   "devDependencies": {
     "playwright": "1.63.0"

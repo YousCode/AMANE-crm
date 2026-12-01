@@ -58,7 +58,7 @@ ok('planning : ligne chauffeur avec ses 2 missions en rouge',chRow.length===1&&c
 
 // 5. Devis → numéro → règlements → facture → soldé
 await p.evaluate(id=>openDrawer('mission',id,'devis'),A.id);await W();await p.click('[data-act="dv-new"]');await W();
-const nL=await p.$$eval('#drawer .ln[class="ln"]',x=>x.length);ok('devis pré-rempli (véhicule + chauffeur)',nL===2&&(await p.inputValue('[data-k="devis.lignes.0.d"]')).includes('Classe V')&&+(await p.inputValue('[data-k="devis.lignes.0.pu"]'))===300,String(nL));
+const nL=await p.$$eval('#drawer .dvr',x=>x.length);ok('devis pré-rempli (véhicule + chauffeur)',nL===2&&(await p.inputValue('[data-k="devis.lignes.0.d"]')).includes('Classe V')&&+(await p.inputValue('[data-k="devis.lignes.0.pu"]'))===300,String(nL));
 const q=+(await p.inputValue('[data-k="devis.lignes.0.q"]'));
 await chg('[data-k="devis.lignes.1.pu"]','400');await p.click('[data-act="dv-add"]');await W();
 await p.fill('[data-k="devis.lignes.2.d"]','Réservations et conciergerie');await chg('[data-k="devis.lignes.2.pu"]','500');await chg('#f_devis_remise','10');

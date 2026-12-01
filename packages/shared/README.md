@@ -56,6 +56,11 @@ Gabarit A4 de la maison (bandeau bordeaux aux arcades, A sur cartouche crème, t
 
 `placeholders: true` (back-office) affiche les champs manquants « [SIREN] » ; sans (pages du client), ils sont omis.
 
+Le CRM historique (`crm/index.html`) embarque ces fonctions dans `window.AmaneDocs`, avec l'éditeur de devis (`devis-edit.js` :
+`lineNums`, `sectionTotals`, `canMove`, `moveLine`, `duplicateLine`, `ECH_PRESETS`, `echSum`, `echOk`, `echMessage`, `REPRISE_KEYS`,
+`reprendreDevis`) et le devis exemple (`exemples.js` : `EXEMPLE_DEVIS`, `EXEMPLE_NUMERO`, `EXEMPLE_TITRE`, `EXEMPLE_PDF_PATH`).
+Après toute modification de ces fichiers : `npm run build:crm-docs` (le test `test/crm-docs.test.js` échoue sinon).
+
 ## i18n (`i18n.js`)
 | Export | Description |
 |---|---|

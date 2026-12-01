@@ -13,10 +13,12 @@
     "./i18n": "./i18n.js",
     "./tokens": "./tokens.js",
     "./validate": "./validate.js",
-    "./docs": "./docs.js"
+    "./docs": "./docs.js",
+    "./devis-edit": "./devis-edit.js",
+    "./exemples": "./exemples.js"
   },
   "sideEffects": false,
-  "files": ["index.js", "index.d.ts", "constants.js", "rules.js", "i18n.js", "tokens.js", "validate.js", "docs.js", "README.md"],
+  "files": ["index.js", "index.d.ts", "constants.js", "rules.js", "i18n.js", "tokens.js", "validate.js", "docs.js", "devis-edit.js", "exemples.js", "README.md"],
   "scripts": {
     "test": "node --test \"test/**/*.test.js\""
   },

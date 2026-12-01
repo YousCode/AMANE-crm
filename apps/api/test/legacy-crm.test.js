@@ -82,3 +82,60 @@ test('ancien CRM servi par Express : connexion PIN, client + demande créés dep
   assert.deepEqual(errs, [], 'aucune erreur JavaScript dans la page');
   await ctx.close();
 });
+
+test('ancien CRM servi par Express : devis premium (exemple repris, sections, échéancier) accepté par le serveur', { skip: !chromium && 'playwright absent' }, async () => {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 860 } });
+  await ctx.route('**', (r) => {
+    const u = new URL(r.request().url());
+    if (u.hostname.includes('fonts.g')) return r.fulfill({ body: '', contentType: 'text/css' });
+    if (u.origin === base) return r.continue();
+    return r.abort();
+  });
+  const errs = [];
+  const p = await ctx.newPage();
+  p.on('pageerror', (e) => errs.push(e.message));
+  await p.goto(base + '/crm');
+  await p.waitForSelector('#login', { timeout: 10000 });
+  await p.click('#login [data-lgwho="amel"]');
+  await p.waitForSelector('#lgPad');
+  for (const k of '1234') await p.click(`#login [data-key="${k}"]`);
+  await p.click('#login [data-key="ok"]');
+  await p.waitForSelector('#login', { state: 'hidden', timeout: 10000 });
+  await p.waitForFunction(() => ((document.querySelector('#live') || {}).textContent || '').includes('Synchronisé'), null, { timeout: 10000 });
+  // Bandeau « Exemple » pour Amel, PDF servi par le back-office (/app)
+  await p.evaluate(() => { location.hash = 'salon'; });
+  await p.waitForSelector('[data-testid="exemple-banner"]', { timeout: 5000 });
+  assert.equal(await p.getAttribute('[data-testid="exemple-pdf"]', 'href'), '/app/exemples/devis-exemple-D-2026-0003.pdf');
+  // Demande, puis devis repris de l'exemple
+  await p.click('#newBtn');
+  await p.waitForSelector('#f_titre');
+  await p.fill('#f_titre', 'Site premium — devis repris');
+  await p.click('[data-tab="devis"]');
+  await p.click('[data-testid="dv-rep-btn"]');
+  await p.click('[data-testid="rep-__exemple"]');
+  await p.fill('#f_devis_objet', 'Création d’un site internet premium & d’un CRM sur mesure');
+  await p.click('[data-act="save"]');
+  await p.waitForFunction(() => /D-\d{4}-\d{4}/.test((document.getElementById('dvNum') || {}).textContent || ''), null, { timeout: 8000 });
+  const login = await fetch(base + '/api/auth/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ userId: 'aziz', pin: '1234' }) });
+  const cookie = login.headers.get('set-cookie').split(';')[0];
+  const deadline = Date.now() + 8000;
+  let m;
+  while (Date.now() < deadline) {
+    const s = await (await fetch(base + '/api/sync', { headers: { cookie } })).json();
+    m = s.changes.missions.find((x) => x.titre === 'Site premium — devis repris' && x.devis && x.devis.numero);
+    if (m) break;
+    await new Promise((r) => setTimeout(r, 300));
+  }
+  assert.ok(m, 'devis enregistré sur le serveur');
+  assert.match(m.devis.numero, /^D-\d{4}-\d{4}$/);
+  assert.equal(m.devis.lignes.filter((l) => l.type === 'section').length, 4);
+  assert.equal(m.devis.lignes.filter((l) => l.note).length, 18);
+  assert.deepEqual(m.devis.echeancier.map((e) => e.pct), [30, 40, 30]);
+  assert.equal(m.montant, 16500);
+  assert.equal(m.devis.objet, 'Création d’un site internet premium & d’un CRM sur mesure');
+  // Le document téléchargé est le gabarit partagé (pages A4, sections, échéancier)
+  const doc = await p.evaluate(() => { const b = document.querySelector('[data-act="dv-apercu"]'); b.click(); return (document.getElementById('dvPrevF') || {}).srcdoc || ''; });
+  assert.ok(doc.includes('<tr class="sec" data-s="D">') && doc.includes('Échéancier de paiement'), 'aperçu au gabarit partagé');
+  assert.deepEqual(errs, [], 'aucune erreur JavaScript dans la page');
+  await ctx.close();
+});
