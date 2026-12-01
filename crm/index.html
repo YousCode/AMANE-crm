@@ -173,7 +173,7 @@ button{cursor:pointer}
 .chip i{width:6px;height:6px;border-radius:50%;background:currentColor}
 .c-nouvelle{color:var(--info)} .c-proposition{color:var(--warn)} .c-confirmee{color:var(--ok)} .c-encours{color:var(--accent)} .c-terminee{color:var(--fg-3)} .c-perdue{color:var(--bad)}
 .av{width:26px;height:30px;border-radius:13px 13px 4px 4px;display:inline-grid;place-items:center;font-family:var(--f-display);font-size:14px;color:#F6F1E8;flex:0 0 auto}
-.av.amel{background:#111111} .av.youssouf{background:#6E675F} .av.aziz{background:#8A6A3B}
+.av.amel{background:#111111} .av.youssouf{background:#6E675F} .av.aziz{background:#8A6A3B} .av.evan{background:#5B1622}
 .av.none{background:var(--line);color:var(--fg-3)}
 
 /* Kanban */
@@ -201,6 +201,65 @@ body.is-dragging{user-select:none;-webkit-user-select:none}
 .card .cf{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .card .amt{font-family:var(--f-mono);font-size:13px}
 .card .ex{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--fg-3)}
+/* Tâches d'équipe et compte rendu du jour */
+.kanban.tk{grid-template-columns:repeat(4,minmax(200px,1fr));align-items:start}
+.tcol{min-height:150px}
+.tk-h{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--fg-2)}
+.tcard{padding:13px 14px;border-radius:12px;display:flex;flex-direction:column;gap:8px;cursor:pointer;transition:transform .18s,border-color .2s,box-shadow .2s;animation:tkIn .28s ease both}
+.tcard:hover{transform:translateY(-2px);border-color:var(--line)}
+.tcard:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tcard.urg{box-shadow:inset 3px 0 0 var(--bad)}
+.tcard.done{opacity:.82}.tcard.done .tk-t{text-decoration:line-through;text-decoration-color:var(--accent);color:var(--fg-2)}
+.tk-t{font-weight:500;line-height:1.3;overflow-wrap:anywhere}
+.tcard .cf{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tcard .cm{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--fg-3)}
+.tcard .cm svg{width:14px;height:14px;flex:0 0 auto}
+.tcard .cm.late{color:var(--bad)}
+.tcard:hover .mv,.tcard:focus-within .mv{opacity:1}
+@keyframes tkIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.tcard{animation:none;transition:none}}
+.tk-note{font-size:13px;line-height:1.45;color:var(--fg-2);white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.tk-u{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--bad);margin-right:2px}
+.tk-vide{font-size:13px;color:var(--fg-3);padding:10px 4px}
+.tk-form{cursor:default;gap:10px;animation:none}
+.tk-form:hover{transform:none}
+.tk-in{width:100%;min-height:40px;border-radius:10px;border:1px solid var(--line-2);background:var(--glass);padding:8px 11px;color:var(--fg)}
+textarea.tk-in{resize:vertical;line-height:1.5}
+.tk-in:focus{outline:none;border-color:var(--accent)}
+.tk-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.tk-2 label,.tk-l{display:flex;flex-direction:column;gap:4px;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--fg-3)}
+.tk-l{margin:16px 0 6px}
+.tk-chk{display:flex;align-items:center;gap:8px;font-size:13.5px}
+.tk-chk input{width:18px;height:18px}
+.tk-act{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.tk-meta{font-size:12px;color:var(--fg-3)}
+.tk-cr-row{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start;margin:0 0 18px}
+.kanban.tk+.tk-cr-row{margin-top:18px}
+.tk-cr .tk-act{margin-top:18px}
+.tk-st{display:inline-flex;align-items:center;gap:6px;font-size:13px;white-space:nowrap}
+.tk-st svg{width:15px;height:15px}
+.tk-st.ok{color:var(--ok)}.tk-st.late{color:var(--bad)}.tk-st.due{color:var(--warn)}.tk-st.off{color:var(--fg-3)}
+.tk-done{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px;font-size:13.5px}
+.tk-done li{display:flex;gap:8px;align-items:flex-start}.tk-done svg{width:15px;height:15px;color:var(--ok);flex:0 0 auto;margin-top:2px}
+.tk-hist{max-height:680px;overflow:auto;margin:0 -4px;padding:0 4px}
+.tk-hr{border-bottom:1px solid var(--line-2);padding:11px 2px}
+.tk-hr:last-child{border-bottom:0}
+.tk-hr summary,.tk-hr.miss{display:flex;align-items:center;gap:10px;list-style:none}
+.tk-hr summary{cursor:pointer}
+.tk-hr summary::-webkit-details-marker{display:none}
+.tk-hr summary>span,.tk-hr.miss>span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.tk-hr summary .sub,.tk-hr.miss .sub{font-size:12.5px;color:var(--fg-3)}
+.tk-hr.miss .sub{color:var(--bad)}
+.tk-hr summary::after{content:"";margin-left:auto;width:8px;height:8px;border-right:1.5px solid var(--fg-3);border-bottom:1.5px solid var(--fg-3);transform:rotate(45deg);transition:transform .2s}
+.tk-hr[open] summary::after{transform:rotate(-135deg)}
+.tk-txt{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.55;margin:10px 0 0 36px}
+.tk-hr .tk-done,.tk-hr .tk-l{margin-left:36px}
+.tk-sem{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 4px}
+.tk-sem span{font-size:11.5px;letter-spacing:.08em;padding:4px 9px;border-radius:999px;border:1px solid var(--line-2);color:var(--fg-3)}
+.tk-sem span.ok{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 45%,transparent)}
+.tk-sem span.miss{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 45%,transparent)}
+@media (max-width:1000px){.tk-cr-row{grid-template-columns:1fr}}
+@media (max-width:760px){.kanban.tk{grid-template-columns:repeat(4,minmax(80vw,1fr))}.tk-in{font-size:16px;min-height:46px}.tk-hist{max-height:none}}
 
 /* Table-ish lists */
 .list{display:flex;flex-direction:column}
@@ -874,8 +933,9 @@ button.act-i:hover{background:var(--glass-2)}
 /* ---------- Constantes métier ---------- */
 const TEAM=[
   {id:'amel',nom:'Amel',role:'Relation client'},
-  {id:'youssouf',nom:'Youssouf',role:'Tech & flotte'},
-  {id:'aziz',nom:'Aziz',role:'Contrats & conformité'}];
+  {id:'youssouf',nom:'Youssouph',role:'Tech & flotte'},
+  {id:'aziz',nom:'Aziz',role:'Contrats & conformité'},
+  {id:'evan',nom:'Evan',role:'Organisation & tâches'}];
 const STATUTS=[
   {id:'nouvelle',label:'Nouvelle'},{id:'proposition',label:'Proposition'},{id:'confirmee',label:'Confirmée'},
   {id:'encours',label:'En cours'},{id:'terminee',label:'Terminée'},{id:'perdue',label:'Perdue'}];
@@ -914,7 +974,7 @@ const I={
   sms:'M4 5h16v11H9l-5 4zM8 9.5h8M8 12.5h5', mail:'M3.5 6h17v12h-17zM3.5 7l8.5 6 8.5-6',
   nav:'M3.5 11.2L20.5 3.5l-7.7 17-1.9-7.4z', more:'M5 12h.01M12 12h.01M19 12h.01',
   logout:'M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10', send:'M4 12.5L20.5 4 16 20.5l-4.2-6.3zM11.8 14.2L20.5 4',
-  check:'M5 12.5l4.5 4.5L19 7.5', del:'M9 5.5h11v13H9l-6-6.5zM12.5 9.5l5 5M17.5 9.5l-5 5', hist:'M3.5 12a8.5 8.5 0 1 0 2.5-6M3.5 4v4h4M12 8v4.5l3 2'
+  check:'M5 12.5l4.5 4.5L19 7.5', taches:'M10 6h10M10 12h10M10 18h10M3.5 6l1.5 1.5L7.5 5M3.5 12l1.5 1.5 2.5-2.5M3.5 18l1.5 1.5 2.5-2.5', del:'M9 5.5h11v13H9l-6-6.5zM12.5 9.5l5 5M17.5 9.5l-5 5', hist:'M3.5 12a8.5 8.5 0 1 0 2.5-6M3.5 4v4h4M12 8v4.5l3 2'
 };
 const ico=(k,w)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w||1.6}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${I[k]||I.spark}"/></svg>`;
 const SVC_ICON={location:'flotte',chauffeur:'key',van:'van',shopping:'bag',sejour:'star',transfert:'plane',conciergerie:'services',clip:'cam'};
@@ -924,7 +984,9 @@ const VAN_SIL='<svg viewBox="0 0 300 90" aria-hidden="true"><path d="M14 72V30c0
 /* ---------- Utilitaires ---------- */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fmtE=n=>new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(+n||0);
+/* Membre sans chiffres (variable SANS_CHIFFRES du serveur, personne par défaut) : montants masqués, Finances et Contrats absents. */
+const sansChiffres=()=>!!(S.mode==='server'&&SV.user&&SV.user.sansChiffres);
+const fmtE=n=>sansChiffres()?'— €':new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(+n||0);
 const fmtK=n=>{n=+n||0;return Math.abs(n)>=10000?(Math.round(n/100)/10).toLocaleString('fr-FR')+' k€':fmtE(n)};
 const pad=n=>String(n).padStart(2,'0');
 const toLocal=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
@@ -986,7 +1048,7 @@ const initial=s=>{const m=String(s||'').replace(/^(M\.|Mme|Mlle|Mr|Mrs|Ms|Dr)\s+
 
 /* ---------- État & stockage ---------- */
 const COLS=['clients','missions','vehicules','services','partenaires'];
-const S={clients:[],missions:[],vehicules:[],services:[],partenaires:[],reglages:[],conversations:[],messages:[],loaded:new Set(),mode:'boot',me:lsGet('amane.me',''),route:'salon',convId:null,demoView:false,filters:{mine:false,svc:'',q:'',week:0,todo:''}};
+const S={clients:[],missions:[],vehicules:[],services:[],partenaires:[],reglages:[],conversations:[],messages:[],taches:[],rapports:[],loaded:new Set(),mode:'boot',me:lsGet('amane.me',''),route:'salon',convId:null,demoView:false,filters:{mine:false,svc:'',q:'',week:0,todo:''}};
 let db=null,dl=null,sampleFn=null,assets=null;
 const mem={clients:new Map(),missions:new Map(),vehicules:new Map(),services:new Map(),partenaires:new Map()};
 
@@ -1026,7 +1088,9 @@ async function boot(){
     S.mode='live';
     COLS.forEach(c=>db.collection(c).onSnapshot(snap=>{S[c]=snap.docs.map(d=>({id:d.id,...d.data()}));S.loaded.add(c);refresh()},err=>{S.mode='error';refresh()}));
   }else{
-    if(!C){const pr=await probeServer();
+    if(!C){let pr=await probeServer();
+      // Page servie par le serveur Amane : jamais de bascule sur l'appareil ; s'il redémarre, on patiente.
+      for(let n=1;SRV_PAGE&&(!pr||pr.down);n++){await new Promise(r=>setTimeout(r,Math.min(8000,1200*n)));pr=await probeServer()}
       if(pr&&pr.user){startServer(pr.user);return}
       if(pr&&pr.login){S.mode='login';refresh();showLogin();return}}
     db=deviceDB();dl=browserDL();pwa();
@@ -1040,8 +1104,10 @@ async function boot(){
 
 /* ---------- Mode serveur : API Amane (Vercel), connexion par code, synchronisation ---------- */
 const SV={user:null,health:null,authLost:false,feed:null,feedAt:0,feedBusy:false};
+/* Page servie par le serveur Amane (balise posée par l'API) : la base partagée, jamais l'appareil. */
+const SRV_PAGE=!!document.querySelector('meta[name="amane-serveur"]');
 const SRV_Q='amane.srv.queue',SRV_C='amane.srv.cache',SRV_U='amane.srv.user';
-const SCOLS=[...COLS,'reglages','conversations','messages'];
+const SCOLS=[...COLS,'reglages','conversations','messages','taches','rapports'];
 async function api(method,path,body,o){
   let r;try{r=await fetch(path,{method,credentials:'same-origin',cache:'no-store',headers:body!==undefined?{'content-type':'application/json',accept:'application/json'}:{accept:'application/json'},body:body!==undefined?JSON.stringify(body):undefined})}
   catch(e){throw {code:'offline',status:0,message:'Hors ligne'}}
@@ -1058,18 +1124,19 @@ async function probeServer(){
     const j=await r.json().catch(()=>null);if(!j||typeof j!=='object')return null;
     if(r.ok&&j.user&&j.user.id)return {user:j.user};
     if(r.status===401)return {login:true};
-    return null}
+    return {down:true}}
   catch(e){let u=null;try{u=JSON.parse(localStorage.getItem(SRV_U)||'null')}catch(_){}return u&&u.id?{user:u,offline:true}:null}
   finally{clearTimeout(to)}
 }
 function startServer(user){
+  if(SRV_PAGE){try{localStorage.removeItem(DEV_KEY);localStorage.removeItem('amane.devnote')}catch(e){}}
   SV.user=user;S.me=user.id;lsSet('amane.me',user.id);lsSet(SRV_U,JSON.stringify({id:user.id,nom:user.nom,role:user.role}));
   S.mode='server';document.body.classList.add('mode-server');document.documentElement.style.overscrollBehaviorY='contain';
   $('#whoM').hidden=true;
   dl=browserDL();assets=serverAssets();sampleFn=serverSample();db=serverDB();
   SCOLS.forEach(c=>db.collection(c).onSnapshot(snap=>{S[c]=snap.docs.map(d=>({id:d.id,...d.data()}));S.loaded.add(c);onServerData(c)}));
   db.start();
-  api('GET','/api/health').then(h=>{SV.health=h||{};if(h&&h.ia===false)sampleFn=null;refresh();if(DR.open)drawRender()}).catch(()=>{});
+  api('GET','/api/health?detail=1').then(h=>{SV.health=h||{};if(h&&h.ia===false)sampleFn=null;refresh();if(DR.open)drawRender()}).catch(()=>{});
   loadFeed();pwa();
   if(!routeOK(S.route)){S.route='salon';S.convId=null}
   if(S.route==='messages'&&S.convId)markRead(S.convId);
@@ -1181,12 +1248,20 @@ function lgDots(){const d=$('#lgDots');if(!d)return;const n=Math.max(4,LG.pin.le
 function lgRender(){const b=$('#lgBody');if(!b)return;const t=teamOf(LG.who);
   if(LG.step==='who'||!t){LG.step='who';b.innerHTML=`<h1 class="lg-h">Qui êtes-vous ?</h1><p class="lg-p">Choisissez votre prénom, puis saisissez votre code personnel.</p><div class="tiles">${TEAM.map(p=>`<button class="tile" type="button" data-lgwho="${p.id}">${av(p.id)}<span><b>${p.nom}</b><span class="r">${p.role}</span></span><span class="chev">${ico('right')}</span></button>`).join('')}</div>`;return}
   const who=`<button class="lg-who" type="button" data-lgstep="who">${av(t.id)}<span>${esc(t.nom)} · changer</span></button>`;
-  if(LG.step==='setup'){b.innerHTML=`${who}<h1 class="lg-h">Première <em>connexion</em></h1><p class="lg-p">${LG.who==='youssouf'?'Saisissez le code d’installation défini sur le serveur':'Demandez le code d’installation à Youssouf'}, puis choisissez votre code personnel : 4 à 8 chiffres, que vous seul connaissez.</p>
+  if(LG.step==='setup'){b.innerHTML=`${who}<h1 class="lg-h">Première <em>connexion</em></h1><p class="lg-p">${LG.who==='youssouf'?'Saisissez le code d’installation défini sur le serveur':'Demandez le code d’installation à Youssouph'}, puis choisissez votre code personnel : 4 à 8 chiffres, que vous seul connaissez.</p>
     <form class="lg-form" id="lgForm" autocomplete="off" novalidate><div class="f"><label for="lgCode">Code d’installation</label><input id="lgCode" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(LG.code)}"></div><div class="f"><label for="lgP1">Nouveau code personnel</label><input id="lgP1" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="new-password" value="${esc(LG.p1)}"></div><div class="f"><label for="lgP2">Confirmez ce code</label><input id="lgP2" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="new-password" value="${esc(LG.p2)}"></div><div class="lg-msg ${LG.err?'err':''}" id="lgMsg" role="status" aria-live="polite">${esc(LG.msg)}</div><button class="btn primary" type="submit" ${LG.busy?'disabled':''}>${LG.busy?'Création…':'Créer mon code'}</button></form>`;return}
+  if(LG.step==='oubli'){b.innerHTML=`${who}<h1 class="lg-h">Code <em>oublié</em></h1><p class="lg-p">Recevez un lien par e-mail pour choisir un nouveau code. Il part à l’adresse enregistrée pour ${esc(t.nom)}, vaut 24 heures et ne sert qu’une fois.</p>
+    <div class="lg-msg ${LG.err?'err':''}" id="lgMsg" role="status" aria-live="polite">${esc(LG.msg)}</div>
+    <button class="btn primary" type="button" data-lgact="oubli" ${LG.busy||LG.sent?'disabled':''}>${LG.busy?'Envoi…':LG.sent?'E-mail envoyé':'M’envoyer le lien'}</button>
+    <button class="lg-link" type="button" data-lgstep="pin">Retour au code</button><button class="lg-link" type="button" data-lgstep="setup">J’ai le code d’installation</button>`;return}
   const key=k=>`<button class="key" type="button" data-key="${k}">${k}</button>`;
   b.innerHTML=`${who}<h1 class="lg-h">Bonjour, <em>${esc(t.nom)}</em>.</h1><p class="lg-p">Votre code personnel</p><div class="dots" id="lgDots" role="img"></div><div class="lg-msg" id="lgMsg" role="status" aria-live="polite"></div>
     <div class="pad" id="lgPad">${[1,2,3,4,5,6,7,8,9].map(key).join('')}<button class="key fn" type="button" data-key="del" aria-label="Effacer">${ico('del')}</button>${key(0)}<button class="key ok" type="button" data-key="ok" aria-label="Valider">${ico('check',2)}</button></div>
-    <button class="lg-link" type="button" data-lgstep="setup">Première connexion ou code oublié ?</button>`;lgDots()}
+    <button class="lg-link" type="button" data-lgstep="${S.mode==='login'||S.mode==='server'?'oubli':'setup'}">Code oublié ?</button>`;lgDots()}
+async function lgOubli(){if(LG.busy||LG.sent)return;LG.busy=true;LG.msg='';LG.err=false;lgRender();
+  try{await api('POST','/api/auth/oubli',{userId:LG.who},{auth:1});LG.sent=true;LG.msg='Si une adresse est enregistrée pour vous, le lien vient de partir. Pensez à regarder les indésirables.'}
+  catch(e){LG.err=true;LG.msg=e.status===429?'Trop de demandes. Réessayez dans une heure.':e.status===503?'L’envoi d’e-mails n’est pas encore configuré. Prévenez Youssouph.':e.code==='offline'?'Serveur injoignable. Vérifiez la connexion.':(e.message||'Envoi impossible pour l’instant.')}
+  LG.busy=false;lgRender()}
 function lgKey(k){if(LG.step!=='pin'||LG.busy)return;clearTimeout(LG.t);
   if(k==='del'){LG.pin=LG.pin.slice(0,-1)}else if(k==='ok'){if(LG.pin.length>=4)return lgSubmit()}else if(/^\d$/.test(k)&&LG.pin.length<8){LG.pin+=k;if(navigator.vibrate)try{navigator.vibrate(6)}catch(_){}}
   if(LG.err&&LG.pin.length){LG.err=false;LG.msg=''}lgDots();
@@ -1212,8 +1287,10 @@ async function logout(){const n=db&&db.state?db.state().pending:0;
   try{await api('POST','/api/auth/logout',{},{auth:1})}catch(e){}
   if(db&&db.stop)db.stop();try{[SRV_Q,SRV_C,SRV_U].forEach(k=>localStorage.removeItem(k))}catch(e){}
   location.reload()}
-document.getElementById('login').addEventListener('click',e=>{const t=e.target.closest('[data-key],[data-lgwho],[data-lgstep]');if(!t)return;
+document.getElementById('login').addEventListener('click',e=>{const t=e.target.closest('[data-key],[data-lgwho],[data-lgstep],[data-lgact]');if(!t)return;
   if(t.dataset.key){lgKey(t.dataset.key);return}
+  if(t.dataset.lgact==='oubli'){lgOubli();return}
+  if(t.dataset.lgstep||t.dataset.lgwho)LG.sent=false;
   if(t.dataset.lgwho){LG.who=t.dataset.lgwho;lsSet('amane.me',LG.who);LG.step='pin';LG.pin='';LG.msg='';LG.err=false;lgRender();return}
   if(t.dataset.lgstep){if(LG.step==='setup'){LG.code=($('#lgCode')||{}).value||LG.code}LG.step=t.dataset.lgstep;LG.pin='';LG.msg='';LG.err=false;lgRender();const f=$('#lgCode');if(f)f.focus()}});
 document.getElementById('login').addEventListener('submit',e=>{e.preventDefault();if(!LG.busy)lgSetup()});
@@ -1258,7 +1335,8 @@ function importJSON(){
     if(S.mode==='device'&&db.replaceAll){db.replaceAll(data);toast('Sauvegarde restaurée.')}
     else{for(const c of COLS)for(const o of (data[c]||[])){if(o&&o.id&&!o._demo)await save(c,o)}toast('Sauvegarde importée.')}};
   inp.click()}
-function computeDemo(){S.demoView=COLS.every(c=>S.loaded.has(c))&&S.clients.length===0&&S.missions.length===0}
+/* Exemples fictifs : seulement hors serveur (démonstration). La base de l'équipe reste vide et propre. */
+function computeDemo(){S.demoView=S.mode!=='server'&&S.mode!=='login'&&!SRV_PAGE&&COLS.every(c=>S.loaded.has(c))&&S.clients.length===0&&S.missions.length===0}
 
 /* ---------- Données d'exemple (en mémoire, jamais écrites) ---------- */
 const DEMO=(function(){
@@ -1325,7 +1403,7 @@ function seuil(v){const t=+v.tarifJour||0;return t?((+v.loyerMois||0)+(+v.charge
 function clashes(m,all){if(!m.vehiculeId||!['nouvelle','confirmee','encours','proposition'].includes(m.statut))return [];const a=parse(m.debut),b=parse(m.fin)||a;if(!a)return [];return all.filter(o=>o.id!==m.id&&o.vehiculeId===m.vehiculeId&&['confirmee','encours'].includes(o.statut)&&parse(o.debut)&&parse(o.debut)<b&&(parse(o.fin)||parse(o.debut))>a)}
 function contratScore(m){const k=m.contrat||{};const p=k.pieces||{};const steps=[!!p.permis,!!p.passeport,!!p.domicile,k.statut==='signe',!!(k.edlDepart&&k.edlDepart.fait),!!(k.edlRetour&&k.edlRetour.fait)];return {done:steps.filter(Boolean).length,total:steps.length}}
 function todos(){
-  const ms=list('missions'),now=new Date(),out={amel:[],youssouf:[],aziz:[]};
+  const ms=list('missions'),now=new Date(),out={amel:[],youssouf:[],aziz:[],evan:[]};
   ms.forEach(m=>{const c=clientOf(m),cn=c?c.nom:'Client';const a=parse(m.debut);const k=m.contrat||{};
     if(m.statut==='nouvelle')out.amel.push({sev:'bad',t:`Répondre à ${cn}`,d:m.titre,id:m.id});
     if(m.statut==='proposition'&&a&&a-now<3*864e5&&a>now)out.amel.push({sev:'warn',t:`Relancer ${cn}`,d:`${m.titre} · ${fmtDay(a)}`,id:m.id});
@@ -1341,6 +1419,10 @@ function todos(){
     if(clashes(m,ms).length)out.youssouf.push({sev:'bad',t:'Double réservation',d:`${m.titre}`,id:m.id});
   });
   ms.forEach(m=>{if(m.statut==='perdue')return;(m.taches||[]).forEach(x=>{if(x.fait||!x.resp||!out[x.resp]||!(x.t||'').trim())return;const due=parse(x.due);out[x.resp].push({sev:due&&due<sod(now)?'bad':'warn',t:x.t,d:`${m.titre}${due?' · '+fmtDay(due):''}`,id:m.id,tab:'taches'})})});
+  // Evan organise : il voit les tâches sans responsable et celles des autres qui sont en retard.
+  ms.forEach(m=>{if(m.statut==='perdue')return;(m.taches||[]).forEach(x=>{if(x.fait||!(x.t||'').trim()||x.resp==='evan')return;const due=parse(x.due);const late=due&&due<sod(now);const w=x.resp&&teamOf(x.resp);
+    if(!x.resp||!out[x.resp])out.evan.push({sev:late?'bad':'warn',t:`À attribuer : ${x.t}`,d:`${m.titre}${due?' · '+fmtDay(due):''}`,id:m.id,tab:'taches'});
+    else if(late)out.evan.push({sev:'bad',t:`En retard${w?' ('+w.nom+')':''} : ${x.t}`,d:`${m.titre} · ${fmtDay(due)}`,id:m.id,tab:'taches'})})});
   ms.forEach(m=>{if(chClashes(m,ms).length)out.youssouf.push({sev:'bad',t:'Chauffeur en double réservation',d:m.titre,id:m.id})});
   ms.forEach(m=>{const dv=m.devis;if(dv&&dv.factureNumero){const tt=dvTotals(dv);const fd=parse(dv.factureDate);if(tt.solde>0.005&&fd&&now-fd>7*864e5)out.aziz.push({sev:'bad',t:`Facture ${dv.factureNumero} en retard`,d:`${(clientOf(m)||{}).nom||''} · ${fmtE(tt.solde)}`,id:m.id,tab:'devis'})}});
   vehicles().forEach(v=>{const e=v.echeances||{};[['assurance','Assurance'],['ct','Contrôle technique'],['leasing','Fin de leasing']].forEach(([k,l])=>{const d=parse(e[k]);if(d&&d-now<30*864e5)out.youssouf.push({sev:d-now<7*864e5?'bad':'warn',t:`${l} ${v.nom}`,d:`Échéance ${fmtDay(d)}`,vid:v.id})});
@@ -1421,6 +1503,8 @@ const PART_TYPES=[{id:'chauffeur',label:'Chauffeur'},{id:'restaurant',label:'Res
 const DEVIS_ST=[{id:'brouillon',label:'Brouillon'},{id:'envoye',label:'Envoyé'},{id:'accepte',label:'Accepté'},{id:'refuse',label:'Refusé'}];
 const UNITES=[{id:'jour',label:'jour'},{id:'heure',label:'heure'},{id:'forfait',label:'forfait'}];
 const MOYENS=[{id:'virement',label:'Virement'},{id:'cb',label:'Carte bancaire'},{id:'especes',label:'Espèces'},{id:'lien',label:'Lien de paiement'}];
+/* Moyens de paiement dans la langue du document */
+const MOYENS_DOC={FR:{virement:'Virement',cb:'Carte bancaire',especes:'Espèces',lien:'Lien de paiement'},EN:{virement:'Bank transfer',cb:'Card',especes:'Cash',lien:'Payment link'},ES:{virement:'Transferencia',cb:'Tarjeta',especes:'Efectivo',lien:'Enlace de pago'},AR:{virement:'تحويل بنكي',cb:'بطاقة بنكية',especes:'نقداً',lien:'رابط الدفع'}};
 const PROG_TYPES=[{id:'transfert',label:'Transfert'},{id:'restaurant',label:'Restaurant'},{id:'shopping',label:'Shopping'},{id:'visite',label:'Visite'},{id:'hotel',label:'Hôtel'},{id:'autre',label:'Autre'}];
 const JOURNAL_T=[{id:'entretien',label:'Entretien'},{id:'reparation',label:'Réparation'},{id:'dommage',label:'Dommage'},{id:'pv',label:'PV / amende'},{id:'controle',label:'Contrôle'},{id:'autre',label:'Autre'}];
 const CLIENT_TAGS=[['vip','VIP'],['regulier','Régulier'],['delegation','Délégation'],['famille','Famille'],['entreprise','Entreprise']];
@@ -1434,22 +1518,25 @@ const TASK_TPL={
   conciergerie:[['Confirmer la réservation','amel',-1],['Rappel au client la veille','amel',-1]],
   clip:[['Repérage et autorisations','youssouf',-3],['Préparation du véhicule','youssouf',-1],['Livraison du montage','youssouf','fin+5']]};
 const DOC_LANGS=['FR','EN','ES','AR'];
-const docLang=c=>{const l=String(c&&c.langue||'').toUpperCase();return DOC_LANGS.includes(l)?l:'EN'};
+const docLang=c=>{if(!c||!c.langue)return 'FR';const l=String(c.langue).toUpperCase();return DOC_LANGS.includes(l)?l:'EN'};
 const LOC={FR:'fr-FR',EN:'en-GB',ES:'es-ES',AR:'ar'};
 const TXT={
  FR:{quote:'Devis',invoice:'Facture',date:'Date',client:'Client',desc:'Désignation',qty:'Qté',unit:'Unité',pu:'Prix unitaire HT',total:'Total HT',discount:'Remise',vat:'TVA',ttc:'Total TTC',paid:'Déjà réglé',due:'Reste à payer',payments:'Règlements',terms:'Conditions',termsTxt:'Devis valable 15 jours. Acompte de 30 % à la confirmation, solde à la remise des clés. Dépôt de garantie par pré-autorisation bancaire pour les locations.',bank:'Coordonnées bancaires',prog:'Programme de votre séjour',progIntro:'Voici le programme préparé pour vous. Votre interlocuteur Amane reste joignable à tout moment.',units:{jour:'jour',heure:'heure',forfait:'forfait'},types:{transfert:'Transfert',restaurant:'Restaurant',shopping:'Shopping',visite:'Visite',hotel:'Hôtel',autre:'Rendez-vous'},hello:n=>n?`Bonjour ${n},`:'Bonjour,',sign:'Bien à vous,\nAmane',ref:'Référence'},
  EN:{quote:'Quotation',invoice:'Invoice',date:'Date',client:'Client',desc:'Description',qty:'Qty',unit:'Unit',pu:'Unit price excl. VAT',total:'Total excl. VAT',discount:'Discount',vat:'VAT',ttc:'Total incl. VAT',paid:'Already paid',due:'Balance due',payments:'Payments',terms:'Terms',termsTxt:'Quotation valid for 15 days. 30% deposit on confirmation, balance on handover of the keys. Security deposit by card pre-authorisation for rentals.',bank:'Bank details',prog:'Your stay programme',progIntro:'Here is the programme prepared for you. Your Amane contact remains available at any time.',units:{jour:'day',heure:'hour',forfait:'flat fee'},types:{transfert:'Transfer',restaurant:'Restaurant',shopping:'Shopping',visite:'Visit',hotel:'Hotel',autre:'Appointment'},hello:n=>n?`Dear ${n},`:'Hello,',sign:'Kind regards,\nAmane',ref:'Reference'},
  ES:{quote:'Presupuesto',invoice:'Factura',date:'Fecha',client:'Cliente',desc:'Concepto',qty:'Cant.',unit:'Unidad',pu:'Precio unitario sin IVA',total:'Total sin IVA',discount:'Descuento',vat:'IVA',ttc:'Total con IVA',paid:'Ya abonado',due:'Pendiente de pago',payments:'Pagos',terms:'Condiciones',termsTxt:'Presupuesto válido 15 días. Anticipo del 30 % a la confirmación, saldo a la entrega de las llaves. Depósito de garantía mediante preautorización bancaria para los alquileres.',bank:'Datos bancarios',prog:'Programa de su estancia',progIntro:'Este es el programa preparado para usted. Su contacto Amane sigue disponible en todo momento.',units:{jour:'día',heure:'hora',forfait:'tarifa fija'},types:{transfert:'Traslado',restaurant:'Restaurante',shopping:'Compras',visite:'Visita',hotel:'Hotel',autre:'Cita'},hello:n=>n?`Estimado/a ${n}:`:'Hola:',sign:'Atentamente,\nAmane',ref:'Referencia'},
  AR:{quote:'عرض سعر',invoice:'فاتورة',date:'التاريخ',client:'العميل',desc:'البيان',qty:'الكمية',unit:'الوحدة',pu:'سعر الوحدة دون ضريبة',total:'المجموع دون ضريبة',discount:'خصم',vat:'ضريبة القيمة المضافة',ttc:'المجموع شامل الضريبة',paid:'المدفوع',due:'المتبقي',payments:'الدفعات',terms:'الشروط',termsTxt:'العرض صالح لمدة 15 يوماً. دفعة مقدمة 30٪ عند التأكيد، والباقي عند تسليم المفاتيح. تأمين عبر حجز مسبق على البطاقة البنكية للتأجير.',bank:'البيانات البنكية',prog:'برنامج إقامتكم',progIntro:'إليكم البرنامج الذي أعددناه لكم. جهة تواصلكم في Amane متاحة في أي وقت.',units:{jour:'يوم',heure:'ساعة',forfait:'مبلغ ثابت'},types:{transfert:'تنقّل',restaurant:'مطعم',shopping:'تسوّق',visite:'زيارة',hotel:'فندق',autre:'موعد'},hello:n=>n?`مرحباً ${n}،`:'مرحباً،',sign:'مع أطيب التحيات،\nAmane',ref:'المرجع'}};
-const r2=n=>Math.round((+n||0)*100)/100;
-const fmtE2=n=>new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR',minimumFractionDigits:2,maximumFractionDigits:2}).format(+n||0);
+/* Arrondi au centime, sans l'erreur des flottants (1,005 → 1,01). */
+const r2=n=>{n=+n||0;return Math.sign(n)*Math.round(Math.abs(n)*100+1e-7)/100};
+const fmtE2=n=>sansChiffres()?'— €':new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR',minimumFractionDigits:2,maximumFractionDigits:2}).format(+n||0);
 const fmtL=(n,L)=>new Intl.NumberFormat(LOC[L]||'fr-FR',{style:'currency',currency:'EUR',minimumFractionDigits:2,maximumFractionDigits:2}).format(+n||0);
 const today=()=>toLocal(new Date()).slice(0,10);
 const slug=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'document';
 const colOf=k=>({mission:'missions',client:'clients',vehicule:'vehicules',partenaire:'partenaires',service:'services'})[k];
 function partners(){return list('partenaires')||[]}
 function chauffeurs(){return partners().filter(p=>p.type==='chauffeur'&&p.actif!==false)}
-function dvTotals(dv){dv=dv||{};const ht=(dv.lignes||[]).reduce((x,l)=>x+(+l.q||0)*(+l.pu||0),0);const rem=ht*(+dv.remise||0)/100;const base=ht-rem;const rate=dv.tva===''||dv.tva==null?20:+dv.tva;const tva=base*rate/100;const ttc=base+tva;const paid=(dv.paiements||[]).reduce((x,q)=>x+(+q.montant||0),0);return {ht:r2(ht),rem:r2(rem),base:r2(base),tva:r2(tva),rate,ttc:r2(ttc),paid:r2(paid),solde:r2(r2(ttc)-r2(paid))}}
+/* Total d'une ligne, arrondi comme il est affiché : la somme des lignes égale toujours le total HT. */
+const lineTotal=l=>r2((+l.q||0)*(+l.pu||0));
+function dvTotals(dv){dv=dv||{};const ht=r2((dv.lignes||[]).reduce((x,l)=>x+lineTotal(l),0));const rem=r2(ht*(+dv.remise||0)/100);const base=r2(ht-rem);const rate=dv.tva===''||dv.tva==null?20:+dv.tva;const tva=r2(base*rate/100);const ttc=r2(base+tva);const paid=r2((dv.paiements||[]).reduce((x,q)=>x+(+q.montant||0),0));return {ht,rem,base,tva,rate,ttc,paid,solde:r2(ttc-paid)}}
 function dvDefaultLines(d){const v=byId(vehicles(),d.vehiculeId),n=durDays(d)||1,L=[];
   if(v)L.push({d:`${svcName(d.service)} — ${v.nom}`,q:n,u:'jour',pu:+v.tarifJour||0});
   if(d.chauffeurId||d.service==='chauffeur'){const ch=byId(partners(),d.chauffeurId);L.push({d:'Chauffeur privé'+(ch?' — '+ch.nom:''),q:n,u:'jour',pu:0})}
@@ -1475,60 +1562,78 @@ function progText(m){const c=clientOf(m)||{},L=docLang(c),T=TXT[L];let day='';co
     lines.push(`${d.toLocaleTimeString(LOC[L],{hour:'2-digit',minute:'2-digit',hour12:false})} · ${T.types[x.type]||T.types.autre}${p?' — '+p.nom:''}${x.lieu?' — '+x.lieu:''}${x.client?'\n    '+x.client:''}`)});
   if(!progSteps(m).length)lines.push('—');lines.push('',T.sign);return lines.join('\n')}
 /* Textes complémentaires des documents (en plus de TXT) */
-Object.assign(TXT.FR,{issuer:'Émis par',house:'Conciergerie privée · Paris',number:'Numéro',dueDate:'Échéance',validUntil:'Valable jusqu’au',status:{accepte:'Accepté',envoye:'Envoyé',brouillon:'Brouillon',refuse:'Refusé'},paidStamp:'Acquittée',ttcNote:'Montants en euros, TTC. TVA 20 % sur les prestations de services.',legalNote:'Document établi par la maison Amane.',thanks:'Merci de votre confiance.',print:'Enregistrer en PDF',contact:'Votre interlocuteur',page:'Page'});
-Object.assign(TXT.EN,{issuer:'Issued by',house:'Private concierge · Paris',number:'Number',dueDate:'Due date',validUntil:'Valid until',status:{accepte:'Accepted',envoye:'Sent',brouillon:'Draft',refuse:'Declined'},paidStamp:'Paid',ttcNote:'Amounts in euros, VAT included. VAT 20% on services.',legalNote:'Document issued by the Amane house.',thanks:'Thank you for your trust.',print:'Save as PDF',contact:'Your contact',page:'Page'});
-Object.assign(TXT.ES,{issuer:'Emitido por',house:'Conserjería privada · París',number:'Número',dueDate:'Vencimiento',validUntil:'Válido hasta el',status:{accepte:'Aceptado',envoye:'Enviado',brouillon:'Borrador',refuse:'Rechazado'},paidStamp:'Pagada',ttcNote:'Importes en euros, IVA incluido. IVA 20 % sobre los servicios.',legalNote:'Documento emitido por la casa Amane.',thanks:'Gracias por su confianza.',print:'Guardar en PDF',contact:'Su contacto',page:'Página'});
-Object.assign(TXT.AR,{issuer:'صادر عن',house:'كونسيرج خاص · باريس',number:'الرقم',dueDate:'تاريخ الاستحقاق',validUntil:'صالح حتى',status:{accepte:'مقبول',envoye:'مُرسل',brouillon:'مسودة',refuse:'مرفوض'},paidStamp:'مدفوعة',ttcNote:'المبالغ باليورو شاملة الضريبة. ضريبة القيمة المضافة 20٪ على الخدمات.',legalNote:'وثيقة صادرة عن دار أمان.',thanks:'شكراً لثقتكم.',print:'حفظ بصيغة PDF',contact:'جهة تواصلكم',page:'صفحة'});
+Object.assign(TXT.FR,{issuer:'Émis par',house:'Conciergerie privée · Paris',number:'Numéro',dueDate:'Échéance',validUntil:'Valable jusqu’au',status:{accepte:'Accepté',envoye:'Envoyé',brouillon:'Brouillon',refuse:'Refusé'},paidStamp:'Acquittée',ttcNote:'Montants en euros, TTC. TVA 20 % sur les prestations de services.',legalNote:'Document établi par la maison Amane.',quoteLegal:'Devis gratuit, établi d’après les informations communiquées. Il vaut contrat dès son acceptation : signature précédée de la mention « Bon pour accord », ou acceptation en ligne.',sigHouse:'Pour Amane',sigClient:'Le client',sigHint:'Date, signature et mention « Bon pour accord »',invoiceLegal:'Paiement à réception, au plus tard à la date d’échéance. Pas d’escompte pour paiement anticipé. En cas de retard : pénalités au taux de 3 fois le taux d’intérêt légal et, pour les professionnels, indemnité forfaitaire de 40 € pour frais de recouvrement (art. L441-10 du Code de commerce).',thanks:'Merci de votre confiance.',print:'Enregistrer en PDF',contact:'Votre interlocuteur',page:'Page'});
+Object.assign(TXT.EN,{issuer:'Issued by',house:'Private concierge · Paris',number:'Number',dueDate:'Due date',validUntil:'Valid until',status:{accepte:'Accepted',envoye:'Sent',brouillon:'Draft',refuse:'Declined'},paidStamp:'Paid',ttcNote:'Amounts in euros, VAT included. VAT 20% on services.',legalNote:'Document issued by the Amane house.',quoteLegal:'Free quotation, based on the information provided. It becomes binding once accepted: signature preceded by the words “Approved”, or acceptance online.',sigHouse:'For Amane',sigClient:'The client',sigHint:'Date, signature and the words “Approved”',invoiceLegal:'Payment on receipt, no later than the due date. No discount for early payment. Late payment: penalties at three times the French legal interest rate and, for businesses, a fixed €40 recovery fee (French Commercial Code, art. L441-10).',thanks:'Thank you for your trust.',print:'Save as PDF',contact:'Your contact',page:'Page'});
+Object.assign(TXT.ES,{issuer:'Emitido por',house:'Conserjería privada · París',number:'Número',dueDate:'Vencimiento',validUntil:'Válido hasta el',status:{accepte:'Aceptado',envoye:'Enviado',brouillon:'Borrador',refuse:'Rechazado'},paidStamp:'Pagada',ttcNote:'Importes en euros, IVA incluido. IVA 20 % sobre los servicios.',legalNote:'Documento emitido por la casa Amane.',quoteLegal:'Presupuesto gratuito, elaborado según la información facilitada. Es vinculante desde su aceptación: firma precedida de la mención «Conforme», o aceptación en línea.',sigHouse:'Por Amane',sigClient:'El cliente',sigHint:'Fecha, firma y mención «Conforme»',invoiceLegal:'Pago a la recepción, a más tardar en la fecha de vencimiento. Sin descuento por pronto pago. En caso de retraso: penalizaciones al triple del tipo de interés legal francés y, para profesionales, indemnización fija de 40 € por gastos de cobro (art. L441-10 del Código de Comercio francés).',thanks:'Gracias por su confianza.',print:'Guardar en PDF',contact:'Su contacto',page:'Página'});
+Object.assign(TXT.AR,{issuer:'صادر عن',house:'كونسيرج خاص · باريس',number:'الرقم',dueDate:'تاريخ الاستحقاق',validUntil:'صالح حتى',status:{accepte:'مقبول',envoye:'مُرسل',brouillon:'مسودة',refuse:'مرفوض'},paidStamp:'مدفوعة',ttcNote:'المبالغ باليورو شاملة الضريبة. ضريبة القيمة المضافة 20٪ على الخدمات.',legalNote:'وثيقة صادرة عن دار أمان.',quoteLegal:'عرض سعر مجاني، مُعدّ وفق المعلومات المقدَّمة. يصبح ملزِماً عند قبوله: توقيع مسبوق بعبارة «موافق عليه»، أو القبول عبر الإنترنت.',sigHouse:'عن Amane',sigClient:'العميل',sigHint:'التاريخ والتوقيع وعبارة «موافق عليه»',invoiceLegal:'الدفع عند الاستلام، في موعد أقصاه تاريخ الاستحقاق. لا خصم على الدفع المبكر. عند التأخير: غرامات بثلاثة أضعاف سعر الفائدة القانوني الفرنسي، وللمهنيين تعويض ثابت قدره 40 يورو عن مصاريف التحصيل (المادة L441-10 من القانون التجاري الفرنسي).',thanks:'شكراً لثقتكم.',print:'حفظ بصيغة PDF',contact:'جهة تواصلكم',page:'صفحة'});
 /* Identité de la maison sur les documents : renseignée dans Réglages (mode serveur) ou sur cet appareil ; sinon des champs à compléter, visibles mais discrets. */
-function maisonInfo(){let m={};try{m=JSON.parse(lsGet('amane.maison','{}'))||{}}catch(e){m={}}const r=byId(S.reglages||[],'maison')||{};m={...m,...r};
+/* Identité légale de la société (registre du commerce, Paris) : valeurs par défaut, remplacées par ce qui est saisi dans Réglages. */
+const MAISON_DEFAUT={raison:'AMANE AGENCY SAS',adresse:'55 avenue Marceau, 75116 Paris',siren:'133 180 562 RCS Paris',siret:'133 180 562 00018',tva:'FR56133180562',naf:'9609Z',tel:'+33 6 63 28 99 18',site:'amane.paris'};
+/* Réglages saisis (appareil puis serveur) par-dessus les valeurs par défaut ; un champ laissé vide ne les efface pas. */
+function maisonBrute(){let m={};try{m=JSON.parse(lsGet('amane.maison','{}'))||{}}catch(e){m={}}const r={...((byId(S.reglages||[],'general')||{}).maison||{}),...(byId(S.reglages||[],'maison')||{})};const out={...MAISON_DEFAUT};
+  [m,r].forEach(src=>Object.keys(src||{}).forEach(k=>{const v=src[k];if(v!==undefined&&v!==null&&String(v).trim()!=='')out[k]=v}));return out}
+function maisonInfo(){const m=maisonBrute();
   const ph=(v,l)=>v?esc(v):`<span class="ph">[${l}]</span>`;
-  return {raison:ph(m.raison,'Raison sociale'),adresse:ph(m.adresse,'Adresse'),siren:ph(m.siren,'SIREN'),tva:ph(m.tva,'TVA intracom.'),iban:ph(m.iban,'IBAN'),bic:ph(m.bic,'BIC'),tel:m.tel?esc(m.tel):'',email:m.email?esc(m.email):'',site:m.site?esc(m.site):''}}
+  return {raison:ph(m.raison,'Raison sociale'),adresse:ph(m.adresse,'Adresse'),siren:ph(m.siren,'SIREN'),siret:ph(m.siret,'SIRET'),tva:ph(m.tva,'TVA intracom.'),iban:ph(m.iban,'IBAN'),bic:ph(m.bic,'BIC'),tel:m.tel?esc(m.tel):'',email:m.email?esc(m.email):'',site:m.site?esc(m.site):''}}
 const A_PATH='M452 -6 L560 -6 L831.93 912 Q856.67 982 930.67 982 L930.67 1000 L653.17 1000 L653.17 982 Q715.17 982 698.38 912 Z M452 -6 L486 40 L217.73 922 Q201.48 982 261.48 982 L261.48 1000 L97.19 1000 L97.19 982 Q165.19 982 184.49 922 Z M301.5 632.5 L627.38 632.5 L627.38 647.5 L301.5 647.5 Z M406.44 636 A58 58 0 1 1 522.44 636 A58 58 0 1 1 406.44 636 Z M442.44 676 L486.44 676 L510.44 832 Q512.44 842 502.44 842 L426.44 842 Q416.44 842 418.44 832 Z';
 const docLogo=(h)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="40 -60 940 1120" height="${h}" aria-hidden="true"><path fill="currentColor" d="${A_PATH}"/></svg>`;
 /* Gabarit commun : feuille A4, ivoire et noir, Bodoni + Jost, prêt à imprimer ou enregistrer en PDF. */
+/* Texture du parchemin : grain fin (fibres) et grandes taches douces, en SVG (bruit fractal), donc nettes à l'impression. */
+const svgBruit=(freq,oct,r,g,b,a,taille)=>`url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='${taille}' height='${taille}'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='${freq}' numOctaves='${oct}' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 ${r} 0 0 0 0 ${g} 0 0 0 0 ${b} 0 0 0 ${a} 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E")`;
+const PAPIER_GRAIN=svgBruit('.9',3,'.40','.28','.14','.11',300);
+const PAPIER_TACHES=svgBruit('.0065',4,'.55','.36','.16','.16',900);
+/* Masque d'encre irrégulière pour le tampon « Acquittée » */
+const ENCRE=`url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='80'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.4 2.15'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E") center/cover`;
 function docShell(title,L,body,legal,opts){opts=opts||{};const T=TXT[L]||TXT.FR,rtl=L==='AR',M=maisonInfo();
-  const fonts=rtl?'Bodoni+Moda:ital,opsz,wght@0,6..96,400;1,6..96,400&family=Jost:wght@300;400;500&family=IBM+Plex+Mono:wght@400&family=Amiri:ital,wght@0,400;1,400&family=IBM+Plex+Sans+Arabic:wght@300;400;500':'Bodoni+Moda:ital,opsz,wght@0,6..96,400;1,6..96,400&family=Jost:wght@300;400;500&family=IBM+Plex+Mono:wght@400';
+  /* Le cachet de cire scelle tous les documents officiels (devis, factures, contrats) */
+  const cachet=opts.cachet!==undefined?opts.cachet:legal;
+  const fonts=rtl?'Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,600;0,6..96,700;1,6..96,400;1,6..96,600&family=Jost:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Amiri:ital,wght@0,400;1,400&family=IBM+Plex+Sans+Arabic:wght@300;400;500':'Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,600;0,6..96,700;1,6..96,400;1,6..96,600&family=Jost:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500';
   const display=rtl?"'Amiri','Bodoni Moda',Georgia,serif":"'Bodoni Moda',Didot,Georgia,serif",ui=rtl?"'IBM Plex Sans Arabic','Jost',Tahoma,sans-serif":"'Jost','Futura',system-ui,sans-serif";
-  const css=`@page{size:A4;margin:0}*{box-sizing:border-box}html{background:#EFE7DA}body{margin:0;background:#EFE7DA;color:#15110F;font-family:${ui};font-weight:300;font-size:10.5pt;line-height:1.55;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.sheet{position:relative;width:210mm;min-height:297mm;margin:12mm auto;background:#F6F1E8;box-shadow:0 30px 60px -30px rgba(59,12,21,.45);display:flex;flex-direction:column}
+  const css=`@page{size:A4;margin:0}*{box-sizing:border-box}html{background:radial-gradient(ellipse at 50% 30%,#4A111C,#22050B 70%) fixed #22050B}body{margin:0;background:transparent;color:#1E1512;font-family:${ui};font-weight:400;font-size:10.5pt;line-height:1.55;-webkit-print-color-adjust:exact;print-color-adjust:exact;-webkit-font-smoothing:antialiased}
+/* La feuille : un parchemin. Grain fin, taches légères, bords plus chauds ; double filet d'or tout autour. */
+.sheet{position:relative;width:210mm;min-height:297mm;margin:12mm auto;background:${PAPIER_GRAIN},${PAPIER_TACHES},radial-gradient(ellipse 120% 90% at 50% 38%,#FCF7EC 0%,#F5EBD6 52%,#EADBBD 86%,#DCC69E 100%);box-shadow:0 40px 80px -30px rgba(0,0,0,.7),0 0 0 1px rgba(120,84,40,.25);display:flex;flex-direction:column}
+.sheet::before,.sheet::after{content:"";position:absolute;pointer-events:none;z-index:3}
+.sheet::before{inset:4.5mm;border:1px solid rgba(184,149,92,.75)}
+.sheet::after{inset:5.6mm;border:.4px solid rgba(184,149,92,.5)}
 .top{background:#5B1622 url("data:image/svg+xml;charset=utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20360%20380%22%20width%3D%22360%22%20height%3D%22380%22%3E%3Cdefs%3E%3Cpattern%20id%3D%22arc%22%20width%3D%22360%22%20height%3D%22380%22%20patternUnits%3D%22userSpaceOnUse%22%3E%3Crect%20width%3D%22360%22%20height%3D%22380%22%20fill%3D%22%235B1622%22%2F%3E%3Cg%20transform%3D%22translate(0%200)%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%238E3043%22%20stroke-width%3D%222.2%22%20opacity%3D%220.9%22%3E%3Cpath%20d%3D%22M14%20190%20V64%20A46%2046%200%200%201%20106%2064%20V190%22%2F%3E%3Cpath%20d%3D%22M22%20190%20V64%20A38%2038%200%200%201%2098%2064%20V190%22%20stroke-width%3D%22.8%22%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate(120%200)%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%238E3043%22%20stroke-width%3D%222.2%22%20opacity%3D%220.9%22%3E%3Cpath%20d%3D%22M14%20190%20V64%20A46%2046%200%200%201%20106%2064%20V190%22%2F%3E%3Cpath%20d%3D%22M22%20190%20V64%20A38%2038%200%200%201%2098%2064%20V190%22%20stroke-width%3D%22.8%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22%238E3043%22%20opacity%3D%220.9%22%20transform%3D%22translate(60%20112)%22%3E%3Ccircle%20r%3D%228%22%2F%3E%3Cpath%20d%3D%22M-3.4%205%20H3.4%20L7%2026%20H-7Z%22%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate(240%200)%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%238E3043%22%20stroke-width%3D%222.2%22%20opacity%3D%220.9%22%3E%3Cpath%20d%3D%22M14%20190%20V64%20A46%2046%200%200%201%20106%2064%20V190%22%2F%3E%3Cpath%20d%3D%22M22%20190%20V64%20A38%2038%200%200%201%2098%2064%20V190%22%20stroke-width%3D%22.8%22%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate(60%20190)%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%238E3043%22%20stroke-width%3D%222.2%22%20opacity%3D%220.9%22%3E%3Cpath%20d%3D%22M14%20190%20V64%20A46%2046%200%200%201%20106%2064%20V190%22%2F%3E%3Cpath%20d%3D%22M22%20190%20V64%20A38%2038%200%200%201%2098%2064%20V190%22%20stroke-width%3D%22.8%22%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate(180%20190)%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%238E3043%22%20stroke-width%3D%222.2%22%20opacity%3D%220.9%22%3E%3Cpath%20d%3D%22M14%20190%20V64%20A46%2046%200%200%201%20106%2064%20V190%22%2F%3E%3Cpath%20d%3D%22M22%20190%20V64%20A38%2038%200%200%201%2098%2064%20V190%22%20stroke-width%3D%22.8%22%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate(300%20190)%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%238E3043%22%20stroke-width%3D%222.2%22%20opacity%3D%220.9%22%3E%3Cpath%20d%3D%22M14%20190%20V64%20A46%2046%200%200%201%20106%2064%20V190%22%2F%3E%3Cpath%20d%3D%22M22%20190%20V64%20A38%2038%200%200%201%2098%2064%20V190%22%20stroke-width%3D%22.8%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22%238E3043%22%20opacity%3D%220.9%22%20transform%3D%22translate(60%20112)%22%3E%3Ccircle%20r%3D%228%22%2F%3E%3Cpath%20d%3D%22M-3.4%205%20H3.4%20L7%2026%20H-7Z%22%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate(-60%20190)%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%238E3043%22%20stroke-width%3D%222.2%22%20opacity%3D%220.9%22%3E%3Cpath%20d%3D%22M14%20190%20V64%20A46%2046%200%200%201%20106%2064%20V190%22%2F%3E%3Cpath%20d%3D%22M22%20190%20V64%20A38%2038%200%200%201%2098%2064%20V190%22%20stroke-width%3D%22.8%22%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fpattern%3E%3C%2Fdefs%3E%3Crect%20width%3D%22360%22%20height%3D%22380%22%20fill%3D%22url(%23arc)%22%2F%3E%3C%2Fsvg%3E") repeat;background-size:48mm auto;color:#F6F1E8;padding:14mm 18mm 11mm;display:flex;justify-content:space-between;align-items:flex-end;gap:12mm;position:relative}
 .brand{display:flex;align-items:center;gap:5mm;position:relative}.brand .lg{background:#F6F1E8;padding:3mm 3.5mm 2.5mm;display:grid;place-items:center}.brand svg{height:14mm;color:#5B1622;display:block}.brand b{display:block;font-family:${display};font-weight:400;font-size:16pt;letter-spacing:.44em;margin-inline-end:-.44em;color:#F6F1E8}.brand small{display:block;font-size:7.5pt;letter-spacing:.3em;text-transform:uppercase;color:#D9B98A;margin-top:1.5mm}
-.doc{text-align:${rtl?'left':'right'};position:relative}.doc h1{margin:0;font-family:${display};font-weight:400;font-style:italic;font-size:32pt;line-height:1;letter-spacing:-.01em;color:#F6F1E8}.doc .num{font-family:'IBM Plex Mono',monospace;font-size:10.5pt;margin-top:2.5mm;letter-spacing:.06em;color:#D9B98A}.doc .meta{font-size:7.5pt;letter-spacing:.22em;text-transform:uppercase;color:rgba(246,241,232,.75);margin-top:2mm;white-space:nowrap}
-.rule{height:1px;background:#B8955C}
-.inner{padding:10mm 18mm 8mm;flex:1}
-.cols{display:grid;grid-template-columns:1fr 1fr;gap:10mm;margin:0 0 9mm}.k{font-size:7.5pt;letter-spacing:.28em;text-transform:uppercase;color:#7A2232;margin-bottom:2.2mm;display:flex;align-items:center;gap:3mm}.k::after{content:"";flex:1;height:1px;background:#E0D4C4}.who{font-size:10.5pt;line-height:1.5;color:#4A3A3C}.who b{font-family:${display};font-weight:400;font-size:14pt;display:block;margin-bottom:1mm;color:#3B0C15}
-table{width:100%;border-collapse:collapse}th{font-size:7.5pt;letter-spacing:.22em;text-transform:uppercase;color:#7A2232;font-weight:400;text-align:${rtl?'right':'left'};padding:0 2mm 2.5mm;border-bottom:1px solid #5B1622}td{padding:3.4mm 2mm;border-bottom:1px solid #E5DACB;vertical-align:top;font-size:10.5pt;color:#15110F}td.n,th.n{text-align:${rtl?'left':'right'};white-space:nowrap;font-family:'IBM Plex Mono',monospace;font-size:10pt}tbody tr:last-child td{border-bottom:1px solid #5B1622}
-.sum{display:flex;justify-content:${rtl?'flex-start':'flex-end'};margin-top:6mm}.tot{width:84mm;background:#EFE7DA;padding:4mm 5mm 0}.tot div{display:flex;justify-content:space-between;gap:6mm;padding:1.8mm 0;font-size:10pt;color:#4A3A3C}.tot div span:last-child{font-family:'IBM Plex Mono',monospace;color:#15110F}.tot .g{margin:2mm -5mm 0;padding:3.5mm 5mm;background:#5B1622;color:#F6F1E8;align-items:baseline}.tot .g span:first-child{font-size:7.5pt;letter-spacing:.26em;text-transform:uppercase;color:#D9B98A}.tot .g span:last-child{font-family:${display};font-size:20pt;letter-spacing:-.01em;color:#F6F1E8}.tot .g+div{padding-top:3mm}.tot div:last-child{padding-bottom:3.5mm}
-.stamp{display:inline-block;padding:1.5mm 4mm;border:1px solid #B8955C;color:#7A2232;font-size:8pt;letter-spacing:.3em;text-transform:uppercase;background:#F6F1E8}
-h2{font-family:${ui};font-weight:400;font-size:7.5pt;letter-spacing:.28em;text-transform:uppercase;color:#7A2232;margin:9mm 0 2.5mm;display:flex;align-items:center;gap:3mm}h2::after{content:"";flex:1;height:1px;background:#E0D4C4}p{margin:0 0 2mm;color:#4A3A3C}.two{display:grid;grid-template-columns:1fr 1fr;gap:10mm}
+.doc{text-align:${rtl?'left':'right'};position:relative}.doc h1{margin:0;font-family:${display};font-weight:600;font-style:italic;font-size:34pt;line-height:1;letter-spacing:-.01em;color:#F6F1E8}.doc .num{font-family:'IBM Plex Mono',monospace;font-size:10.5pt;margin-top:2.5mm;letter-spacing:.06em;color:#D9B98A}.doc .meta{font-size:7.5pt;letter-spacing:.22em;text-transform:uppercase;color:rgba(246,241,232,.75);margin-top:2mm;white-space:nowrap}
+.rule{height:1px;background:#B8955C;position:relative}
+.cachet{position:absolute;left:50%;top:0;width:27mm;height:auto;transform:translate(-50%,-34%) rotate(-9deg);filter:drop-shadow(0 1.6mm 2.2mm rgba(40,6,12,.5));z-index:2;pointer-events:none}.inner{padding:10mm 18mm 8mm;flex:1}.rule:has(.cachet)+.inner{padding-top:21mm}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:10mm;margin:0 0 9mm}.k{font-size:7.5pt;letter-spacing:.28em;text-transform:uppercase;color:#7A2232;margin-bottom:2.2mm;display:flex;align-items:center;gap:3mm}.k::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(184,149,92,.7),rgba(184,149,92,0))}.who{font-size:10.5pt;line-height:1.5;color:#4A3A3C}.who b{font-family:${display};font-weight:600;font-size:15pt;display:block;margin-bottom:1mm;color:#3B0C15}
+table{width:100%;border-collapse:collapse}th{font-size:7.5pt;letter-spacing:.22em;text-transform:uppercase;color:#7A2232;font-weight:600;text-align:${rtl?'right':'left'};padding:0 2mm 2.5mm;border-bottom:1px solid #5B1622}td{padding:3.4mm 2mm;border-bottom:1px solid rgba(91,22,34,.13);vertical-align:top;font-size:10.5pt;color:#15110F}td.n,th.n{text-align:${rtl?'left':'right'};white-space:nowrap;font-family:'IBM Plex Mono',monospace;font-size:10pt}th.n{font-family:${ui};font-size:7.5pt}tbody tr:last-child td{border-bottom:1px solid #5B1622}
+.sum{display:flex;justify-content:${rtl?'flex-start':'flex-end'};margin-top:6mm}.tot{width:84mm;background:rgba(214,190,150,.28);box-shadow:inset 0 0 0 1px rgba(184,149,92,.45);padding:4mm 5mm 0}.tot div{display:flex;justify-content:space-between;gap:6mm;padding:1.8mm 0;font-size:10pt;color:#4A3A3C}.tot div span:last-child{font-family:'IBM Plex Mono',monospace;color:#15110F}.tot .g{margin:2mm -5mm 0;padding:3.5mm 5mm;background:#5B1622;color:#F6F1E8;align-items:baseline}.tot .g span:first-child{font-size:7.5pt;letter-spacing:.26em;text-transform:uppercase;color:#D9B98A}.tot .g span:last-child{font-family:${display};font-weight:700;font-size:21pt;letter-spacing:-.01em;color:#F6F1E8}.tot .g+div{padding-top:3mm}.tot div:last-child{padding-bottom:3.5mm}
+/* « Acquittée » : un vrai coup de tampon encreur, légèrement de travers, l'encre inégale */
+.stamp{display:inline-block;padding:2mm 5mm;border:2.2px double #7A2232;border-radius:1.5mm;color:#7A2232;font-family:${display};font-weight:700;font-size:11pt;letter-spacing:.32em;text-transform:uppercase;background:transparent;transform:rotate(-7deg);opacity:.82;mix-blend-mode:multiply;-webkit-mask:${ENCRE};mask:${ENCRE}}
+h2{font-family:${ui};font-weight:400;font-size:7.5pt;letter-spacing:.28em;text-transform:uppercase;color:#7A2232;margin:9mm 0 2.5mm;display:flex;align-items:center;gap:3mm}h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(184,149,92,.7),rgba(184,149,92,0))}p{margin:0 0 2mm;color:#4A3A3C}.two{display:grid;grid-template-columns:1fr 1fr;gap:10mm}
 .ph{color:#7A2232;border-bottom:1px dotted #B8955C;font-weight:400}
 .day{font-family:${display};font-size:14.5pt;margin:7mm 0 2mm;padding-bottom:1.8mm;border-bottom:1px solid #5B1622;color:#3B0C15}.st{display:grid;grid-template-columns:18mm 1fr;gap:4mm;padding:3mm 0;border-bottom:1px solid #E5DACB}.st b{font-family:'IBM Plex Mono',monospace;font-weight:400;color:#7A2232;font-size:10pt}.st .t{font-weight:400;color:#15110F}.st .muted{color:#6E675F;font-size:9.5pt}.st .cl{margin-top:.8mm;color:#4A3A3C}
 .sig{display:grid;grid-template-columns:1fr 1fr;gap:12mm;margin-top:14mm}.sig div{border-top:1px solid #5B1622;padding-top:2.5mm;font-size:9pt;min-height:28mm;color:#4A3A3C}.sig b{font-weight:400;display:block;margin-bottom:1mm;color:#3B0C15}
 .foot{margin:0 18mm;padding:4mm 0 9mm;display:flex;justify-content:space-between;align-items:flex-end;gap:8mm;border-top:1px solid #5B1622;font-size:7.5pt;color:#6E675F;line-height:1.5}.foot .slogan{font-family:'Bodoni Moda',Georgia,serif;font-style:italic;font-size:10pt;color:#3B0C15;white-space:nowrap;direction:ltr}.foot .slogan i{font-style:italic;color:#7A2232}
 .bar{position:fixed;right:16px;bottom:16px;direction:ltr;display:flex;gap:8px;z-index:9}.bar button{height:44px;padding:0 18px;border:1px solid #5B1622;background:#5B1622;color:#F6F1E8;font:400 10.5pt ${ui};letter-spacing:.14em;text-transform:uppercase;cursor:pointer}
-@media print{html,body{background:#fff}.sheet{margin:0;box-shadow:none;width:auto;min-height:297mm}.bar{display:none}}
-@media (max-width:760px){.sheet{width:auto;margin:0}.top{padding:10mm 6mm 8mm;flex-direction:column;align-items:flex-start}.inner{padding:8mm 6mm}.foot{margin:0 6mm;padding-bottom:28mm}.cols,.two,.sig{grid-template-columns:1fr}.doc{text-align:${rtl?'right':'left'}}}`;
-  const footer=`<div class="foot"><div>${legal?`Amane · ${M.raison} · ${M.adresse}<br>SIREN ${M.siren} · TVA ${M.tva}${M.tel||M.email?'<br>'+[M.tel,M.email,M.site].filter(Boolean).join(' · '):''}`:`Amane · ${T.house}${M.tel||M.email?' · '+[M.tel,M.email].filter(Boolean).join(' · '):''}`}</div><div class="slogan">Arrive as a <i>Guest</i>. Leave with a <i>Story</i>.</div></div>`;
+@media print{html,body{background:#fff}.sheet::before,.sheet::after{position:fixed}.sheet{margin:0;box-shadow:none;width:auto;min-height:297mm}.bar{display:none}}
+@media (max-width:760px){.sheet{width:auto;margin:0}.sheet::before{inset:2.5mm}.sheet::after{inset:3.3mm}table{font-size:9pt}td,th{padding-left:1mm;padding-right:1mm}td.n,th.n{white-space:normal;font-size:9pt}.tot{width:100%}.cachet{width:22mm}.top{padding:10mm 6mm 8mm;flex-direction:column;align-items:flex-start}.inner{padding:8mm 6mm}.foot{margin:0 6mm;padding-bottom:28mm}.cols,.two,.sig{grid-template-columns:1fr}.doc{text-align:${rtl?'right':'left'}}}`;
+  const footer=`<div class="foot"><div>${legal?`Amane · ${M.raison} · ${M.adresse}<br>${M.siren} · SIRET ${M.siret} · TVA ${M.tva}${M.tel||M.email?'<br>'+[M.tel,M.email,M.site].filter(Boolean).join(' · '):''}`:`Amane · ${T.house}${M.tel||M.email?' · '+[M.tel,M.email].filter(Boolean).join(' · '):''}`}</div><div class="slogan">Arrive as a <i>Guest</i>. Leave with a <i>Story</i>.</div></div>`;
   return `<!doctype html><html lang="${L.toLowerCase()}" dir="${rtl?'rtl':'ltr'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=${fonts}&display=swap"><style>${css}</style></head><body>
 <div class="sheet">
-<header class="top"><div class="brand"><span class="lg">${docLogo(0)}</span><div><b>AMANE</b><small>${T.house}</small></div></div><div class="doc"><h1>${esc(opts.kind||title)}</h1>${opts.num?`<div class="num">${esc(opts.num)}</div>`:''}${opts.meta?`<div class="meta">${opts.meta}</div>`:''}</div></header><div class="rule"></div>
+<header class="top"><div class="brand"><span class="lg">${docLogo(0)}</span><div><b>AMANE</b><small>${T.house}</small></div></div><div class="doc"><h1>${esc(opts.kind||title)}</h1>${opts.num?`<div class="num">${esc(opts.num)}</div>`:''}${opts.meta?`<div class="meta">${opts.meta}</div>`:''}</div></header><div class="rule">${cachet?'<img class="cachet" src="https://amane.paris/img/cachet-cire.png" alt="" aria-hidden="true">':''}</div>
 <div class="inner">${body}</div>
 ${footer}</div>
 <div class="bar"><button type="button" onclick="window.print()">${T.print}</button></div>
 </body></html>`.replace(/<svg([^>]*) height="0"/g,'<svg$1');}
 function devisHTML(m,kind){const c=clientOf(m)||{},L=docLang(c),T=TXT[L],dv=m.devis||{},t=dvTotals(dv),fac=kind==='facture';const num=fac?(dv.factureNumero||''):(dv.numero||'');const dt=parse(fac?dv.factureDate:dv.date)||new Date();const M=maisonInfo();
   const dfmt=d=>d.toLocaleDateString(LOC[L],{day:'numeric',month:'long',year:'numeric'});const dshort=d=>d.toLocaleDateString(LOC[L],{day:'2-digit',month:'2-digit',year:'numeric'});const resp=teamOf(m.responsable);
-  const rows=(dv.lignes||[]).map(l=>`<tr><td>${esc(l.d)}</td><td class="n">${esc(l.q)}</td><td>${esc(T.units[l.u]||l.u||'')}</td><td class="n">${fmtL(l.pu,L)}</td><td class="n">${fmtL((+l.q||0)*(+l.pu||0),L)}</td></tr>`).join('');
-  const pays=fac&&(dv.paiements||[]).length?`<h2>${T.payments}</h2><table><tbody>${dv.paiements.map(q=>`<tr><td>${q.date?esc(dfmt(parse(q.date))):''}</td><td>${esc((MOYENS.find(x=>x.id===q.moyen)||{}).label||'')}</td><td class="n">${fmtL(q.montant,L)}</td></tr>`).join('')}</tbody></table>`:'';
+  const rows=(dv.lignes||[]).map(l=>`<tr><td>${esc(l.d)}</td><td class="n">${esc(l.q)}</td><td>${esc(T.units[l.u]||l.u||'')}</td><td class="n">${fmtL(l.pu,L)}</td><td class="n">${fmtL(lineTotal(l),L)}</td></tr>`).join('');
+  const pays=fac&&(dv.paiements||[]).length?`<h2>${T.payments}</h2><table><tbody>${dv.paiements.map(q=>`<tr><td>${q.date?esc(dfmt(parse(q.date))):''}</td><td>${esc((MOYENS_DOC[L]||MOYENS_DOC.FR)[q.moyen]||(MOYENS.find(x=>x.id===q.moyen)||{}).label||'')}</td><td class="n">${fmtL(q.montant,L)}</td></tr>`).join('')}</tbody></table>`:'';
   const paid=fac&&t.solde<=0.005&&t.ttc>0;const due=fac?addD(dt,30):addD(dt,15);
   const meta=`${T.date} ${esc(dshort(dt))} &nbsp;·&nbsp; ${fac?T.dueDate:T.validUntil} ${esc(dshort(due))}`;
-  const body=`<div class="cols"><div><div class="k">${T.issuer}</div><div class="who"><b>Amane</b>${M.raison}<br>${M.adresse}<br>SIREN ${M.siren} · TVA ${M.tva}${resp?`<br><span style="color:#6E675F">${T.contact} : ${esc(resp.nom)}</span>`:''}</div></div>
+  const body=`<div class="cols"><div><div class="k">${T.issuer}</div><div class="who"><b>Amane</b>${M.raison}<br>${M.adresse}<br>${M.siren} · SIRET ${M.siret}<br>TVA ${M.tva}${resp?`<br><span style="color:#6E675F">${T.contact} : ${esc(resp.nom)}</span>`:''}</div></div>
   <div><div class="k">${T.client}</div><div class="who"><b>${esc(c.nom||'')}</b>${esc([c.hotel,c.pays].filter(Boolean).join(', '))}${c.hotel||c.pays?'<br>':''}${esc([c.tel,c.email].filter(Boolean).join(' · '))}</div></div></div>
   <div class="k" style="margin-bottom:3mm">${T.ref} · ${esc(m.titre||'')}${fac&&dv.numero?` · ${T.quote} ${esc(dv.numero)}`:''}</div>
   <table><thead><tr><th>${T.desc}</th><th class="n">${T.qty}</th><th>${T.unit}</th><th class="n">${T.pu}</th><th class="n">${T.total}</th></tr></thead><tbody>${rows}</tbody></table>
   <div class="sum"><div class="tot"><div><span>${T.total}</span><span>${fmtL(t.ht,L)}</span></div>${t.rem?`<div><span>${T.discount} ${esc(dv.remise)} %</span><span>−${fmtL(t.rem,L)}</span></div>`:''}<div><span>${T.vat} ${esc(t.rate)} %</span><span>${fmtL(t.tva,L)}</span></div><div class="g"><span>${T.ttc}</span><span>${fmtL(t.ttc,L)}</span></div>${fac?`<div><span>${T.paid}</span><span>${fmtL(t.paid,L)}</span></div><div class="g"><span>${T.due}</span><span>${fmtL(Math.max(0,t.solde),L)}</span></div>`:''}${paid?`<div><span></span><span class="stamp">${T.paidStamp}</span></div>`:''}</div></div>
   ${pays}
-  <div class="two"><div><h2>${T.terms}</h2><p>${T.termsTxt}</p><p style="color:#6E675F;font-size:9pt">${T.ttcNote}</p></div><div><h2>${T.bank}</h2><p>IBAN ${M.iban}<br>BIC ${M.bic}</p><p style="margin-top:4mm;font-family:'Bodoni Moda',Georgia,serif;font-style:italic;font-size:11.5pt">${T.thanks}</p></div></div>`;
+  <div class="two"><div><h2>${T.terms}</h2><p>${T.termsTxt}</p><p style="color:#6E675F;font-size:9pt">${T.ttcNote.replace(/20(\s?[%٪])/g,`${t.rate}$1`)}</p>${fac?'':`<p style="color:#6E675F;font-size:8.5pt">${T.quoteLegal}</p>`}<p style="color:#6E675F;font-size:8.5pt">${T.invoiceLegal}</p></div><div><h2>${T.bank}</h2><p>IBAN ${M.iban}<br>BIC ${M.bic}</p><p style="margin-top:4mm;font-family:'Bodoni Moda',Georgia,serif;font-style:italic;font-size:11.5pt">${T.thanks}</p></div></div>${fac?'':`<div class="sig"><div><b>${T.sigHouse}</b>AMANE AGENCY</div><div><b>${T.sigClient}</b>${T.sigHint}</div></div>`}`;
   return docShell(`${fac?T.invoice:T.quote} ${num}`,L,body,true,{kind:fac?T.invoice:T.quote,num,meta})}
 function carnetHTML(m){const c=clientOf(m)||{},L=docLang(c),T=TXT[L];let day='',h='';
   progSteps(m).forEach(x=>{const d=parse(x.dt);const dl0=d.toLocaleDateString(LOC[L],{weekday:'long',day:'numeric',month:'long'});if(dl0!==day){day=dl0;h+=`<div class="day">${esc(dl0.charAt(0).toUpperCase()+dl0.slice(1))}</div>`}const p=byId(partners(),x.partenaireId);
@@ -1537,7 +1642,7 @@ function carnetHTML(m){const c=clientOf(m)||{},L=docLang(c),T=TXT[L];let day='',
   const body=`<div class="cols"><div><div class="k">${T.client}</div><div class="who"><b>${esc(c.nom||'')}</b>${esc([c.hotel,c.pays].filter(Boolean).join(', '))}</div></div><div><div class="k">${T.contact}</div><div class="who"><b>${resp?esc(resp.nom):'Amane'}</b>${esc(maisonInfoPlain().tel||'')}${maisonInfoPlain().tel&&maisonInfoPlain().email?' · ':''}${esc(maisonInfoPlain().email||'')}</div></div></div>
   <p style="font-family:'Bodoni Moda',Georgia,serif;font-style:italic;font-size:12.5pt;margin:0 0 4mm">${T.hello((c.nom||'').trim())}</p><p>${T.progIntro}</p>${h||'<p>—</p>'}<p style="margin-top:8mm;font-family:'Bodoni Moda',Georgia,serif;font-style:italic;font-size:11.5pt;white-space:pre-line">${esc(T.sign)}</p>`;
   return docShell(T.prog,L,body,false,{kind:T.prog,meta:period?esc(period):''})}
-function maisonInfoPlain(){let m={};try{m=JSON.parse(lsGet('amane.maison','{}'))||{}}catch(e){m={}}return {...m,...(byId(S.reglages||[],'maison')||{})}}
+function maisonInfoPlain(){return maisonBrute()}
 function icsDate(x){const d=parse(x);return d?d.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,''):''}
 function icsEsc(x){return String(x||'').replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n')}
 function planningICS(){const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Amane//CRM//FR','CALSCALE:GREGORIAN','X-WR-CALNAME:Amane'];
@@ -1565,17 +1670,19 @@ function commissionsBlock(d){const ps=partners().filter(p=>p.type!=='chauffeur')
   return `<div class="sec-t">Commissions partenaires</div>${cs.map((c,i)=>`<div class="ln com"><select aria-label="Partenaire" data-k="commissions.${i}.partenaireId"><option value="">— Partenaire —</option>${opt(ps.map(p=>({id:p.id,label:p.nom})),c.partenaireId)}</select><input aria-label="Montant de base" type="number" step="any" inputmode="decimal" data-k="commissions.${i}.base" value="${esc(c.base)}" placeholder="Base €"><input aria-label="Pourcentage" type="number" step="any" inputmode="decimal" data-k="commissions.${i}.pct" value="${esc(c.pct)}" placeholder="%"><span class="num due">${fmtE2((+c.base||0)*(+c.pct||0)/100)}</span><select aria-label="Statut de la commission" data-k="commissions.${i}.statut">${opt([{id:'a_recevoir',label:'À recevoir'},{id:'recue',label:'Reçue'}],c.statut||'a_recevoir')}</select><button type="button" class="x-s" data-act="com-del" data-i="${i}" aria-label="Supprimer la commission">${ico('close')}</button></div>`).join('')||'<p class="muted-s">Commissions dues par une boutique, un restaurant ou un hôtel sur cette demande.</p>'}<div><button class="btn sm" type="button" data-act="com-add">${ico('plus')}Commission</button></div>`}
 function tabDevis(d){const dv=d.devis;
   if(!dv)return `<div class="empty"><div class="arch"></div>Aucun devis pour cette demande.<div style="margin-top:12px"><button class="btn sm primary" type="button" data-act="dv-new">${ico('plus')}Créer le devis</button></div><p class="muted-s">Les lignes sont pré-remplies depuis le service, le véhicule, le chauffeur et la durée.</p></div>`+commissionsBlock(d);
-  const lines=(dv.lignes||[]).map((l,i)=>`<div class="ln"><input aria-label="Désignation" data-k="devis.lignes.${i}.d" value="${esc(l.d)}" placeholder="Désignation"><input aria-label="Quantité" type="number" step="any" inputmode="decimal" data-k="devis.lignes.${i}.q" value="${esc(l.q)}"><select aria-label="Unité" data-k="devis.lignes.${i}.u">${opt(UNITES,l.u)}</select><input aria-label="Prix unitaire HT" type="number" step="any" inputmode="decimal" data-k="devis.lignes.${i}.pu" value="${esc(l.pu)}"><button type="button" class="x-s" data-act="dv-del" data-i="${i}" aria-label="Supprimer la ligne">${ico('close')}</button></div>`).join('');
+  /* Facture émise : lignes, remise et TVA figées (une correction passe par un avoir) ; les règlements restent saisissables. */
+  const lk=dv.factureNumero?' disabled':'';
+  const lines=(dv.lignes||[]).map((l,i)=>`<div class="ln"><input aria-label="Désignation" data-k="devis.lignes.${i}.d" value="${esc(l.d)}" placeholder="Désignation"${lk}><input aria-label="Quantité" type="number" step="any" inputmode="decimal" data-k="devis.lignes.${i}.q" value="${esc(l.q)}"${lk}><select aria-label="Unité" data-k="devis.lignes.${i}.u"${lk}>${opt(UNITES,l.u)}</select><input aria-label="Prix unitaire HT" type="number" step="any" inputmode="decimal" data-k="devis.lignes.${i}.pu" value="${esc(l.pu)}"${lk}>${lk?'<span></span>':`<button type="button" class="x-s" data-act="dv-del" data-i="${i}" aria-label="Supprimer la ligne">${ico('close')}</button>`}</div>`).join('');
   const pays=(dv.paiements||[]).map((q,i)=>`<div class="ln pay"><input aria-label="Date du règlement" type="date" data-k="devis.paiements.${i}.date" value="${esc(q.date)}"><input aria-label="Montant du règlement" type="number" step="any" inputmode="decimal" data-k="devis.paiements.${i}.montant" value="${esc(q.montant)}"><select aria-label="Moyen de paiement" data-k="devis.paiements.${i}.moyen">${opt(MOYENS,q.moyen)}</select><button type="button" class="x-s" data-act="pay-del" data-i="${i}" aria-label="Supprimer le règlement">${ico('close')}</button></div>`).join('');
   const dlb=(doc,l)=>`<button class="btn sm" type="button" data-act="dv-dl" data-doc="${doc}" ${dl?'':'disabled title="Disponible dans claude.ai"'}>${ico('down')}${l}</button>`;
   return `<div class="doc-h"><div><div class="label">${dv.factureNumero?'Facture':'Devis'}</div><div class="doc-n num" id="dvNum">${esc(dv.factureNumero||dv.numero||'Numéro attribué à l’enregistrement')}</div>${dv.factureNumero?`<div class="muted-s">Devis ${esc(dv.numero||'')} · facturé le ${esc(dv.factureDate?fmtDay(parse(dv.factureDate)):'')}</div>`:''}</div>${fld('devis.statut','Statut du devis',dv.statut,'select',{opts:opt(DEVIS_ST,dv.statut)})}</div>
   <div class="sec-t">Lignes</div><div class="ln ln-h" aria-hidden="true"><span>Désignation</span><span>Qté</span><span>Unité</span><span>PU HT</span><span></span></div>${lines}
-  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" type="button" data-act="dv-add">${ico('plus')}Ligne</button><button class="btn sm ghost" type="button" data-act="dv-fill">Pré-remplir depuis la demande</button></div>
-  <div class="fg">${fld('devis.remise','Remise (%)',dv.remise,'number')}${fld('devis.tva','TVA (%)',dv.tva==null?20:dv.tva,'number')}</div>
+  ${lk?`<p class="muted-s">Facture ${esc(dv.factureNumero)} émise : ses lignes ne se modifient plus. Pour corriger, établissez un avoir.</p>`:`<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" type="button" data-act="dv-add">${ico('plus')}Ligne</button><button class="btn sm ghost" type="button" data-act="dv-fill">Pré-remplir depuis la demande</button></div>
+  <div class="fg">${fld('devis.remise','Remise (%)',dv.remise,'number')}${fld('devis.tva','TVA (%)',dv.tva==null?20:dv.tva,'number')}</div>`}
   <div id="dvTot">${dvTotHTML(dv)}</div>
   <div class="sec-t">Règlements</div>${pays||'<p class="muted-s">Aucun règlement enregistré.</p>'}<div><button class="btn sm" type="button" data-act="pay-add">${ico('plus')}Règlement</button></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">${dv.factureNumero?'':`<button class="btn sm primary" type="button" data-act="dv-facture">Transformer en facture</button>`}${dlb('devis','Devis')}${dv.factureNumero?dlb('facture','Facture'):''}</div>
-  <div class="note-box">Prix unitaires hors taxes. À l’enregistrement, le montant TTC de la demande, l’acompte et le statut de paiement suivent ce devis. Raison sociale, SIREN, TVA et IBAN restent à compléter dans les documents.</div>`+commissionsBlock(d)}
+  <div class="note-box">Prix unitaires hors taxes. À l’enregistrement, le montant TTC de la demande, l’acompte et le statut de paiement suivent ce devis. Raison sociale, SIREN, SIRET et TVA d’AMANE AGENCY figurent sur les documents ; l’IBAN se renseigne dans Réglages.</div>`+commissionsBlock(d)}
 function tabProg(d){const ps=partners();(d.programme||[]).sort((a,b)=>(parse(a.dt)||Infinity)-(parse(b.dt)||Infinity));const c=clientOf(d)||{};
   const rows=(d.programme||[]).map((x,i)=>`<div class="pst"><div class="ln pr"><input aria-label="Date et heure" type="datetime-local" data-k="programme.${i}.dt" value="${esc(x.dt)}"><select aria-label="Type d’étape" data-k="programme.${i}.type">${opt(PROG_TYPES,x.type)}</select><input aria-label="Lieu" data-k="programme.${i}.lieu" value="${esc(x.lieu)}" placeholder="Lieu"><button type="button" class="x-s" data-act="pr-del" data-i="${i}" aria-label="Supprimer l’étape">${ico('close')}</button></div><div class="ln pr2"><select aria-label="Partenaire" data-k="programme.${i}.partenaireId"><option value="">Partenaire (optionnel)</option>${opt(ps.map(p=>({id:p.id,label:p.nom+' · '+label(PART_TYPES,p.type)})),x.partenaireId)}</select><input aria-label="Note pour le client" data-k="programme.${i}.client" value="${esc(x.client)}" placeholder="Note pour le client"><input aria-label="Note interne" data-k="programme.${i}.interne" value="${esc(x.interne)}" placeholder="Note interne"></div></div>`).join('');
   return `<div class="note-box">Le programme se partage avec le client dans sa langue (${esc(docLang(c))}) : message WhatsApp ou carnet à télécharger. Les notes internes ne sont jamais partagées.</div>${rows||'<div class="empty"><div class="arch"></div>Aucune étape pour l’instant.</div>'}
@@ -1613,16 +1720,19 @@ function vFinances(){const off=S.filters.fm||0;const ref=monthOf(off);const fd=f
   <p class="muted-s" style="margin-top:12px">Montants TTC. Le résultat est une estimation de trésorerie, pas une comptabilité : il ne tient compte ni des salaires, ni de la TVA à reverser, ni des impôts.</p>`}
 
 /* ---------- Rendu : coque ---------- */
-const ROUTES=[['salon','Salon'],['messages','Messages'],['demandes','Demandes'],['planning','Planning'],['clients','Clients'],['carnet','Carnet'],['flotte','Flotte'],['contrats','Contrats'],['finances','Finances'],['services','Services'],['reglages','Réglages'],['aide','Aide']];
-const SERVER_ONLY=['messages','reglages'];
-const visibleRoutes=()=>ROUTES.filter(([k])=>S.mode==='server'||!SERVER_ONLY.includes(k));
+const ROUTES=[['salon','Salon'],['messages','Messages'],['demandes','Demandes'],['taches','Tâches'],['planning','Planning'],['clients','Clients'],['carnet','Carnet'],['flotte','Flotte'],['contrats','Contrats'],['finances','Finances'],['services','Services'],['reglages','Réglages'],['aide','Aide']];
+const SERVER_ONLY=['messages','reglages','taches'];
+const CHIFFRES=['finances','contrats'];
+const visibleRoutes=()=>ROUTES.filter(([k])=>(S.mode==='server'||!SERVER_ONLY.includes(k))&&!(sansChiffres()&&CHIFFRES.includes(k)));
 const routeOK=r=>visibleRoutes().some(x=>x[0]===r);
 const unreadTotal=()=>(S.conversations||[]).reduce((s,c)=>s+(+c.unread||0),0);
 const TAB_L={salon:'Aujourd’hui'};
-function tabItems(){return ['salon',S.mode==='server'?'messages':'demandes','planning','clients']}
+function tabItems(){return S.mode!=='server'?['salon','demandes','planning','clients']:S.me==='evan'?['salon','taches','demandes','planning']:['salon','messages','taches','planning']}
 function renderNav(){
   const t=todos();const nNew=list('missions').filter(m=>m.statut==='nouvelle').length;const nK=t.aziz.length;const nU=unreadTotal();
-  const badge=k=>k==='demandes'?nNew:k==='contrats'?nK:k==='messages'?nU:0;
+  // Badge du planning : pour Evan, les tâches à organiser (sans responsable ou en retard) ; pour chacun, ses tâches.
+  const nP=(t[S.me]||[]).filter(x=>x.tab==='taches').length;
+  const badge=k=>k==='demandes'?nNew:k==='contrats'?nK:k==='messages'?nU:k==='planning'?(S.me==='evan'?t.evan.length:nP):k==='taches'?tkBadge():0;
   $('#nav').innerHTML=visibleRoutes().map(([k,l])=>{const n=badge(k);return `<button class="nav-btn" type="button" aria-label="${l}" data-route="${k}" ${S.route===k?'aria-current="page"':''}>${ico(k)}<span>${l}</span>${n?`<span class="dot">${n}</span>`:''}</button>`}).join('');
   const me=teamOf(S.me);const mb=$('#meBtn');mb.textContent=me?me.nom[0]:'?';mb.className='me-btn'+(me?' av '+me.id:'');mb.title=me?`${me.nom} · ${me.role}`:'Qui êtes-vous ?';
   const items=tabItems();const inBar=items.includes(S.route);
@@ -1647,7 +1757,8 @@ function renderHello(){
 function renderBanner(){
   let h='';
   if(S.mode==='device'&&!lsGet('amane.devnote',''))h+=`<div class="banner">${ico('alert')}<span><b>Données enregistrées sur cet appareil.</b> Elles restent dans ce navigateur et ne sont pas partagées avec les autres. Pensez à « Sauvegarder (JSON) » dans Aide de temps en temps : vider le navigateur les efface.</span><button class="btn sm" type="button" data-act="devnote-ok">Compris</button></div>`;
-  if(S.mode==='local')h+=`<div class="banner">${ico('alert')}<span><b>Mode local.</b> La base partagée n’est pas disponible ici : ouvrez cette page depuis claude.ai pour que vos fiches soient enregistrées et partagées entre Amel, Youssouf et Aziz.</span></div>`;
+  if(S.mode==='local')h+=`<div class="banner">${ico('alert')}<span><b>Mode local.</b> La base partagée n’est pas disponible ici : ouvrez cette page depuis claude.ai pour que vos fiches soient enregistrées et partagées entre Amel, Youssouph, Aziz et Evan.</span></div>`;
+  if(crDue()&&S.route!=='taches')h+=`<div class="banner">${ico('clock')}<span><b>Ton compte rendu de 17 h.</b> Note ce que tu as fait aujourd’hui, les tâches terminées et ce qui bloque.</span><button class="btn sm gold" type="button" data-route="taches">Écrire mon compte rendu</button></div>`;
   if(S.mode==='error')h+=`<div class="banner">${ico('alert')}<span><b>Connexion à la base perdue.</b> Rechargez la page.</span></div>`;
   if(S.demoView)h+=`<div class="banner">${ico('spark')}<span><b>Vous regardez des exemples.</b> Ces clients et missions sont fictifs et ne sont pas enregistrés. Ils disparaissent dès que vous créez votre première fiche.</span><button class="btn sm gold" type="button" data-act="new-mission">Créer la première demande</button></div>`;
   $('#banner').innerHTML=h;
@@ -1657,11 +1768,11 @@ function render(){
   renderNav();renderHello();renderBanner();
   const v=$('#view');const r=S.route;
   const bc=document.body.classList;[...bc].filter(x=>x.startsWith('route-')).forEach(x=>bc.remove(x));bc.add('route-'+r);
-  bc.toggle('has-thread',r==='messages'&&!!S.convId&&!!byId(S.conversations||[],S.convId)&&isM());bc.toggle('no-fab',r==='messages'||r==='reglages'||r==='aide');
+  bc.toggle('has-thread',r==='messages'&&!!S.convId&&!!byId(S.conversations||[],S.convId)&&isM());bc.toggle('no-fab',r==='messages'||r==='reglages'||r==='aide'||r==='taches');
   // Garder la saisie et la position de défilement quand la synchronisation redessine l'écran
   const ae=document.activeElement;const keep=ae&&ae.id&&v.contains(ae)?{id:ae.id,s:ae.selectionStart,e:ae.selectionEnd}:null;
   const sc={};v.querySelectorAll('[data-keep-scroll]').forEach(el=>{sc[el.dataset.keepScroll]=[el.scrollTop,el.scrollHeight-el.clientHeight-el.scrollTop<40]});
-  v.innerHTML=r==='salon'?(isM()?vSalonM():vSalon()):r==='messages'?vMessages():r==='reglages'?vReglages():r==='demandes'?vDemandes():r==='planning'?vPlanning():r==='clients'?vClients():r==='flotte'?vFlotte():r==='contrats'?vContrats():r==='aide'?vAide():r==='carnet'?vCarnet():r==='finances'?vFinances():vServices();
+  v.innerHTML=r==='salon'?(isM()?vSalonM():vSalon()):r==='messages'?vMessages():r==='reglages'?vReglages():r==='demandes'?vDemandes():r==='planning'?vPlanning():r==='clients'?vClients():r==='flotte'?vFlotte():r==='contrats'?vContrats():r==='aide'?vAide():r==='carnet'?vCarnet():r==='finances'?vFinances():r==='taches'?vTaches():vServices();
   v.querySelectorAll('[data-keep-scroll]').forEach(el=>{const o=sc[el.dataset.keepScroll];if(o&&!o[1])el.scrollTop=o[0];else if(o||el.dataset.bottom)el.scrollTop=el.scrollHeight});
   if(keep){const el=document.getElementById(keep.id);if(el&&v.contains(el)){el.focus({preventScroll:true});try{if(keep.s!=null)el.setSelectionRange(keep.s,keep.e)}catch(_){}}}
   if(r==='messages')autoGrow($('#cmpIn'));
@@ -1762,15 +1873,121 @@ function vContrats(){
     return `<button class="row contrats" type="button" data-open="mission:${m.id}:contrat"><span style="min-width:0"><div class="main-t">${esc(m.titre)}</div><div class="sub-t">${esc(c?c.nom:'—')} · ${fmtDay(parse(m.debut))} · ${chip(m.statut)}</div><div class="prog"><i style="width:${sc.done/sc.total*100}%"></i></div></span>
     <span class="hide-m">${ckc(k.statut==='signe',label(CONTRAT_ST,k.statut||'a_rediger'),k.statut==='envoye')}</span><span class="hide-m">${ckc(pc===3,pc+'/3',pc>0)}</span><span class="hide-m">${ckc(['preautorisee','encaissee','restituee'].includes(k.cautionStatut)||!(+k.caution),(+k.caution)?fmtK(k.caution):'—',false)}</span><span class="hide-m">${ckc(k.edlDepart&&k.edlDepart.fait,'État des lieux')}</span><span class="hide-m">${ckc(k.edlRetour&&k.edlRetour.fait,'État des lieux')}</span><span class="num" style="font-size:12.5px;color:${m.paiement==='solde'?'var(--ok)':m.statut==='terminee'?'var(--bad)':'var(--fg-2)'}">${esc(label(PAIEMENT_ST,m.paiement||'non'))}</span></button>`}).join(''):`<div class="empty"><div class="arch"></div>Aucun dossier ouvert. Les missions avec véhicule apparaissent ici dès leur proposition.</div>`}</div></div>`;
 }
+/* ---------- Tâches d'équipe (Kanban) et compte rendu du jour ---------- */
+const TK_COLS=[{id:'afaire',label:'À faire'},{id:'encours',label:'En cours'},{id:'avalider',label:'À valider'},{id:'fait',label:'Fait'}];
+const TK={edit:null,draft:null,who:lsGet('amane.tkwho',''),cr:null,open:new Set()};
+const CR_DEBUT='2026-11-30';
+const JOURS_L=['','lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'];
+const dayKey=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const dowISO=d=>d.getDay()||7;
+/* Jours de compte rendu de chacun (variable RAPPORTS du serveur) : Evan, en alternance, lundi, mardi et mercredi. */
+const joursCR=u=>(((SV.health&&SV.health.rapports)||{evan:[1,2,3]})[u])||[];
+const crJoursTxt=u=>joursCR(u).map(n=>JOURS_L[n]).join(', ').replace(/, ([^,]*)$/,' et $1');
+const crDu=(u,d)=>joursCR(u).includes(dowISO(d));
+const crOf=(u,day)=>byId(S.rapports||[],u+'-'+day);
+const crSent=r=>!!(r&&r.envoyeAt&&String(r.fait||'').trim());
+const tkCol=t=>TK_COLS.some(c=>c.id===t.colonne)?t.colonne:'afaire';
+function tachesFaitesAuj(u){const k=dayKey(new Date());return (S.taches||[]).filter(t=>tkCol(t)==='fait'&&t.faitAt&&dayKey(new Date(t.faitAt))===k&&(t.faitPar===u||t.resp===u))}
+function crDue(){const now=new Date();return S.mode==='server'&&crDu(S.me,now)&&now.getHours()>=15&&!crSent(crOf(S.me,dayKey(now)))}
+function tkBadge(){return (S.taches||[]).filter(t=>t.resp===S.me&&tkCol(t)!=='fait').length+(crDue()?1:0)}
+function tkCard(t,col,today){const due=parse(t.echeance);const late=due&&col!=='fait'&&sod(due)<today;const i=TK_COLS.findIndex(x=>x.id===col);const urg=t.urgent&&col!=='fait';
+  return `<div class="glass lit tcard${urg?' urg':''}${col==='fait'?' done':''}" role="button" tabindex="0" data-tkedit="${esc(t.id)}" aria-label="Modifier : ${esc(t.titre||'tâche')}">
+    <div class="tk-t">${urg?'<span class="tk-u">Urgent</span> ':''}${esc(t.titre||'Sans titre')}</div>
+    ${t.note?`<div class="tk-note">${esc(t.note)}</div>`:''}
+    <div class="cf">${av(t.resp)}<span class="cm${late?' late':''}">${col==='fait'&&t.faitAt?ico('check')+esc((teamOf(t.faitPar)||{}).nom||'')+' · '+esc(relTime(t.faitAt)):due?ico('clock')+(late?'En retard · ':'')+esc(fmtDay(due)):''}</span></div>
+    <div class="mv"><button type="button" data-tkmove="${esc(t.id)}:-1" aria-label="Colonne précédente" ${i===0?'disabled':''}>‹</button><span>${col==='fait'?'Terminée':'Déplacer'}</span><button type="button" data-tkmove="${esc(t.id)}:1" aria-label="Colonne suivante" ${i===TK_COLS.length-1?'disabled':''}>›</button></div></div>`}
+function tkForm(t){const d=TK.draft||{};const isNew=!t;
+  return `<div class="glass tcard tk-form">
+    <input class="tk-in" id="tkTitre" data-tk="titre" placeholder="La tâche (ex. relancer le carrossier)" value="${esc(d.titre||'')}" maxlength="140" aria-label="Titre de la tâche">
+    <textarea class="tk-in" id="tkNote" data-tk="note" rows="2" placeholder="Détails, client, lien…" aria-label="Détails">${esc(d.note||'')}</textarea>
+    <div class="tk-2"><label>Pour<select class="tk-in" id="tkResp" data-tk="resp"><option value="">À attribuer</option>${TEAM.map(p=>`<option value="${p.id}" ${d.resp===p.id?'selected':''}>${esc(p.nom)}</option>`).join('')}</select></label>
+    <label>Échéance<input class="tk-in" type="date" id="tkEch" data-tk="echeance" value="${esc(d.echeance||'')}"></label></div>
+    <label class="tk-chk"><input type="checkbox" id="tkUrg" data-tk="urgent" ${d.urgent?'checked':''}>Urgent</label>
+    <div class="tk-act"><button class="btn sm primary" type="button" data-act="tq-save">${isNew?'Ajouter':'Enregistrer'}</button><button class="btn sm" type="button" data-act="tq-cancel">Annuler</button>${isNew?'':`<button class="btn sm danger" type="button" data-act="tq-del">${TK.confirmDel?'Confirmer la suppression':'Supprimer'}</button>`}</div>
+    ${isNew?'':`<div class="tk-meta">Créée par ${esc((teamOf(t.par)||{}).nom||'—')}${t.createdAt?' · '+esc(relTime(t.createdAt)):''}</div>`}</div>`}
+/* Brouillon du compte rendu : gardé sur l'appareil tant qu'il n'est pas envoyé (rechargement, synchronisation). */
+function crDraft(now){const day=dayKey(now),me=S.me,r=crOf(me,day);
+  if(!TK.cr||TK.cr.day!==day||TK.cr.user!==me){let ls=null;try{ls=JSON.parse(lsGet('amane.cr',''))}catch(e){}
+    TK.cr=ls&&ls.day===day&&ls.user===me?{...ls,dirty:true}:{day,user:me,fait:'',bloquant:'',demain:''}}
+  if(!TK.cr.dirty&&r){TK.cr.fait=r.fait||'';TK.cr.bloquant=r.bloquant||'';TK.cr.demain=r.demain||''}
+  return TK.cr}
+function crPanel(now){const me=S.me,day=dayKey(now),r=crOf(me,day),sent=crSent(r),du=crDu(me,now),c=crDraft(now),j=joursCR(me);
+  const st=sent?`<span class="tk-st ok">${ico('check')}Envoyé à ${esc(fmtTime(parse(r.envoyeAt)))}</span>`:du&&now.getHours()>=17?`<span class="tk-st late">${ico('alert')}En retard</span>`:du?`<span class="tk-st due">${ico('clock')}Avant 17 h</span>`:`<span class="tk-st off">${j.length?'Pas de journée Amane':'Facultatif'}</span>`;
+  const faites=tachesFaitesAuj(me);
+  return `<div class="glass panel tk-cr"><div class="panel-h"><h2>Mon compte rendu</h2>${st}</div>
+    <p class="muted-s">${esc(dayLabel(now))}${j.length?` · tes jours : ${esc(crJoursTxt(me))}, à envoyer avant 17 h`:''}</p>
+    <label class="tk-l" for="crFait">Ce que j’ai fait aujourd’hui</label>
+    <textarea class="tk-in" id="crFait" data-cr="fait" rows="6" placeholder="— Devis envoyé à M. …&#10;— Planning du week-end mis à jour&#10;— Appel au garage pour la révision">${esc(c.fait)}</textarea>
+    <div class="tk-l">Tâches terminées aujourd’hui</div>
+    ${faites.length?`<ul class="tk-done">${faites.map(t=>`<li>${ico('check')}${esc(t.titre)}</li>`).join('')}</ul>`:`<p class="muted-s">Aucune pour l’instant : passe tes cartes dans « Fait », elles s’ajoutent ici toutes seules.</p>`}
+    <label class="tk-l" for="crBloq">Ce qui bloque, mes questions</label>
+    <textarea class="tk-in" id="crBloq" data-cr="bloquant" rows="2" placeholder="Facultatif">${esc(c.bloquant)}</textarea>
+    <label class="tk-l" for="crDemain">Ma prochaine journée</label>
+    <textarea class="tk-in" id="crDemain" data-cr="demain" rows="2" placeholder="Facultatif">${esc(c.demain)}</textarea>
+    <div class="tk-act"><button class="btn primary" type="button" data-act="cr-send">${ico('send')}${sent?'Mettre à jour':'Envoyer mon compte rendu'}</button></div></div>`}
+/* Comptes rendus des 14 derniers jours, et ceux qui manquent (jours travaillés, après 17 h). */
+function crHist(now){const days=[...Array(14)].map((_,i)=>addD(sod(now),-i));const rows=[];
+  days.forEach(d=>{const k=dayKey(d);TEAM.forEach(p=>{const r=crOf(p.id,k);
+    if(crSent(r))rows.push({d,k,p,r});else if(k>=CR_DEBUT&&crDu(p.id,d)&&(!sameDay(d,now)||now.getHours()>=17))rows.push({d,k,p,miss:true})})});
+  const sem=TEAM.filter(p=>joursCR(p.id).length).map(p=>{const mon=addD(sod(now),-((now.getDay()+6)%7));
+    return `<div class="tk-sem" aria-label="Semaine de ${esc(p.nom)}">${av(p.id)}${joursCR(p.id).map(n=>{const d=addD(mon,n-1),k=dayKey(d);const ok=crSent(crOf(p.id,k));const miss=!ok&&k>=CR_DEBUT&&(d<sod(now)||sameDay(d,now)&&now.getHours()>=17);return `<span class="${ok?'ok':miss?'miss':''}">${JOURS_L[n].slice(0,3)}. ${ok?'✓':miss?'✗':'·'}</span>`}).join('')}</div>`}).join('');
+  let h='',last='';
+  rows.forEach(x=>{if(x.k!==last){h+=`<div class="day-sep">${esc(dayLabel(x.d))}</div>`;last=x.k}
+    if(x.miss){h+=`<div class="tk-hr miss">${av(x.p.id)}<span><b>${esc(x.p.nom)}</b><span class="sub">Pas de compte rendu</span></span></div>`;return}
+    const r=x.r,n=(r.termine||[]).length,id=r.id||x.p.id+'-'+x.k;const open=TK.open.has(id)||(!TK.open.has('~'+id)&&sameDay(x.d,now));
+    h+=`<details class="tk-hr" data-crid="${esc(id)}"${open?' open':''}><summary>${av(x.p.id)}<span><b>${esc(x.p.nom)}</b><span class="sub">${esc(fmtTime(parse(r.envoyeAt)))}${n?` · ${n} tâche${n>1?'s':''} terminée${n>1?'s':''}`:''}${r.bloquant?' · un point bloquant':''}</span></span></summary>
+      <div class="tk-txt">${esc(r.fait)}</div>${n?`<div class="tk-l">Terminé</div><ul class="tk-done">${r.termine.map(t=>`<li>${ico('check')}${esc(t)}</li>`).join('')}</ul>`:''}${r.bloquant?`<div class="tk-l">Bloquant</div><div class="tk-txt" style="margin-top:0">${esc(r.bloquant)}</div>`:''}${r.demain?`<div class="tk-l">Prochaine journée</div><div class="tk-txt" style="margin-top:0">${esc(r.demain)}</div>`:''}</details>`});
+  return `<div class="glass panel"><div class="panel-h"><h2>Comptes rendus</h2><span class="sub">14 derniers jours</span></div>${sem}<div class="tk-hist" data-keep-scroll="crh">${h||'<div class="empty"><div class="arch"></div>Aucun compte rendu pour l’instant.</div>'}</div></div>`}
+function vTaches(){
+  const now=new Date(),today=sod(now),who=TK.who;
+  const all=(S.taches||[]).filter(t=>!who||t.resp===who||TK.edit===t.id);
+  const cols=TK_COLS.map(c=>{const it=all.filter(t=>tkCol(t)===c.id);
+    it.sort(c.id==='fait'?(a,b)=>String(b.faitAt||'').localeCompare(String(a.faitAt||'')):(a,b)=>(b.urgent?1:0)-(a.urgent?1:0)||String(a.echeance||'9').localeCompare(String(b.echeance||'9'))||String(a.createdAt||'').localeCompare(String(b.createdAt||'')));
+    const shown=c.id==='fait'?it.filter(t=>!t.faitAt||now-new Date(t.faitAt)<14*864e5||TK.edit===t.id):it;
+    const body=shown.map(t=>TK.edit===t.id?tkForm(t):tkCard(t,c.id,today)).join('');
+    return `<div class="col tcol" data-tcol="${c.id}"><div class="col-h"><span class="tk-h">${esc(c.label)}</span><span class="s">${it.length}</span></div>${c.id==='afaire'&&TK.edit==='new'?tkForm():''}${body||(c.id==='afaire'&&TK.edit==='new'?'':`<div class="tk-vide">${c.id==='fait'?'Rien de terminé ces 14 derniers jours.':c.id==='afaire'?'Rien à faire : ajoutez une tâche.':'Aucune tâche.'}</div>`)}</div>`}).join('');
+  const crTop=crDu(S.me,now)&&!crSent(crOf(S.me,dayKey(now)));
+  const row=`<div class="tk-cr-row">${crPanel(now)}${crHist(now)}</div>`;
+  return `<div class="view-h"><div><div class="label">Équipe</div><h2>Tâches</h2></div><div class="tools">
+    <select class="field-inline" id="tkWho" aria-label="Tâches de"><option value="">Tout le monde</option>${TEAM.map(p=>`<option value="${p.id}" ${who===p.id?'selected':''}>${esc(p.nom)}</option>`).join('')}</select>
+    <button class="btn sm primary" type="button" data-act="tq-new">${ico('plus')}Tâche</button></div></div>
+    ${crTop?row:''}<p style="margin:-4px 0 14px;color:var(--fg-3);font-size:13px">Touchez une carte pour la modifier ; les flèches ‹ › la font avancer jusqu’à « Fait ».</p>
+    <div class="kanban tk">${cols}</div>${crTop?'':row}`;
+}
+async function tkMove(id,dir){const t=byId(S.taches||[],id);if(!t)return;const i=TK_COLS.findIndex(x=>x.id===tkCol(t))+dir;if(i<0||i>=TK_COLS.length)return;
+  const col=TK_COLS[i].id;const o={...t,colonne:col};if(col==='fait'){o.faitAt=nowISO();o.faitPar=S.me}else{delete o.faitAt;delete o.faitPar}
+  await save('taches',o);if(col==='fait')toast('Bravo, tâche terminée.')}
+async function tkAct(a){
+  if(a==='tq-new'){TK.edit='new';TK.confirmDel=false;TK.draft={titre:'',note:'',resp:TK.who||'',echeance:'',urgent:false};render();const el=$('#tkTitre');if(el)el.focus();return}
+  if(a==='tq-cancel'){TK.edit=null;TK.draft=null;render();return}
+  if(a==='tq-save'){const d=TK.draft||{};const titre=String(d.titre||'').trim();if(!titre){toast('Donnez un titre à la tâche.');const el=$('#tkTitre');if(el)el.focus();return}
+    const isNew=TK.edit==='new';const base=isNew?{colonne:'afaire',par:S.me}:{...(byId(S.taches||[],TK.edit)||{colonne:'afaire'})};
+    const o={...base,titre,note:String(d.note||'').trim(),resp:d.resp||'',echeance:d.echeance||'',urgent:!!d.urgent};if(!isNew)o.id=TK.edit;
+    TK.edit=null;TK.draft=null;await save('taches',o);toast(isNew?'Tâche ajoutée.':'Tâche enregistrée.');return}
+  if(a==='tq-del'){if(!TK.confirmDel){TK.confirmDel=true;render();return}const id=TK.edit;TK.edit=null;TK.draft=null;TK.confirmDel=false;if(id&&id!=='new'){await remove('taches',id);toast('Tâche supprimée.')}return}
+  if(a==='cr-send'){const c=TK.cr||crDraft(new Date());if(!String(c.fait||'').trim()){toast('Écris d’abord ce que tu as fait aujourd’hui.');const el=$('#crFait');if(el)el.focus();return}
+    const id=S.me+'-'+c.day;const prev=byId(S.rapports||[],id);
+    await save('rapports',{...(prev||{}),id,user:S.me,date:c.day,fait:String(c.fait).trim(),bloquant:String(c.bloquant||'').trim(),demain:String(c.demain||'').trim(),termine:tachesFaitesAuj(S.me).map(t=>t.titre),envoyeAt:(prev&&prev.envoyeAt)||nowISO(),majAt:nowISO()});
+    try{localStorage.removeItem('amane.cr')}catch(e){}TK.cr=null;toast(prev?'Compte rendu mis à jour.':'Compte rendu envoyé. Bonne soirée !');return}
+}
+function tkEdit(id){const t=byId(S.taches||[],id);if(!t)return;TK.edit=id;TK.confirmDel=false;TK.draft={titre:t.titre||'',note:t.note||'',resp:t.resp||'',echeance:t.echeance||'',urgent:!!t.urgent};render();const el=$('#tkTitre');if(el)el.focus({preventScroll:true})}
+function tkInput(el){if(el.dataset.tk!==undefined){if(TK.draft)TK.draft[el.dataset.tk]=el.type==='checkbox'?el.checked:el.value;return true}
+  if(el.dataset.cr!==undefined){const c=crDraft(new Date());c[el.dataset.cr]=el.value;c.dirty=true;lsSet('amane.cr',JSON.stringify(c));return true}
+  if(el.id==='tkWho'){TK.who=el.value;lsSet('amane.tkwho',el.value);render();return true}return false}
+document.addEventListener('input',e=>{if(e.target&&e.target.dataset)tkInput(e.target)});
+document.addEventListener('change',e=>{if(e.target&&e.target.dataset&&(e.target.type==='checkbox'||e.target.tagName==='SELECT'))tkInput(e.target)});
+document.addEventListener('toggle',e=>{const d=e.target;if(!d||!d.dataset||!d.dataset.crid)return;const id=d.dataset.crid;if(d.open){TK.open.add(id);TK.open.delete('~'+id)}else{TK.open.delete(id);TK.open.add('~'+id)}},true);
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='tkTitre'){e.preventDefault();tkAct('tq-save')}else if(e.key==='Escape'&&TK.edit&&e.target&&e.target.closest&&e.target.closest('.tk-form')){tkAct('tq-cancel')}else if(e.key==='Enter'&&e.target&&e.target.matches&&e.target.matches('.tcard[data-tkedit]')){tkEdit(e.target.dataset.tkedit)}});
+
 function vAide(){
   const me=teamOf(S.me);
   const steps=[
-    S.mode==='server'?['Connectez-vous','Chacun entre avec son prénom et son code personnel (4 à 8 chiffres). Sur téléphone, installez l’application sur l’écran d’accueil : appeler, écrire sur WhatsApp ou lancer l’itinéraire se fait en un geste depuis chaque fiche.',`<button class="btn sm" type="button" data-act="plus">${me?'Connecté : '+esc(me.nom):'Mon compte'}</button>`]:['Choisissez qui vous êtes','Le bouton en arche en bas du rail (ou « Plus » sur téléphone) : Amel, Youssouf ou Aziz. Le Salon affiche alors vos tâches et votre prénom. Ce choix est retenu sur cet appareil.',`<button class="btn sm" type="button" data-act="who">${me?'Vous êtes '+esc(me.nom)+' · changer':'Choisir maintenant'}</button>`],
+    S.mode==='server'?['Connectez-vous','Chacun entre avec son prénom et son code personnel (4 à 8 chiffres). Sur téléphone, installez l’application sur l’écran d’accueil : appeler, écrire sur WhatsApp ou lancer l’itinéraire se fait en un geste depuis chaque fiche.',`<button class="btn sm" type="button" data-act="plus">${me?'Connecté : '+esc(me.nom):'Mon compte'}</button>`]:['Choisissez qui vous êtes','Le bouton en arche en bas du rail (ou « Plus » sur téléphone) : Amel, Youssouph ou Aziz. Le Salon affiche alors vos tâches et votre prénom. Ce choix est retenu sur cet appareil.',`<button class="btn sm" type="button" data-act="who">${me?'Vous êtes '+esc(me.nom)+' · changer':'Choisir maintenant'}</button>`],
     ['Créez une demande','« Nouvelle demande » en haut, ou le Majordome : collez le message WhatsApp du client, il crée la fiche client, la demande et un brouillon de réponse dans sa langue.',`<button class="btn sm" type="button" data-act="new-mission">${ico('plus')}Nouvelle demande</button> <button class="btn sm" type="button" data-act="mj">${ico('spark')}Majordome</button>`],
     ['Faites-la avancer','Dans Demandes, glissez la carte de colonne en colonne : Nouvelle → Proposition → Confirmée → En cours → Terminée (ou Perdue). Le Planning montre la voiture occupée et signale les doubles réservations en rouge.',`<button class="btn sm" type="button" data-route="demandes">Ouvrir les demandes</button>`],
     ['Bouclez le dossier','Dès qu’une demande est confirmée, elle apparaît dans Contrats : contrat (à rédiger, envoyé, signé), pièces du client, caution, état des lieux au départ et au retour, paiement. Le contrat se télécharge pré-rempli depuis la fiche, onglet « Contrat & dossier ».',`<button class="btn sm" type="button" data-route="contrats">Ouvrir les contrats</button>`],
     ['Tenez la flotte à jour','Dans Flotte : photos de chaque voiture (glisser-déposer ou import d’un dossier entier), « Qui est libre ? » sur une période, révisions et entretien. Les photos actuelles sont des illustrations à remplacer par les vraies.',`<button class="btn sm" type="button" data-route="flotte">Ouvrir la flotte</button>`]];
-  const roles=[['amel','Répond aux demandes, relance les propositions, tient les fiches clients et les goûts de chacun.'],['youssouf','Attribue les véhicules, prépare les départs, suit révisions, photos et doubles réservations.'],['aziz','Contrats, pièces d’identité, cautions, états des lieux, encaissement des soldes.']];
+  const roles=[['amel','Répond aux demandes, relance les propositions, tient les fiches clients et les goûts de chacun.'],['youssouf','Attribue les véhicules, prépare les départs, suit révisions, photos et doubles réservations.'],['aziz','Contrats, pièces d’identité, cautions, états des lieux, encaissement des soldes.'],['evan','Rédige les devis, organise les tâches de l’équipe (onglet Tâches) et envoie son compte rendu avant 17 h, les lundis, mardis et mercredis.']];
   const live=S.mode==='live'||S.mode==='server';
   return `<div class="view-h"><div><div class="label">Prise en main</div><h2>Comment fonctionne le CRM</h2></div></div>
   <div class="aide">
@@ -1787,7 +2004,7 @@ function vAide(){
           <div><i>·</i><span><b style="font-weight:500;color:var(--fg)">Programme</b> : les étapes du séjour, envoyées au client sur WhatsApp ou en carnet dans sa langue (FR, EN, ES, AR).</span></div>
           <div><i>·</i><span><b style="font-weight:500;color:var(--fg)">Carnet</b> : chauffeurs, restaurants, hôtels, boutiques, garages. Un chauffeur pris deux fois apparaît en rouge dans le Planning. Les commissions des partenaires se notent dans le devis.</span></div>
           <div><i>·</i><span><b style="font-weight:500;color:var(--fg)">Tâches</b> : une checklist par demande, avec un modèle par service ; chaque tâche arrive dans « À faire » de son responsable.</span></div>
-          <div><i>·</i><span><b style="font-weight:500;color:var(--fg)">Journal de flotte</b> (Youssouf) : entretiens, dommages, coûts, échéances assurance et contrôle. Pour un PV, la date suffit : le conducteur à désigner est retrouvé, et Aziz le voit dans « À faire ».</span></div>
+          <div><i>·</i><span><b style="font-weight:500;color:var(--fg)">Journal de flotte</b> (Youssouph) : entretiens, dommages, coûts, échéances assurance et contrôle. Pour un PV, la date suffit : le conducteur à désigner est retrouvé, et Aziz le voit dans « À faire ».</span></div>
           <div><i>·</i><span><b style="font-weight:500;color:var(--fg)">Finances</b> (Aziz) : facturé, encaissé, factures en retard, commissions, coûts de la flotte, export CSV.</span></div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn sm" type="button" data-act="export-json" ${dl?'':'disabled title="Disponible dans claude.ai"'}>${ico('down')}Sauvegarder toutes les données (JSON)</button>${S.mode==='device'||S.mode==='server'?`<button class="btn sm ghost" type="button" data-act="import-json">${ico('up')}${S.mode==='server'?'Importer une sauvegarde':'Restaurer une sauvegarde'}</button>`:''}</div>
@@ -1798,7 +2015,7 @@ function vAide(){
       <div class="glass panel"><div class="panel-h"><h2>Ce qui est enregistré</h2><span class="sub">${live?'base partagée active':S.mode==='device'?'enregistré dans ce navigateur':'mode local : rien n’est enregistré ici'}</span></div>
         <div class="facts">
           <div><i>·</i><span>Clients, demandes, devis, carnet, flotte, services et photos sont enregistrés dans une base commune. Ce que l’un modifie apparaît chez les autres en quelques secondes.</span></div>
-          <div><i>·</i><span>${S.mode==='server'?'Seules Amel, Youssouf et Aziz, connectés avec leur code, voient les données. Hors connexion, vos modifications attendent sur le téléphone et partent au retour du réseau.':'Seules les personnes invitées avec le droit « peut modifier » voient les données. Avec « peut voir », la page reste vide : c’est voulu.'}</span></div>
+          <div><i>·</i><span>${S.mode==='server'?'Seules Amel, Youssouph, Aziz et Evan, connectés avec leur code, voient les données. Hors connexion, vos modifications attendent sur le téléphone et partent au retour du réseau.':'Seules les personnes invitées avec le droit « peut modifier » voient les données. Avec « peut voir », la page reste vide : c’est voulu.'}</span></div>
           <div><i>·</i><span>« Qui êtes-vous ? » et vos filtres restent sur votre appareil.</span></div>
           <div><i>·</i><span>Les exemples affichés tant que la base est vide ne sont pas enregistrés et disparaissent à la première vraie fiche.</span></div>
           <div><i>·</i><span>${S.mode==='server'?'Le Majordome passe par le serveur Amane : il analyse les messages WhatsApp et rédige les brouillons, sans jamais envoyer seul.':'Le Majordome demande votre accord à sa première utilisation et ne fonctionne que dans claude.ai.'}</span></div>
@@ -2001,7 +2218,9 @@ const RG_DEF={autoReply:true,horaires:{debut:'09:00',fin:'21:00'},fuseau:'Europe
   ES:{jour:'Hola {prenom}, gracias por su mensaje. Amel, de la casa Amane, le responderá personalmente en unos minutos.',nuit:'Hola {prenom}, gracias por su mensaje. Le responderemos personalmente mañana a partir de las 9 h. Para cualquier urgencia, llámenos.'},
   RU:{jour:'Здравствуйте, {prenom}! Благодарим вас за сообщение. Амель из дома Amane лично ответит вам в течение нескольких минут.',nuit:'Здравствуйте, {prenom}! Благодарим вас за сообщение. Мы лично ответим вам завтра с 9 утра. В срочных случаях, пожалуйста, позвоните нам.'}}};
 const RG={draft:null,lang:'FR',dirty:false};
-function rgCurrent(){const d=byId(S.reglages||[],'general')||{};const r=JSON.parse(JSON.stringify(RG_DEF));if(typeof d.autoReply==='boolean')r.autoReply=d.autoReply;if(d.horaires)Object.assign(r.horaires,d.horaires);if(d.fuseau)r.fuseau=d.fuseau;
+/* La société sur les devis, factures et contrats (vide = valeur par défaut, MAISON_DEFAUT). */
+const RG_MAISON=[['raison','Raison sociale'],['adresse','Adresse du siège'],['siren','SIREN · RCS'],['siret','SIRET'],['tva','N° de TVA intracommunautaire'],['iban','IBAN'],['bic','BIC'],['tel','Téléphone'],['email','E-mail']];
+function rgCurrent(){const d=byId(S.reglages||[],'general')||{};const r=JSON.parse(JSON.stringify(RG_DEF));r.maison={...(d.maison||{})};if(typeof d.autoReply==='boolean')r.autoReply=d.autoReply;if(d.horaires)Object.assign(r.horaires,d.horaires);if(d.fuseau)r.fuseau=d.fuseau;
   Object.entries(d.textes||{}).forEach(([L,t])=>{r.textes[L]={...(r.textes[L]||{}),...Object.fromEntries(Object.entries(t||{}).filter(([,v])=>v))}});return r}
 function rgPreview(){const r=RG.draft,L=RG.lang,t=r.textes[L]||{};const nm={AR:'سارة',RU:'Анна'}[L]||'Sophie';const now=new Date();const hm=pad(now.getHours())+':'+pad(now.getMinutes());const jour=hm>=r.horaires.debut&&hm<r.horaires.fin;
   const b=k=>`<div class="bub out" style="max-width:94%"><div dir="auto">${esc(String(t[k]||'').replace(/\{prenom\}/g,nm))}</div></div>`;
@@ -2018,6 +2237,9 @@ function vReglages(){if(!RG.draft||!RG.dirty)RG.draft=rgCurrent();const r=RG.dra
       <div class="seg wrap" role="group" aria-label="Langue" style="margin-bottom:14px">${RG_LANGS.map(x=>`<button type="button" data-rglang="${x}" aria-pressed="${L===x}">${x}</button>`).join('')}</div>
       <div class="fg">${['jour','nuit'].map(k=>`<div class="f full"><label for="rgT_${k}">${k==='jour'?'Heures d’ouverture':'En dehors des heures d’ouverture'} · ${L}</label><textarea id="rgT_${k}" dir="auto" data-rg="textes.${L}.${k}">${esc((r.textes[L]||{})[k]||'')}</textarea></div>`).join('')}</div>
       <div style="margin-top:12px"><button class="btn sm ghost" type="button" data-act="rg-reset">Revenir aux textes par défaut (${L})</button></div></div>
+    ${sansChiffres()?'':`<div class="glass panel"><div class="panel-h"><h2>Société</h2><span class="sub">Devis, factures, contrats</span></div>
+      <div class="fg">${RG_MAISON.map(([k,l])=>`<div class="f${k==='raison'||k==='adresse'?' full':''}"><label for="rgM_${k}">${l}</label><input id="rgM_${k}" data-rg="maison.${k}" value="${esc((r.maison||{})[k]||'')}" placeholder="${esc(MAISON_DEFAUT[k]||'')}"${k==='iban'||k==='bic'||k==='siret'||k==='tva'?' dir="ltr" spellcheck="false"':''}></div>`).join('')}</div>
+      <p class="muted-s">Un champ vide reprend la valeur du registre (AMANE AGENCY, SIREN 133 180 562). L’IBAN et le BIC s’affichent sur les devis et factures une fois saisis.</p></div>`}
   </div><div class="stack">
     <div class="glass panel"><div class="panel-h"><h2>Aperçu</h2><span class="sub">${L} · tel que le client le reçoit</span></div><div id="rgPrev">${rgPreview()}</div></div>
     <div class="glass panel"><div class="panel-h"><h2>Serveur</h2><span class="sub">${esc(h.version?'version '+h.version:'')}</span></div>
@@ -2058,6 +2280,8 @@ function drawRender(){
   if(k==='mission'){
     eyebrow=isNew?'Nouvelle demande':`${label(STATUTS,d.statut)} · ${svcName(d.service)}`;title=d.titre||'Demande sans titre';
     const nT=(d.taches||[]).filter(x=>!x.fait).length;tabs=[['main','Demande'],['devis','Devis & facture'],['prog','Programme'],['taches','Tâches'+(nT?' ('+nT+')':'')],['contrat','Contrat & dossier'],['ia','Message client']];if(S.mode==='server'&&!isNew)tabs.push(['act','Historique']);
+    /* Evan organise : ni devis, ni facture, ni contrat */
+    if(sansChiffres()){tabs=tabs.filter(([t])=>t!=='devis'&&t!=='contrat');if(DR.tab==='devis'||DR.tab==='contrat')DR.tab='main'}
     const cl=clashes(d,list('missions'));
     if(DR.tab==='main')body=`<div class="fg">
       ${fld('titre','Titre',d.titre,'text',{full:1,ph:'Ex. G 63 — anniversaire de mariage'})}
@@ -2115,7 +2339,8 @@ function drawRender(){
     eyebrow=isNew?'Nouveau service':'Service';title=d.nom||'Service';tabs=[['main','Fiche']];
     body=`<div class="fg">${fld('nom','Nom',d.nom,'text',{full:1})}${fld('description','Description',d.description,'textarea',{full:1})}${fld('tarif','Tarif interne indicatif',d.tarif,'text',{full:1})}${fld('ordre','Ordre d’affichage',d.ordre,'number')}</div>`;
   }
-  const canDel=!isNew&&!demo&&!(k==='service'&&!S.services.length);
+  /* Une demande facturée ne se supprime pas : la numérotation des factures doit rester continue (corriger par un avoir). */
+  const canDel=!isNew&&!demo&&!(k==='service'&&!S.services.length)&&!(k==='mission'&&d.devis&&d.devis.factureNumero);
   const del=canDel?(DR.confirmDel?`<span class="confirm">Supprimer définitivement ? <button class="btn sm danger" type="button" data-act="del-yes">Oui, supprimer</button><button class="btn sm ghost" type="button" data-act="del-no">Annuler</button></span>`:`<button class="btn sm ghost danger" type="button" data-act="del">Supprimer</button>`):'';
   const ctc=drContact();
   $('#drawer').innerHTML=`<div class="dr-h"><div style="min-width:0"><div class="label">${esc(eyebrow)}${demo?' · Exemple':''}</div><h2 id="drTitle">${esc(title)}</h2></div><button class="x" type="button" data-act="close" aria-label="Fermer">${ico('close')}</button></div>${ctc?`<div class="dr-c"><div class="ctc" role="group" aria-label="Contacter">${ctc}</div></div>`:''}
@@ -2152,7 +2377,7 @@ async function saveDrawer(){
     d.commissions=(d.commissions||[]).filter(c=>c.partenaireId||+c.base);d.commissions.forEach(c=>{if(c.statut==='recue'&&!c.recueLe)c.recueLe=today();if(c.statut!=='recue')delete c.recueLe});
     if(d.devis){const dv=d.devis;dv.lignes=(dv.lignes||[]).filter(l=>String(l.d||'').trim()||+l.pu);dv.paiements=(dv.paiements||[]).filter(q=>+q.montant);if(!dv.date)dv.date=today();
       try{if(!dv.numero)dv.numero=await nextNumero('devis');if(dv.wantFacture&&!dv.factureNumero){dv.factureNumero=await nextNumero('facture');dv.factureDate=today()}}catch(e){toast('Numérotation impossible pour l’instant, réessayez.');return}
-      delete dv.wantFacture;const tt=dvTotals(dv);if(dv.lignes.length)d.montant=tt.ttc;if(dv.paiements.length){d.acompte=tt.paid;d.paiement=tt.ttc>0&&tt.paid>=tt.ttc-0.005?'solde':tt.paid>0?'acompte':'non'}}
+      delete dv.wantFacture;const tt=dvTotals(dv);if(dv.lignes.length)d.montant=tt.ttc;d.acompte=tt.paid;d.paiement=tt.ttc>0&&tt.paid>=tt.ttc-0.005?'solde':tt.paid>0?'acompte':'non'}
   }
   if(k==='vehicule'){d.journal=(d.journal||[]).filter(j=>j.dt||j.desc||+j.cout||j.photo)}
   try{const id=await save(col,{...d,id:DR.id||d.id||undefined});if(id){DR.id=id;DR.draft.id=id;toast('Enregistré');if(k==='client'&&DR.pendingMission){const pm=DR.pendingMission;DR.pendingMission=null;openDrawer('mission',null,'main',{...pm,clientId:id});return}drawRender()}}catch(e){}
@@ -2162,7 +2387,7 @@ async function saveDrawer(){
 function contratHTML(m){
   const c=clientOf(m)||{},v=byId(vehicles(),m.vehiculeId)||{},k=m.contrat||{};const a=parse(m.debut),b=parse(m.fin);const M=maisonInfo();const L='FR';
   const row=(l,val)=>`<tr><td style="color:#6E675F;width:38%">${l}</td><td>${val}</td></tr>`;
-  const body=`<div class="cols"><div><div class="k">Le prestataire</div><div class="who"><b>Amane</b>${M.raison}<br>${M.adresse}<br>SIREN ${M.siren}</div></div><div><div class="k">Le client</div><div class="who"><b>${esc(c.nom||'[Nom]')}</b>${esc([c.tel,c.email].filter(Boolean).join(' · '))}${c.tel||c.email?'<br>':''}${esc([c.hotel,c.pays].filter(Boolean).join(', '))}</div></div></div>
+  const body=`<div class="cols"><div><div class="k">Le prestataire</div><div class="who"><b>Amane</b>${M.raison}<br>${M.adresse}<br>${M.siren} · SIRET ${M.siret}<br>TVA ${M.tva}</div></div><div><div class="k">Le client</div><div class="who"><b>${esc(c.nom||'[Nom]')}</b>${esc([c.tel,c.email].filter(Boolean).join(' · '))}${c.tel||c.email?'<br>':''}${esc([c.hotel,c.pays].filter(Boolean).join(', '))}</div></div></div>
   <h2>Objet</h2><table><tbody>${row('Prestation',`${esc(svcName(m.service))} — ${esc(m.titre)}`)}${v.nom?row('Véhicule',`${esc(v.nom)} ${v.plaque?esc(v.plaque):'<span class="ph">[immatriculation]</span>'} ${esc(v.couleur||'')}`):''}${row('Début',a?a.toLocaleString('fr-FR',{dateStyle:'long',timeStyle:'short'}):'<span class="ph">[date]</span>')}${row('Fin',b?b.toLocaleString('fr-FR',{dateStyle:'long',timeStyle:'short'}):'<span class="ph">[date]</span>')}${row('Lieu de remise',m.lieu?esc(m.lieu):'<span class="ph">[lieu]</span>')}${m.chauffeur?row('Chauffeur',esc(m.chauffeur)):''}</tbody></table>
   <h2>Conditions financières</h2><table><tbody>${row('Montant total TTC',`<b style="font-family:'Bodoni Moda',Georgia,serif;font-weight:400;font-size:13pt">${fmtE(m.montant)}</b>`)}${row('Acompte versé',fmtE(m.acompte))}${row('Solde dû',fmtE((+m.montant||0)-(+m.acompte||0)))}${(+k.caution)?row('Dépôt de garantie',`${fmtE(k.caution)}, par pré-autorisation bancaire`):''}</tbody></table>
   ${v.nom?`<h2>Conducteur et véhicule</h2><p>Le conducteur déclare être titulaire d’un permis de conduire valide depuis au moins <span class="ph">[3]</span> ans et avoir au moins <span class="ph">[25]</span> ans. Le véhicule est remis avec le niveau de carburant constaté à l’état des lieux de départ et doit être restitué dans le même état. Kilométrage inclus : <span class="ph">[à préciser]</span> km par jour ; au-delà : <span class="ph">[à préciser]</span> € par km. Toute infraction commise pendant la location est à la charge du client, qui sera désigné auprès de l’ANTAI.</p>
@@ -2259,7 +2484,9 @@ function act(a){
 }
 document.addEventListener('click',async e=>{
   if(e.target.closest('a[href]'))return;
-  const t=e.target.closest('[data-pt],[data-fm],[data-move],[data-route],[data-open],[data-act],[data-tab],[data-week],[data-todo],[data-f-mine],[data-pi],[data-who],[data-aitype],[data-conv],[data-qr],[data-rglang],[data-lst],[data-dview],[data-pview]');if(!t||t.closest('#login'))return;
+  const t=e.target.closest('[data-pt],[data-fm],[data-move],[data-route],[data-open],[data-act],[data-tab],[data-week],[data-todo],[data-f-mine],[data-pi],[data-who],[data-aitype],[data-conv],[data-qr],[data-rglang],[data-lst],[data-dview],[data-pview],[data-tkedit],[data-tkmove]');if(!t||t.closest('#login'))return;
+  if(t.dataset.tkmove){const [id,dir]=t.dataset.tkmove.split(':');tkMove(id,+dir);return}
+  if(t.dataset.tkedit){tkEdit(t.dataset.tkedit);return}
   if(t.dataset.route){if(t.dataset.route==='messages'&&t.closest('.rail,.tabbar,#plusM'))S.convId=isM()?null:S.convId;go(t.dataset.route);return}
   if(t.dataset.conv){openConv(t.dataset.conv);return}
   if(t.dataset.qr!==undefined){const cv=byId(S.conversations||[],S.convId);if(cv){const L=convLang(cv);const f=(QR[L]||QR.EN)[+t.dataset.qr];if(f)insertCmp(f(qrName(cv)))}return}
@@ -2301,6 +2528,7 @@ document.addEventListener('click',async e=>{
   else if(a==='del-yes'){await remove(colOf(DR.kind),DR.id);closeDrawer();toast('Supprimé')}
   else if(a==='new-mission-for'){openDrawer('mission',null,'main',{clientId:DR.id})}
   else if(a==='dl-contrat'){readForm();try{await dl.save({filename:`contrat-amane-${(DR.draft.titre||'mission').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').slice(0,40)}.html`,data:contratHTML(DR.draft)})}catch(err){if(err&&err.code!=='cancelled'&&err.code!=='declined')toast('Téléchargement impossible.')}}
+  else if(a&&/^(tq-(new|cancel|save|del)|cr-send)$/.test(a)){tkAct(a)}
   else if(a&&/^(dv|pay|com|pr|tk|jr)-/.test(a)){conciergeAct(a,t)}
   else if(a==='ics')dlSave('amane-planning.ics',planningICS());
   else if(a==='fin-csv'){const ref=monthOf(S.filters.fm||0);dlSave(`amane-finances-${ref.getFullYear()}-${pad(ref.getMonth()+1)}.csv`,finCSV(finData(ref)))}
@@ -2367,7 +2595,10 @@ async function conciergeAct(a,t){
   if(a==='pay-add'){(d.devis.paiements=d.devis.paiements||[]).push({date:today(),montant:Math.max(0,dvTotals(d.devis).solde),moyen:'virement'});return drawRender()}
   if(a==='pay-del'){d.devis.paiements.splice(i,1);return drawRender()}
   if(a==='dv-facture'){if(!(d.devis.lignes||[]).length){toast('Ajoutez au moins une ligne.');return}d.devis.statut='accepte';d.devis.wantFacture=true;const sel=document.getElementById('f_devis_statut');if(sel)sel.value='accepte';return saveDrawer()}
-  if(a==='dv-dl'){const kind=t.dataset.doc;const dv=d.devis||{};const num=kind==='facture'?dv.factureNumero:dv.numero;if(!num){toast('Enregistrez d’abord : le numéro est attribué à l’enregistrement.');return}return dlSave(`${kind}-${num}.html`,devisHTML(d,kind))}
+  if(a==='dv-dl'){const kind=t.dataset.doc;const saved=(DR.id&&byId(list('missions'),DR.id))||d;const dv=saved.devis||{};const num=kind==='facture'?dv.factureNumero:dv.numero;if(!num){toast('Enregistrez d’abord : le numéro est attribué à l’enregistrement.');return}
+    /* Le document reflète ce qui est enregistré, pas une modification en cours */
+    if(JSON.stringify(d.devis||{})!==JSON.stringify(saved.devis||{}))toast('Modifications non enregistrées : le document montre la version enregistrée.');
+    return dlSave(`${kind}-${num}.html`,devisHTML(saved,kind))}
   if(a==='com-add'){(d.commissions=d.commissions||[]).push({partenaireId:'',base:'',pct:'',statut:'a_recevoir'});return drawRender()}
   if(a==='com-del'){d.commissions.splice(i,1);return drawRender()}
   if(a==='pr-add'){const ps=progSteps(d);const last=ps.length?parse(ps[ps.length-1].dt):null;const dt=last?new Date(+last+2*36e5):(parse(d.debut)||new Date());(d.programme=d.programme||[]).push({dt:toLocal(dt),type:'autre',lieu:'',partenaireId:'',client:'',interne:''});return drawRender()}

@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { fresh, call, H, login, cookieOf, BASE_ENV, at } from './helpers.js';
+import { makeInvite } from '../src/lib/invite.js';
 
 test('setup + login + me + logout', async () => {
   fresh();
@@ -37,11 +38,11 @@ test('setup + login + me + logout', async () => {
   assert.equal(typeof me3.json.message, 'string');
 });
 
-test('mauvais PIN → 401 bad_pin ; PIN jamais créé → 409 no_pin ; PIN invalide refusé à la création', async () => {
+test('mauvais PIN → 401 bad_pin ; PIN jamais créé → même 401 (rien ne révèle les comptes) ; PIN invalide refusé à la création', async () => {
   fresh();
   const none = await call(H.auth, { method: 'POST', url: '/api/auth/login', body: { userId: 'aziz', pin: '1234' } });
-  assert.equal(none.status, 409);
-  assert.equal(none.json.error, 'no_pin');
+  assert.equal(none.status, 401);
+  assert.equal(none.json.error, 'bad_pin');
   await login('amel', '1234');
   const r = await call(H.auth, { method: 'POST', url: '/api/auth/login', body: { userId: 'amel', pin: '9999' } });
   assert.equal(r.status, 401);
@@ -84,7 +85,7 @@ test('5 échecs depuis une même IP (prénoms différents) → 429', async () =>
 });
 
 test('cookie falsifié, expiré, ou PIN réinitialisé → 401', async () => {
-  fresh();
+  const { db } = fresh();
   const t0 = at('2026-11-03T10:00:00Z');
   const cookie = await login('amel', '1234');
   const [name, val] = cookie.split('=');
@@ -97,8 +98,23 @@ test('cookie falsifié, expiré, ou PIN réinitialisé → 401', async () => {
   at(new Date(t0 + 31 * 86400 * 1000).toISOString());
   assert.equal((await call(H.auth, { url: '/api/auth/me', cookie })).status, 401);
   at(new Date(t0).toISOString());
-  await call(H.auth, { method: 'POST', url: '/api/auth/setup', body: { code: BASE_ENV.AMANE_SETUP_CODE, userId: 'amel', pin: '5555' } });
+  // Nouveau PIN choisi par un lien d'invitation : les anciennes sessions tombent.
+  const sv = (db.dump('users').find((x) => x._id === 'amel') || {}).sv || 0;
+  const reset = await call(H.auth, { method: 'POST', url: '/api/auth/bienvenue', body: { t: makeInvite('amel', sv), pin: '5555' } });
+  assert.equal(reset.status, 200);
   assert.equal((await call(H.auth, { url: '/api/auth/me', cookie })).status, 401, 'nouveau PIN : ancienne session invalide');
+});
+
+test('le code d’installation ne remplace jamais un PIN existant', async () => {
+  fresh();
+  await login('amel', '1234');
+  const r = await call(H.auth, { method: 'POST', url: '/api/auth/setup', body: { code: BASE_ENV.AMANE_SETUP_CODE, userId: 'amel', pin: '5555' } });
+  assert.equal(r.status, 409);
+  assert.equal(r.json.error, 'deja_configure');
+  const inv = await call(H.auth, { method: 'POST', url: '/api/auth/invite', body: { code: BASE_ENV.AMANE_SETUP_CODE, userId: 'amel' } });
+  assert.equal(inv.status, 409, 'pas de lien de reprise de compte avec le seul code');
+  const ok = await call(H.auth, { method: 'POST', url: '/api/auth/login', body: { userId: 'amel', pin: '1234' } });
+  assert.equal(ok.status, 200);
 });
 
 test('le PIN est haché (scrypt + sel), jamais stocké en clair', async () => {

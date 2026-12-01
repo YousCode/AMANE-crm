@@ -46,7 +46,7 @@ Exemple : `curl -X POST localhost:3000/__dev/inbound -H 'content-type: applicati
 
 ## Routes
 
-Toutes en JSON sauf mention. Erreurs : `{error:'code', message:'texte français'}`. Session = cookie `amane_s` (ou en-tête `Cookie` envoyé par le mobile). Les écritures vérifient l'en-tête `Origin` (même hôte, `PUBLIC_URL`, `CORS_ORIGINS`, origines locales Expo/Vite en dev) et renvoient les en-têtes CORS pour une origine acceptée ; `POST /api/lead` reste strictement même origine.
+Toutes en JSON sauf mention. Erreurs : `{error:'code', message:'texte français'}`. Session = cookie `amane_s` (ou en-tête `Cookie` envoyé par le mobile). Les écritures vérifient l'en-tête `Origin` (même hôte, `PUBLIC_URL`, `CORS_ORIGINS`, origines locales Expo/Vite en dev) et renvoient les en-têtes CORS pour une origine acceptée ; `POST /api/lead` reste strictement même origine pour un navigateur ; le site amane.paris l'appelle de serveur à serveur, signé avec `SITE_LEAD_SECRET` (voir `docs/crm-serveur.md`).
 
 ### Contrat v1 (inchangé, voir `docs/crm-serveur.md`)
 `GET /api/health` · `POST /api/auth/setup|login|logout` · `GET /api/auth/me` · `GET /api/sync?since=` · `PUT|DELETE /api/doc/:col/:id` · `POST /api/counter` · `GET /api/activity` · `POST|GET /api/photo` · `POST /api/ai` · `GET|POST /api/whatsapp` (Meta) · `POST /api/whatsapp/send` · `POST /api/whatsapp/read` · `POST /api/lead`. Les formes réécrites (`/api/auth?action=`, `/api/doc?col=&id=`, `/api/doc?op=counter|activity`, `/api/whatsapp?action=`) sont acceptées aussi.
@@ -121,6 +121,12 @@ Sans cron (plusieurs instances, ou hébergeur sans processus permanent), appeler
 
 ## IA
 Client Anthropic en HTTP direct (`src/lib/ai.js`) : modèle `claude-sonnet-5-5`, en-tête `anthropic-version: 2026-10-21`, repli serveur `fallbacks:'default'` (bêta `server-side-fallback-2026-07-01`), effort `low`, sortie JSON contrainte (`output_config.format` json_schema) pour l'extraction et la traduction, délai 8 s (25 s pour le Majordome). Toute défaillance est sans effet sur le reste : 503 `ia_off` sans clé, 502/504/422 sinon, jamais de message client cassé.
+
+### Assistant WhatsApp (`src/lib/agent.js`)
+Quand `ANTHROPIC_API_KEY` est présente et que `reglages/general.reponseIA` n'est pas `false`, Claude répond lui-même aux clients WhatsApp : il se présente comme assistant virtuel, répond dans la langue du client et lui demande ce qui manque pour une proposition (dates, lieu, passagers…). Jamais de prix, de disponibilité ni de réservation confirmée ; une réponse contenant un montant n'est pas envoyée.
+- Il se tait : 12 h après tout message de l'équipe au client, quand la demande est complète (`etat: complet`), quand un humain doit intervenir (`etat: equipe`, avec alerte à l'équipe), ou après `iaMax` réponses (défaut 4, de 1 à 10). Une note « Assistant : … » est ajoutée au fil.
+- Une rafale de messages ne reçoit qu'une réponse : attente de 3 s, verrou par conversation (`iaLock`), puis nouvelle réponse si un message est arrivé pendant la rédaction (`iaSeen` = messages reçus déjà pris en compte).
+- En cas d'échec de l'IA (clé absente, délai, refus, sortie invalide), le texte fixe jour / nuit part à la place, comme avant.
 
 ## Déploiement
 

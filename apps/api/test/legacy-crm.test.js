@@ -32,7 +32,7 @@ test('ancien CRM servi par Express : connexion PIN, client + demande créés dep
   p.on('pageerror', (e) => errs.push(e.message));
   await p.goto(base + '/crm');
   await p.waitForSelector('#login', { timeout: 10000 });
-  assert.equal((await p.$$('#login .tile')).length, 3, 'trois tuiles');
+  assert.equal((await p.$$('#login .tile')).length, 4, 'quatre tuiles : Amel, Youssouph, Aziz, Evan');
   await p.click('#login [data-lgwho="amel"]');
   await p.waitForSelector('#lgPad');
   for (const k of '1234') await p.click(`#login [data-key="${k}"]`);

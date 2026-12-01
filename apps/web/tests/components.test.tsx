@@ -10,9 +10,9 @@ import { seed } from '../src/mocks/seed';
 
 describe('composants', () => {
   beforeEach(() => { reset(); try { localStorage.clear(); } catch { /* ignore */ } useStore.setState({ user: null, auth: 'login', clients: [], messages: [] }); });
-  it('Login : trois tuiles, pavé, première connexion', async () => {
+  it('Login : quatre tuiles, pavé, première connexion', async () => {
     render(<Login />);
-    expect(screen.getByText('Amel')).toBeInTheDocument(); expect(screen.getByText('Youssouf')).toBeInTheDocument(); expect(screen.getByText('Aziz')).toBeInTheDocument();
+    expect(screen.getByText('Amel')).toBeInTheDocument(); expect(screen.getByText('Youssouph')).toBeInTheDocument(); expect(screen.getByText('Aziz')).toBeInTheDocument(); expect(screen.getByText('Evan')).toBeInTheDocument();
     fireEvent.click(screen.getByTestId('tile-aziz'));
     expect(screen.getByRole('button', { name: '7' })).toBeInTheDocument(); expect(screen.getByText(/Bonjour,/)).toBeInTheDocument();
     for (const k of '1234') fireEvent.click(screen.getByRole('button', { name: k }));

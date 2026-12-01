@@ -106,6 +106,43 @@ export async function createApp(opts = {}) {
   app.all('/api', (req, res) => sendError(res, 404, 'introuvable', 'Route inconnue.'));
   app.all('/__dev/{*rest}', (req, res) => sendError(res, 404, 'introuvable', 'Route inconnue.'));
 
+  // Invitations de l'équipe : choisir son code depuis le lien reçu, inviter un membre par e-mail.
+  const { bienvenueHtml, equipeHtml } = await import('./pages/equipe.js');
+  const page = (html) => (req, res) => {
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+    res.setHeader('Cache-Control', 'no-store');
+    res.type('text/html; charset=utf-8').send(html());
+  };
+  // Application installable (écran d'accueil) : manifeste et icônes Amane (crm/icons).
+  const icons = path.join(ROOT, 'crm/icons');
+  app.get('/crm/icons/:f', (req, res) => {
+    const f = String(req.params.f || '');
+    if (!/^[a-z0-9-]+\.png$/.test(f) || !exists(path.join(icons, f))) return res.status(404).end();
+    res.setHeader('Cache-Control', 'public, max-age=604800');
+    res.sendFile(path.join(icons, f));
+  });
+  app.get('/crm/manifest.webmanifest', (req, res) => {
+    res.setHeader('Cache-Control', 'public, max-age=3600');
+    res.type('application/manifest+json').send(JSON.stringify({
+      name: 'Amane · Espace équipe',
+      short_name: 'Amane',
+      description: 'Le CRM de la maison Amane : demandes, planning, clients, flotte.',
+      lang: 'fr',
+      start_url: '/crm',
+      scope: '/crm',
+      display: 'standalone',
+      background_color: '#3B0C15',
+      theme_color: '#3B0C15',
+      icons: [
+        { src: '/crm/icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+        { src: '/crm/icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+        { src: '/crm/icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+      ],
+    }));
+  });
+  app.get(['/crm/bienvenue', '/crm/bienvenue/'], page(bienvenueHtml));
+  app.get(['/crm/equipe', '/crm/equipe/'], page(equipeHtml));
+
   // Back-office React (apps/web/dist) sous /app, avec repli SPA.
   const webDist = opts.webDist ?? path.join(ROOT, 'apps/web/dist');
   if (isDir(webDist) && exists(path.join(webDist, 'index.html'))) {
@@ -126,7 +163,7 @@ export async function createApp(opts = {}) {
         if (/<!doctype html>/i.test(src.slice(0, 200))) cache = { mtime: st.mtimeMs, html: src };
         else {
           const j = src.indexOf('</style>') + '</style>'.length;
-          cache = { mtime: st.mtimeMs, html: '<!doctype html>\n<html lang="fr">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n<meta name="robots" content="noindex,nofollow">\n<meta name="theme-color" content="#FAF8F4">\n<link rel="icon" type="image/svg+xml" href="/favicon.svg">\n' + src.slice(0, j) + '\n</head>\n<body>\n' + src.slice(j) + '\n</body>\n</html>\n' };
+          cache = { mtime: st.mtimeMs, html: '<!doctype html>\n<html lang="fr">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n<meta name="robots" content="noindex,nofollow">\n<meta name="amane-serveur" content="1">\n<meta name="theme-color" content="#FAF8F4">\n<link rel="icon" type="image/svg+xml" href="/favicon.svg">\n<link rel="icon" type="image/png" sizes="32x32" href="/crm/icons/favicon-32.png">\n<link rel="manifest" href="/crm/manifest.webmanifest">\n<link rel="apple-touch-icon" href="/crm/icons/apple-touch-icon.png">\n<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-title" content="Amane">\n' + src.slice(0, j) + '\n</head>\n<body>\n' + src.slice(j) + '\n</body>\n</html>\n' };
         }
       }
       return cache.html;

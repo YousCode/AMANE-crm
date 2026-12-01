@@ -84,7 +84,7 @@ await p.click('[data-act="pay-add"]');await W();await p.selectOption('[data-k="d
 ok('solde réglé → paiement « soldé »',a.paiement==='solde'&&Math.abs(+a.acompte-ttc)<0.01&&a.devis.paiements.length===2,`${a.paiement} ${a.acompte}`);
 await p.click('[data-act="dv-dl"][data-doc="facture"]');await W();
 const fac=await p.evaluate(n=>window.__saved[n]||'',`facture-F-${Y}-0001.html`);
-ok('facture téléchargée en anglais (langue du client)',fac.includes('Invoice F-')&&fac.includes('Balance due')&&fac.includes('lang="en"')&&fac.includes('[IBAN]')&&fac.includes('[SIREN]'),String(fac.length));
+ok('facture téléchargée en anglais (langue du client)',fac.includes('Invoice F-')&&fac.includes('Balance due')&&fac.includes('lang="en"')&&fac.includes('[IBAN]')&&fac.includes('133 180 562'),String(fac.length));
 await p.click('[data-act="dv-dl"][data-doc="devis"]');await W();ok('devis téléchargé',(await p.evaluate(n=>window.__saved[n]||'',`devis-D-${Y}-0001.html`)).includes('Quotation'));
 
 // 6. Commission partenaire

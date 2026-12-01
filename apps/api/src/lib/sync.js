@@ -3,11 +3,13 @@ import { HttpError } from './http.js';
 import { now } from './clock.js';
 import { SYNCED } from './docs.js';
 import { toApi } from './db.js';
+import { sansChiffres, masquer } from './chiffres.js';
 
 export const SINCE_MARGIN_MS = 2000;
 const MESSAGES_DAYS = 60;
 
-export async function buildSync(db, sinceParam) {
+export async function buildSync(db, sinceParam, user) {
+  const masque = user && sansChiffres(user.id);
   const t = now();
   const nowStr = new Date(t).toISOString();
   let since = null;
@@ -27,11 +29,11 @@ export async function buildSync(db, sinceParam) {
     deleted[col] = [];
     for (const d of docs) {
       if (d._deleted) deleted[col].push(d._id);
-      else changes[col].push(toApi(d));
+      else changes[col].push(masque ? masquer(col, toApi(d)) : toApi(d));
     }
   }));
   const cpt = await db.collection('meta').findOne({ _id: 'compteurs' });
   const compteurs = {};
-  if (cpt) for (const [k, v] of Object.entries(cpt)) if (typeof v === 'number') compteurs[k] = v;
+  if (cpt && !masque) for (const [k, v] of Object.entries(cpt)) if (typeof v === 'number') compteurs[k] = v;
   return { now: nowStr, changes, deleted, compteurs };
 }

@@ -6,7 +6,7 @@ import {
 } from '../index.js';
 
 test('constantes : valeurs du CRM, objets gelés', () => {
-  assert.deepEqual(TEAM.map((x) => x.id), ['amel', 'youssouf', 'aziz']);
+  assert.deepEqual(TEAM.map((x) => x.id), ['amel', 'youssouf', 'aziz', 'evan']);
   assert.equal(TEAM[2].role, 'Contrats & conformité');
   assert.deepEqual(STATUTS.map((x) => x.label), ['Nouvelle', 'Proposition', 'Confirmée', 'En cours', 'Terminée', 'Perdue']);
   assert.deepEqual(CLIENT_STATUTS.map((x) => x.id), ['prospect', 'client', 'habitue', 'vip']);

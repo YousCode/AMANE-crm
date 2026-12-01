@@ -1,6 +1,6 @@
 // Types d'Amane v2. Champs = ceux du CRM (crm/index.html, blank(kind)) + docs/crm-serveur.md + docs/architecture-v2.md.
 
-export type TeamId = 'amel' | 'youssouf' | 'aziz';
+export type TeamId = 'amel' | 'youssouf' | 'aziz' | 'evan';
 export type Statut = 'nouvelle' | 'proposition' | 'confirmee' | 'encours' | 'terminee' | 'perdue';
 export type ClientStatut = 'prospect' | 'client' | 'habitue' | 'vip';
 export type Langue = 'FR' | 'EN' | 'AR' | 'RU' | 'ZH' | 'ES' | 'IT' | 'DE';
@@ -281,6 +281,10 @@ export interface Activity {
 
 export interface ReglagesGeneral {
   autoReply?: boolean;
+  /** L'assistant IA rédige les réponses (sinon texte fixe). Défaut : true. */
+  reponseIA?: boolean;
+  /** Réponses de l'assistant au plus sans message de l'équipe (1 à 10). Défaut : 4. */
+  iaMax?: number;
   horaires?: { debut: string; fin: string };
   fuseau?: string;
   textes?: Partial<Record<WaLang, { jour?: string; nuit?: string }>>;

@@ -28,7 +28,16 @@ if (fake) {
   if (process.env.__AMANE_FAKE_WA === '1') console.log('  WhatsApp simulé : POST /__dev/inbound {from, name, text|type…} · POST /__dev/status · GET /__dev/outbox · POST /__dev/clock');
   console.log(process.env.__AMANE_FAKE_AI === '1' ? '  IA simulée (FAKE_AI=1)' : process.env.ANTHROPIC_API_KEY ? '  IA réelle (ANTHROPIC_API_KEY)' : '  IA inactive (FAKE_AI=1 pour la simuler)');
 } else {
-  try { await getDb(); console.log('  base MongoDB prête'); } catch (e) { console.error('  base injoignable :', e && e.message); }
+  try {
+    const db = await getDb();
+    console.log('  base MongoDB prête');
+    // INVITATIONS="amel:adresse,youssouf:adresse" : invitations envoyées par le serveur, une fois par personne.
+    if (process.env.INVITATIONS) {
+      const { invitationsAuDemarrage } = await import('./lib/invite.js');
+      const r = await invitationsAuDemarrage(db).catch((e) => { console.error('  invitations :', e && e.message); return null; });
+      if (r) console.log(`  invitations : ${r.envoyees} envoyée(s), ${r.deja} déjà faite(s)`);
+    }
+  } catch (e) { console.error('  base injoignable :', e && e.message); }
 }
 let cron = null;
 if (process.env.CRON_ENABLED === '1') cron = startCron(getDb);

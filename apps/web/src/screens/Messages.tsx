@@ -33,7 +33,7 @@ export function ConvRow({ cv, current }: { cv: Conversation; current?: boolean }
 }
 
 function Bubble({ x, all, onTranslate, onTranscribe }: { x: Message; all: Message[]; onTranslate: (m: Message) => void; onTranscribe: (m: Message) => void }) {
-  const out = x.dir === 'out', note = x.dir === 'note'; const d = parse(x.at); const tk = out ? TICKS[x.status || ''] || TICKS.envoye : null; const by = out && teamOf(x.by) ? teamOf(x.by)!.nom : out && (x.by === 'auto' || x.by === 'ia') ? 'Réponse automatique' : note ? (teamOf(x.by)?.nom || 'Note') : '';
+  const out = x.dir === 'out', note = x.dir === 'note'; const d = parse(x.at); const tk = out ? TICKS[x.status || ''] || TICKS.envoye : null; const by = out && teamOf(x.by) ? teamOf(x.by)!.nom : out && x.by === 'ia' ? 'Assistant IA' : out && x.by === 'auto' ? 'Réponse automatique' : note ? (teamOf(x.by)?.nom || (x.by === 'ia' ? 'Assistant IA' : 'Note')) : '';
   const rtl = isRTL(x.lang) || /[؀-ۿ]/.test(x.text || ''); const quoted = x.replyTo ? all.find((m) => m.id === x.replyTo) : null; const reacts = all.filter((m) => m.type === 'reaction' && m.reactionTo === x.id);
   if (x.type === 'reaction') return null;
   const media = x.media; const ty = x.type || 'text';

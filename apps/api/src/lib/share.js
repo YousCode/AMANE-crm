@@ -50,8 +50,20 @@ export async function markDevisViewed(db, m) {
   return true;
 }
 
+/** Durée de validité d'un devis, comptée depuis sa date (même règle que la page et les conditions du devis). */
+export const DEVIS_VALIDITE_JOURS = 15;
+
+/** Le devis peut-il encore être accepté ? Non s'il est refusé, expiré, ou si la demande est perdue. */
+export function devisClos(m, nowMs = Date.parse(nowIso())) {
+  const dv = m.devis || {};
+  if (dv.statut === 'refuse' || dv.statut === 'expire' || m.statut === 'perdue') return true;
+  const d = dv.date ? Date.parse(String(dv.date).length <= 10 ? `${dv.date}T23:59:59+01:00` : dv.date) : NaN;
+  return Number.isFinite(d) && nowMs > d + DEVIS_VALIDITE_JOURS * 86400000;
+}
+
 export async function acceptDevis(db, m) {
   if (m.devis && m.devis.statut === 'accepte') return { already: true, acceptedAt: m.devis.acceptedAt };
+  if (devisClos(m)) throw new HttpError(409, 'devis_clos', 'Ce devis n’est plus valable. Écrivez-nous : nous vous en adressons un nouveau.');
   const at = nowIso();
   const devis = { ...(m.devis || {}), statut: 'accepte', acceptedAt: at, vuAt: (m.devis && m.devis.vuAt) || at };
   const fields = { devis };

@@ -4,6 +4,7 @@ import cron from 'node-cron';
 import { runRappels } from './rappels.js';
 import { runAlerts } from './alerts.js';
 import { sendDigest } from './digest.js';
+import { rappelRapports, bilanRapports } from './rapports.js';
 
 export function startCron(getDb, { log = console.log } = {}) {
   const jobs = [];
@@ -13,6 +14,9 @@ export function startCron(getDb, { log = console.log } = {}) {
   jobs.push(cron.schedule('*/10 * * * *', safe('rappels', (db) => runRappels(db)), { timezone: 'Europe/Paris' }));
   jobs.push(cron.schedule('7 * * * *', safe('alertes', (db) => runAlerts(db)), { timezone: 'Europe/Paris' }));
   jobs.push(cron.schedule('30 8 * * 1', safe('digest', (db) => sendDigest(db)), { timezone: 'Europe/Paris' }));
-  log('[amane] tâches de fond actives : rappels (10 min), alertes (1 h), tableau du lundi (lun. 8 h 30 Paris)');
+  // Comptes rendus : rappel 16 h 45, bilan 18 h (les jours travaillés de chacun, voir RAPPORTS).
+  jobs.push(cron.schedule('45 16 * * *', safe('rappel comptes rendus', (db) => rappelRapports(db)), { timezone: 'Europe/Paris' }));
+  jobs.push(cron.schedule('0 18 * * *', safe('bilan comptes rendus', (db) => bilanRapports(db)), { timezone: 'Europe/Paris' }));
+  log('[amane] tâches de fond actives : rappels (10 min), alertes (1 h), tableau du lundi (lun. 8 h 30 Paris), comptes rendus (16 h 45, 18 h)');
   return { stop() { for (const j of jobs) j.stop(); } };
 }

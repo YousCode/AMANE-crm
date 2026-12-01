@@ -73,6 +73,7 @@ flowchart LR
 
 - **Une seule source de vérité** pour les règles métier (statuts, conflits de réservation, numérotation des devis, montants, langues) : `packages/shared`, utilisé par l'API, le back-office et l'appli.
 - **Temps réel** : chaque écriture est diffusée sur `/ws` ; les écrans se mettent à jour sans recharger.
+- **Un assistant IA répond tout de suite** : sur WhatsApp, Claude accueille le client dans sa langue et réunit les informations d'une proposition, sans prix ni engagement, puis passe la main à l'équipe (voir `apps/api/README.md`, *Assistant WhatsApp*).
 - **WhatsApp ne perd rien** : chaque message entrant est stocké, rattaché au client, traduit si besoin, et une alerte part si personne n'a répondu au bout de 6 h.
 - **Prestataires (loueurs)** : ils s'inscrivent sur `/prestataires`, l'équipe valide, chacun reçoit un lien personnel (`/p/…`) pour déclarer ses véhicules et ses jours et répondre aux demandes de dispo. Contrat : [`docs/prestataires.md`](docs/prestataires.md).
 - Le contrat de l'API est décrit dans [`docs/crm-serveur.md`](docs/crm-serveur.md) (v1, toujours valable) et [`docs/architecture-v2.md`](docs/architecture-v2.md) (v2).

@@ -3,13 +3,15 @@ import { scrypt as scryptCb, randomBytes, createHmac, createHash, timingSafeEqua
 import { promisify } from 'node:util';
 import { HttpError, parseCookies } from './http.js';
 import { now } from './clock.js';
+import { sansChiffres } from './chiffres.js';
 
 const scrypt = promisify(scryptCb);
 
 export const TEAM = {
   amel: { id: 'amel', nom: 'Amel', role: 'Relation client' },
-  youssouf: { id: 'youssouf', nom: 'Youssouf', role: 'Tech & flotte' },
+  youssouf: { id: 'youssouf', nom: 'Youssouph', role: 'Tech & flotte' },
   aziz: { id: 'aziz', nom: 'Aziz', role: 'Contrats & conformité' },
+  evan: { id: 'evan', nom: 'Evan', role: 'Organisation & tâches' },
 };
 
 export const COOKIE = 'amane_s';
@@ -23,7 +25,10 @@ export function normUserId(v) {
 
 export function publicUser(id) {
   const u = TEAM[id];
-  return u ? { id: u.id, nom: u.nom, role: u.role } : null;
+  if (!u) return null;
+  const out = { id: u.id, nom: u.nom, role: u.role };
+  if (sansChiffres(id)) out.sansChiffres = true;
+  return out;
 }
 
 // ---------- comparaisons à temps constant ----------

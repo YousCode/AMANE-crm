@@ -7,6 +7,10 @@ import { setDb } from '../src/lib/db.js';
 import { setClock } from '../src/lib/clock.js';
 import { drain } from '../src/lib/background.js';
 import { createApp } from '../src/app.js';
+import { setIaDebounce } from '../src/lib/whatsapp.js';
+
+// Pas d'attente de rafale pour l'assistant en test (test/assistant.test.js la règle lui-même).
+setIaDebounce(0);
 
 export const api = await createApp({ fake: false, webDist: '/nonexistent', siteDir: '/nonexistent', crmFile: null });
 export const PORT = await api.listen(0, '127.0.0.1');
@@ -24,7 +28,7 @@ export const BASE_ENV = {
   WHATSAPP_VERIFY_TOKEN: 'verif-amane',
   WHATSAPP_APP_SECRET: APP_SECRET,
 };
-const ENV_KEYS = [...Object.keys(BASE_ENV), 'ANTHROPIC_API_KEY', 'TEAM_ALERT_NUMBERS', 'MONGODB_URI', 'MONGODB_DB', 'AMANE_DEV', 'WHISPER_API_KEY', 'PUBLIC_URL', 'CORS_ORIGINS', 'INTERNAL_KEY', 'WHATSAPP_PUBLIC_NUMBER', 'FAKE_DB', 'EXPO_ACCESS_TOKEN'];
+const ENV_KEYS = [...Object.keys(BASE_ENV), 'ANTHROPIC_API_KEY', 'TEAM_ALERT_NUMBERS', 'MONGODB_URI', 'MONGODB_DB', 'AMANE_DEV', 'WHISPER_API_KEY', 'PUBLIC_URL', 'CORS_ORIGINS', 'INTERNAL_KEY', 'WHATSAPP_PUBLIC_NUMBER', 'FAKE_DB', 'EXPO_ACCESS_TOKEN', 'SITE_LEAD_SECRET'];
 
 /** Nouvelle base, nouvel environnement, horloge réelle, fetch par défaut (Meta OK). */
 export function fresh(env = {}) {

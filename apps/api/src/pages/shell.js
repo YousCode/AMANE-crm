@@ -1,6 +1,6 @@
 // Coquille HTML des pages publiques (devis partagé, espace client, portail prestataire, inscription) : charte Amane stricte.
 // Ivoire #FAF8F4, noir #111, champagne #B8955C ; Bodoni Moda + Jost (Google Fonts) ; le A à serrure ; slogan en pied.
-import { tokens, isRtl, t } from '@amane/shared';
+import { tokens, isRtl, t, DOC_LANGS } from '@amane/shared';
 
 export const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -14,7 +14,9 @@ export function logo(size = 26) {
 export const slogan = () => `<p class="slogan">Arrive as a <em>Guest</em>. Leave with a <em>Story</em>.</p>`;
 
 export function shell({ lang = 'EN', title, body, description = '', scripts = '', css = '' }) {
-  const L = String(lang || 'EN').toUpperCase();
+  // Langue venue de l'URL ou du client : seulement une langue connue, jamais écrite telle quelle dans la page.
+  const up = String(lang || 'EN').toUpperCase();
+  const L = (DOC_LANGS || []).includes(up) ? up : 'EN';
   const rtl = isRtl(L);
   return `<!doctype html>
 <html lang="${L.toLowerCase()}" dir="${rtl ? 'rtl' : 'ltr'}">
@@ -80,7 +82,7 @@ ${css}
 <body>
 <header class="top"><div class="wrap"><a class="brand" href="/">${logo(26)}<span class="word">Amane</span></a><span class="label">Paris</span></div></header>
 <main><div class="wrap">${body}</div></main>
-<footer><div class="wrap">${slogan()}<div>Amane · Paris · <span class="ph-legal">${esc(process.env.LEGAL_LINE || '')}</span></div></div></footer>
+<footer><div class="wrap">${slogan()}<div>Amane · <span class="ph-legal">${esc(process.env.LEGAL_LINE || 'AMANE AGENCY SAS · 55 avenue Marceau, 75116 Paris · 133 180 562 RCS Paris · TVA FR56133180562')}</span></div></div></footer>
 ${scripts}
 </body>
 </html>`;

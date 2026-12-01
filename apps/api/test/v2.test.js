@@ -254,15 +254,15 @@ test('documents client : identité de la maison (reglages/maison) sur le devis e
   const before = await call(H.doc, { url: `/api/espace/${es.json.token}/facture` });
   assert.equal(before.status, 200);
   assert.ok(before.text.includes('FR76 ENV 0000') && before.text.includes('ENVBICXX'), 'IBAN et BIC des variables d’environnement');
-  assert.ok(!before.text.includes('SIREN') && !before.text.includes('[Raison sociale]'), 'rien d’inventé ni de gabarit vide');
+  assert.ok(before.text.includes('AMANE AGENCY SAS') && before.text.includes('133 180 562') && !before.text.includes('[Raison sociale]'), 'identité légale de la société par défaut, jamais de gabarit vide');
   const w = await put(cookie, 'reglages', 'maison', { raison: 'Amane SAS', adresse: '12 avenue Montaigne, 75008 Paris', siren: '123 456 789', tva: 'FR12123456789', iban: 'FR76 3000 6000 0112', bic: 'AGRIFRPP' });
   assert.equal(w.status, 200, 'reglages/maison enregistré');
   const fac = await call(H.doc, { url: `/api/espace/${es.json.token}/facture` });
   assert.ok(fac.text.includes('<h1>Facture</h1>') && fac.text.includes('F-2026-0004') && fac.text.includes('Devis D-2026-0011'));
-  assert.ok(fac.text.includes('Amane SAS') && fac.text.includes('SIREN 123 456 789') && fac.text.includes('TVA FR12123456789'));
+  assert.ok(fac.text.includes('Amane SAS') && fac.text.includes('123 456 789 RCS') && fac.text.includes('TVA FR12123456789') && !fac.text.includes('AMANE AGENCY SAS'), 'reglages/maison prime sur l’identité par défaut');
   assert.ok(fac.text.includes('FR76 3000 6000 0112') && !fac.text.includes('FR76 ENV 0000'), 'reglages/maison prime sur l’environnement');
   assert.ok(fac.text.includes('Acquittée'), 'facture soldée');
   const sh = await call(H.doc, { method: 'POST', url: '/api/devis/m1/share', cookie });
   const page = await call(H.doc, { url: `/d/${sh.json.token}` });
-  assert.ok(page.text.includes('<h1>Devis</h1>') && page.text.includes('SIREN 123 456 789'));
+  assert.ok(page.text.includes('<h1>Devis</h1>') && page.text.includes('123 456 789 RCS') && page.text.includes('cachet-cire.png'));
 });

@@ -34,7 +34,7 @@ try{
 /* ====== Bureau 1280×860 ====== */
 const api=createApi();const ctx=await b.newContext({viewport:{width:1280,height:860}});await wire(ctx,api);p=await ctx.newPage();watch(p);
 await p.goto('http://amane.test/crm/');await W(p,900);
-ok('écran de connexion affiché (pas de session)',await p.isVisible('#login')&&(await p.$$('#login .tile')).length===3);
+ok('écran de connexion affiché (pas de session)',await p.isVisible('#login')&&(await p.$$('#login .tile')).length===4);
 ok('pas de fenêtre « Qui êtes-vous ? » en mode serveur',!(await p.isVisible('#whoM')));
 await p.click('#login [data-lgwho="amel"]');await W(p,200);
 ok('choix de la personne → clavier du code',await p.isVisible('#lgPad')&&(await p.textContent('#lgBody')).includes('Amel'));
@@ -145,7 +145,7 @@ await p.click('[data-rglang="AR"]');await W(p,150);ok('textes par langue (AR)',(
 await p.click('[data-act="rg-save"]');await W(p,900);
 const rg=api.st.cols.reglages.general||{};ok('réglages enregistrés sur le serveur',rg.autoReply===false&&rg.horaires&&rg.horaires.fin==='22:30'&&rg.textes.FR.jour==='Bonjour {prenom}, bienvenue chez Amane.',JSON.stringify(rg).slice(0,140));
 await p.evaluate(()=>{__S.reglages=[...(__S.reglages||[]).filter(x=>x.id!=='maison'),{id:'maison',raison:'Amane SAS',siren:'123 456 789',tva:'FR12123456789'}]});
-const mz=await p.evaluate(()=>__maison());ok('identité de la maison lue dans reglages/maison (documents)',mz.raison==='Amane SAS'&&mz.siren==='123 456 789'&&mz.adresse.includes('[Adresse]'),JSON.stringify(mz));
+const mz=await p.evaluate(()=>__maison());ok('identité de la maison lue dans reglages/maison (documents)',mz.raison==='Amane SAS'&&mz.siren==='123 456 789'&&mz.adresse.includes('55 avenue Marceau'),JSON.stringify(mz));
 // photos
 await p.evaluate(()=>location.hash='flotte');await W(p,400);await p.click('.vcard >> nth=0');await W(p,300);await p.click('[data-tab="photos"]');await W(p,200);
 await p.setInputFiles('#phIn',[path.join(__dirname,'p.jpg')]);await W(p,1500);

@@ -5,6 +5,7 @@ import { waConfigured } from '../lib/whatsapp.js';
 import { aiConfigured } from '../lib/ai.js';
 import { transcribeConfigured } from '../lib/transcribe.js';
 import { VERSION } from '../lib/version.js';
+import { joursRapport } from '../lib/rapports.js';
 
 export const router = Router();
 
@@ -29,6 +30,6 @@ router.get('/api/health', wrap(async (req, res) => {
     version: VERSION,
   };
   // Forme exacte du contrat (6 clés) ; `?detail=1` ajoute ce que la v2 sait faire.
-  if (req.query.detail === '1') Object.assign(out, { transcription: transcribeConfigured(), push: true, ws: true, cron: process.env.CRON_ENABLED === '1', fake: process.env.FAKE_DB === '1' });
+  if (req.query.detail === '1') Object.assign(out, { transcription: transcribeConfigured(), push: true, ws: true, cron: process.env.CRON_ENABLED === '1', fake: process.env.FAKE_DB === '1', rapports: joursRapport() });
   sendJson(res, 200, out);
 }));
