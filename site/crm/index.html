@@ -216,6 +216,13 @@ body.is-dragging{user-select:none;-webkit-user-select:none}
 .tcard{padding:13px 14px;border-radius:12px;display:flex;flex-direction:column;gap:8px;cursor:pointer;transition:transform .18s,border-color .2s,box-shadow .2s;animation:tkIn .28s ease both}
 .tcard:hover{transform:translateY(-2px);border-color:var(--line)}
 .tcard:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.kanban.tk .tcard{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.tcard.dragging{opacity:.35;transform:none;border-style:dashed;animation:none}
+.tcol{border-radius:14px;transition:background-color .2s,box-shadow .2s}
+.tcol.drop{background:var(--bx-soft);box-shadow:inset 0 0 0 1.5px var(--accent)}
+.tk-ghost{position:fixed;left:0;top:0;z-index:90;margin:0;pointer-events:none;box-shadow:0 18px 40px -12px rgba(17,17,17,.35);animation:none;will-change:transform;opacity:.96;cursor:grabbing}
+html.tk-dragging,html.tk-dragging *{cursor:grabbing!important;-webkit-user-select:none;user-select:none}
+@media (hover:hover){.kanban.tk .tcard{cursor:grab}}
 .tcard.urg{box-shadow:inset 3px 0 0 var(--bad)}
 .tcard.done{opacity:.82}.tcard.done .tk-t{text-decoration:line-through;text-decoration-color:var(--accent);color:var(--fg-2)}
 .tk-t{font-weight:500;line-height:1.3;overflow-wrap:anywhere}
@@ -2205,7 +2212,7 @@ function tachesFaitesAuj(u){const k=dayKey(new Date());return (S.taches||[]).fil
 function crDue(){const now=new Date();return S.mode==='server'&&crDu(S.me,now)&&now.getHours()>=15&&!crSent(crOf(S.me,dayKey(now)))}
 function tkBadge(){return (S.taches||[]).filter(t=>t.resp===S.me&&tkCol(t)!=='fait').length+(crDue()?1:0)}
 function tkCard(t,col,today){const due=parse(t.echeance);const late=due&&col!=='fait'&&sod(due)<today;const i=TK_COLS.findIndex(x=>x.id===col);const urg=t.urgent&&col!=='fait';
-  return `<div class="glass lit tcard${urg?' urg':''}${col==='fait'?' done':''}" role="button" tabindex="0" data-tkedit="${esc(t.id)}" aria-label="Modifier : ${esc(t.titre||'tâche')}">
+  return `<div class="glass lit tcard${urg?' urg':''}${col==='fait'?' done':''}${TK.drag&&TK.drag.on&&TK.drag.id===t.id?' dragging':''}" role="button" tabindex="0" data-tkedit="${esc(t.id)}" aria-label="Modifier : ${esc(t.titre||'tâche')}">
     <div class="tk-t">${urg?'<span class="tk-u">Urgent</span> ':''}${esc(t.titre||'Sans titre')}</div>
     ${t.note?`<div class="tk-note">${esc(t.note)}</div>`:''}
     <div class="cf">${av(t.resp)}<span class="cm${late?' late':''}">${col==='fait'&&t.faitAt?ico('check')+esc((teamOf(t.faitPar)||{}).nom||'')+' · '+esc(relTime(t.faitAt)):due?ico('clock')+(late?'En retard · ':'')+esc(fmtDay(due)):''}</span></div>
@@ -2259,18 +2266,63 @@ function vTaches(){
     it.sort(c.id==='fait'?(a,b)=>String(b.faitAt||'').localeCompare(String(a.faitAt||'')):(a,b)=>(b.urgent?1:0)-(a.urgent?1:0)||String(a.echeance||'9').localeCompare(String(b.echeance||'9'))||String(a.createdAt||'').localeCompare(String(b.createdAt||'')));
     const shown=c.id==='fait'?it.filter(t=>!t.faitAt||now-new Date(t.faitAt)<14*864e5||TK.edit===t.id):it;
     const body=shown.map(t=>TK.edit===t.id?tkForm(t):tkCard(t,c.id,today)).join('');
-    return `<div class="col tcol" data-tcol="${c.id}"><div class="col-h"><span class="tk-h">${esc(c.label)}</span><span class="s">${it.length}</span></div>${c.id==='afaire'&&TK.edit==='new'?tkForm():''}${body||(c.id==='afaire'&&TK.edit==='new'?'':`<div class="tk-vide">${c.id==='fait'?'Rien de terminé ces 14 derniers jours.':c.id==='afaire'?'Rien à faire : ajoutez une tâche.':'Aucune tâche.'}</div>`)}</div>`}).join('');
+    return `<div class="col tcol${TK.drag&&TK.drag.on&&TK.drag.over===c.id&&c.id!==TK.drag.from?' drop':''}" data-tcol="${c.id}"><div class="col-h"><span class="tk-h">${esc(c.label)}</span><span class="s">${it.length}</span></div>${c.id==='afaire'&&TK.edit==='new'?tkForm():''}${body||(c.id==='afaire'&&TK.edit==='new'?'':`<div class="tk-vide">${c.id==='fait'?'Rien de terminé ces 14 derniers jours.':c.id==='afaire'?'Rien à faire : ajoutez une tâche.':'Aucune tâche.'}</div>`)}</div>`}).join('');
   const crTop=crDu(S.me,now)&&!crSent(crOf(S.me,dayKey(now)));
   const row=`<div class="tk-cr-row">${crPanel(now)}${crHist(now)}</div>`;
   return `<div class="view-h"><div><div class="label">Équipe</div><h2>Tâches</h2></div><div class="tools">
     <select class="field-inline" id="tkWho" aria-label="Tâches de"><option value="">Tout le monde</option>${TEAM.map(p=>`<option value="${p.id}" ${who===p.id?'selected':''}>${esc(p.nom)}</option>`).join('')}</select>
     <button class="btn sm primary" type="button" data-act="tq-new">${ico('plus')}Tâche</button></div></div>
-    ${crTop?row:''}<p style="margin:-4px 0 14px;color:var(--fg-3);font-size:13px">Touchez une carte pour la modifier ; les flèches ‹ › la font avancer jusqu’à « Fait ».</p>
+    ${crTop?row:''}<p style="margin:-4px 0 14px;color:var(--fg-3);font-size:13px">Glissez une carte d’une colonne à l’autre (sur téléphone : appui long, puis glissez). Touchez-la pour la modifier ; les flèches ‹ › marchent aussi.</p>
     <div class="kanban tk">${cols}</div>${crTop?'':row}`;
 }
 async function tkMove(id,dir){const t=byId(S.taches||[],id);if(!t)return;const i=TK_COLS.findIndex(x=>x.id===tkCol(t))+dir;if(i<0||i>=TK_COLS.length)return;
-  const col=TK_COLS[i].id;const o={...t,colonne:col};if(col==='fait'){o.faitAt=nowISO();o.faitPar=S.me}else{delete o.faitAt;delete o.faitPar}
-  await save('taches',o);if(col==='fait')toast('Bravo, tâche terminée.')}
+  await tkSetCol(id,TK_COLS[i].id)}
+/* Change la colonne d'une tâche (flèches ‹ › ou glisser-déposer) : « Fait » note qui l'a terminée et quand. */
+async function tkSetCol(id,col){const t=byId(S.taches||[],id);if(!t||!TK_COLS.some(c=>c.id===col)||tkCol(t)===col)return;
+  const o={...t,colonne:col};if(col==='fait'){o.faitAt=nowISO();o.faitPar=S.me}else{delete o.faitAt;delete o.faitPar}
+  await save('taches',o);if(col==='fait')toast('Bravo, tâche terminée.');else toast('Tâche déplacée dans « '+TK_COLS.find(c=>c.id===col).label+' ».')}
+/* Glisser-déposer des cartes entre les colonnes : à la souris dès 6 px de déplacement, au doigt après un appui long
+   (300 ms sans bouger, pour laisser le défilement normal de la page). Une copie de la carte suit le pointeur ; la colonne
+   survolée s'éclaire ; le tableau défile tout seul près des bords. Échap annule. L'état vit dans TK.drag pour survivre
+   aux rafraîchissements de la synchronisation (render) pendant le geste. */
+const TKD={p:null,ghost:null,raf:0,timer:0,justDropped:0};
+function tkDragCard(){return TK.drag&&document.querySelector(`.tcard[data-tkedit="${CSS.escape(TK.drag.id)}"]`)}
+function tkDragStart(){const p=TKD.p;const card=tkDragCard()||p.card;const r=card.getBoundingClientRect();
+  TK.drag.on=true;TK.drag.dx=p.x-r.left;TK.drag.dy=p.y-r.top;
+  const g=card.cloneNode(true);g.classList.add('tk-ghost');g.removeAttribute('data-tkedit');g.removeAttribute('tabindex');g.setAttribute('aria-hidden','true');
+  g.style.width=r.width+'px';document.body.appendChild(g);TKD.ghost=g;
+  card.classList.add('dragging');document.documentElement.classList.add('tk-dragging');
+  try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}
+  tkDragMove(p.x,p.y);TKD.raf=requestAnimationFrame(tkDragScroll)}
+function tkDragOver(x,y){const g=TKD.ghost;if(g)g.style.visibility='hidden';const el=document.elementFromPoint(x,y);if(g)g.style.visibility='';
+  const col=el&&el.closest&&el.closest('.kanban.tk .tcol');return col?col.dataset.tcol:null}
+function tkDragMove(x,y){TKD.p.x=x;TKD.p.y=y;const g=TKD.ghost;if(g)g.style.transform=`translate(${x-TK.drag.dx}px,${y-TK.drag.dy}px) rotate(1.5deg)`;
+  const over=tkDragOver(x,y);if(over!==TK.drag.over){TK.drag.over=over;document.querySelectorAll('.kanban.tk .tcol').forEach(c=>c.classList.toggle('drop',c.dataset.tcol===over&&over!==TK.drag.from))}}
+/* Défilement automatique près des bords : le tableau horizontalement (téléphone), la page verticalement. */
+function tkDragScroll(){if(!TK.drag||!TK.drag.on)return;const {x,y}=TKD.p;const kb=document.querySelector('.kanban.tk');const edge=48,v=n=>Math.ceil(Math.min(edge,n)/edge*14);
+  if(kb){const r=kb.getBoundingClientRect();if(x<r.left+edge)kb.scrollLeft-=v(r.left+edge-x);else if(x>r.right-edge)kb.scrollLeft+=v(x-(r.right-edge))}
+  if(y<edge)window.scrollBy(0,-v(edge-y));else if(y>innerHeight-edge)window.scrollBy(0,v(y-(innerHeight-edge)));
+  tkDragMove(x,y);TKD.raf=requestAnimationFrame(tkDragScroll)}
+function tkDragEnd(drop){clearTimeout(TKD.timer);cancelAnimationFrame(TKD.raf);const d=TK.drag;TK.drag=null;TKD.p=null;
+  if(TKD.ghost){TKD.ghost.remove();TKD.ghost=null}document.documentElement.classList.remove('tk-dragging');
+  document.querySelectorAll('.kanban.tk .tcol.drop').forEach(c=>c.classList.remove('drop'));document.querySelectorAll('.tcard.dragging').forEach(c=>c.classList.remove('dragging'));
+  if(!d||!d.on)return;TKD.justDropped=Date.now();if(drop&&d.over&&d.over!==d.from)tkSetCol(d.id,d.over)}
+document.addEventListener('pointerdown',e=>{if(e.button!==0||TK.drag||TK.edit)return;const card=e.target.closest&&e.target.closest('.kanban.tk .tcard[data-tkedit]');
+  if(!card||e.target.closest('button,a,input,select,textarea'))return;const t=byId(S.taches||[],card.dataset.tkedit);if(!t)return;
+  TK.drag={id:t.id,from:tkCol(t),over:null,on:false,touch:e.pointerType!=='mouse',pid:e.pointerId};TKD.p={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,card};
+  if(TK.drag.touch)TKD.timer=setTimeout(()=>{if(TK.drag&&!TK.drag.on)tkDragStart()},300)});
+document.addEventListener('pointermove',e=>{const d=TK.drag;if(!d||e.pointerId!==d.pid)return;const p=TKD.p;
+  if(!d.on){const far=Math.hypot(e.clientX-p.x0,e.clientY-p.y0)>6;if(!far)return;
+    if(d.touch){tkDragEnd(false);return}p.x=e.clientX;p.y=e.clientY;tkDragStart();return}
+  e.preventDefault();tkDragMove(e.clientX,e.clientY)});
+document.addEventListener('pointerup',e=>{if(TK.drag&&e.pointerId===TK.drag.pid)tkDragEnd(true)});
+document.addEventListener('pointercancel',e=>{if(TK.drag&&e.pointerId===TK.drag.pid)tkDragEnd(false)});
+/* Pendant un glisser au doigt, la page ne défile pas sous le doigt (le défilement automatique prend le relais). */
+document.addEventListener('touchmove',e=>{if(TK.drag&&TK.drag.on)e.preventDefault()},{passive:false});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&TK.drag&&TK.drag.on){e.preventDefault();tkDragEnd(false)}});
+document.addEventListener('contextmenu',e=>{if(TK.drag&&e.target.closest&&e.target.closest('.kanban.tk .tcard'))e.preventDefault()});
+/* Le clic qui suit un dépôt n'ouvre pas la carte. */
+document.addEventListener('click',e=>{if(Date.now()-TKD.justDropped<350&&e.target.closest&&e.target.closest('.kanban.tk')){e.preventDefault();e.stopImmediatePropagation()}},true);
 async function tkAct(a){
   if(a==='tq-new'){TK.edit='new';TK.confirmDel=false;TK.draft={titre:'',note:'',resp:TK.who||'',echeance:'',urgent:false};render();const el=$('#tkTitre');if(el)el.focus();return}
   if(a==='tq-cancel'){TK.edit=null;TK.draft=null;render();return}
