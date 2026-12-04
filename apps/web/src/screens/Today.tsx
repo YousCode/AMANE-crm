@@ -13,11 +13,25 @@ import { parse, sod, addD, sameDay, fmtK, fmtTime, fmtDT, monthBounds, relTime, 
 import { TEAM, mapsLink, telNorm, waLink, type Mission } from '../shared';
 import { photoURL } from '../lib/api';
 import { ConvRow } from './Messages';
+import { EXEMPLE_MISSION_ID, EXEMPLE_NUMERO, EXEMPLE_PDF, exempleHTML, openHTML } from '../lib/exemples';
+import type { Data } from '../lib/rules';
+
+/* Notification « Exemple » : nouveau modèle de devis, pour Amel et Youssouf ; fermeture mémorisée par personne (navigateur). */
+export const EXEMPLE_POUR = ['amel', 'youssouf'];
+const exKey = (id: string) => `amane.exemple.${EXEMPLE_NUMERO}.vu.${id}`;
+const lsGet = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
+const lsSet = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* stockage indisponible : le bandeau reviendra */ } };
+export function ExempleBanner({ me, D }: { me?: string; D: Data }) {
+  const { openDrawer } = useUI(); const [vu, setVu] = useState(() => !!(me && lsGet(exKey(me))));
+  if (!me || !EXEMPLE_POUR.includes(me) || vu) return null;
+  const ouvrir = () => { if (D.missions.some((m) => m.id === EXEMPLE_MISSION_ID)) openDrawer('mission', EXEMPLE_MISSION_ID, 'devis'); else openHTML(exempleHTML(D)); };
+  return <div className={s.exB} role="status" data-testid="exemple-banner"><span className={s.exT}><span className={s.exL}>Exemple</span>Nouveau modèle de devis : <b className="num">{EXEMPLE_NUMERO}</b> (site premium & CRM).</span><span className={s.exA}><button type="button" className="lnk std" onClick={ouvrir} data-testid="exemple-ouvrir">Ouvrir l’exemple</button><a className="lnk std" href={EXEMPLE_PDF} target="_blank" rel="noopener">Voir le PDF</a><button type="button" className="x-s" aria-label="Fermer la notification" onClick={() => { lsSet(exKey(me), '1'); setVu(true); }} data-testid="exemple-fermer"><Icon k="close" /></button></span></div>;
+}
 
 export function TodoList({ T, sel, setSel, limit }: { T: Record<string, Todo[]>; sel: string; setSel: (s: string) => void; limit?: number }) {
   const { openDrawer } = useUI(); const [all, setAll] = useState(false);
   const mine = T[sel] || []; const sh = limit && !all ? mine.slice(0, limit) : mine;
-  const go = (x: Todo) => { if (x.cid) openDrawer('client', x.cid); else if (x.vid) openDrawer('vehicule', x.vid, x.vtab || 'main'); else openDrawer('mission', x.id, x.tab || 'main'); };
+  const go = (x: Todo) => { if (x.cid) openDrawer('client', x.cid); else if (x.pid) openDrawer('partenaire', x.pid); else if (x.vid) openDrawer('vehicule', x.vid, x.vtab || 'main'); else openDrawer('mission', x.id, x.tab || 'main'); };
   return <>
     <div className="todo-tabs" role="group" aria-label="À faire par personne">{TEAM.map((p) => <button key={p.id} type="button" aria-pressed={sel === p.id} onClick={() => { setSel(p.id); setAll(false); }}><Av id={p.id} />{p.nom} <span className="n">{T[p.id].length}</span></button>)}</div>
     {sh.length ? sh.map((x, i) => <button key={i} className="todo" type="button" onClick={() => go(x)}><span className="sev" style={{ background: `var(--${x.sev})` }} /><span><div className="tt" dir="auto">{x.t}</div><div className="td" dir="auto">{x.d}</div></span></button>) : <Empty>Rien en attente pour {teamOf(sel)?.nom}.</Empty>}
@@ -59,6 +73,7 @@ export function Today() {
     items.sort((x, y) => (x.t ? +x.t : 0) - (y.t ? +y.t : 0));
     const nx = nextMission(ms);
     return <>
+      <ExempleBanner me={user?.id} D={D} />
       {nx ? (() => { const m = nx.m, c = cl(m), v = byId(D.vehicules, m.vehiculeId), ch = byId(D.partenaires, m.chauffeurId); const a = parse(m.debut), b = parse(m.fin); const when = nx.cur ? 'En cours · fin prévue' : dayLabel(a);
         const cell = (href: string, ic: string, l: string, blank?: boolean) => href ? <a href={href} target={blank ? '_blank' : undefined} rel={blank ? 'noopener' : undefined}><Icon k={ic} /><span>{l}</span></a> : <span className={s.dis} aria-hidden="true"><Icon k={ic} /><span>{l}</span></span>;
         return <article data-clip="1" className={s.hero} aria-label={nx.cur ? 'Mission en cours' : 'Prochaine mission'}><div className={s.lb}>{nx.cur ? 'Mission en cours' : 'Prochaine mission'}</div><div className={s.tm}><span>{fmtTime(nx.cur ? b : a)}</span><small>{when}</small></div><h3 dir="auto">{m.titre}</h3>
@@ -85,6 +100,7 @@ export function Today() {
   const days = [0, 1, 2].map((i) => addD(sod(now), i));
   const counts = ['nouvelle', 'proposition', 'confirmee', 'encours', 'terminee'].map((st) => ms.filter((m) => m.statut === st).length); const mxC = Math.max(1, ...counts);
   return <>
+    <ExempleBanner me={user?.id} D={D} />
     <div className="kpis">
       <Kpi label="Chiffre du mois" v={fmtK(ca)} h={prevCa ? `${ca >= prevCa ? '+' : ''}${Math.round((ca - prevCa) / prevCa * 100)} % vs mois dernier` : 'Missions confirmées, au prorata des jours'} spark={months} />
       <Kpi label="En négociation" v={fmtK(pipe)} h={`${ms.filter((m) => ['nouvelle', 'proposition'].includes(m.statut)).length} demandes ouvertes`} />

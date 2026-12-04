@@ -326,3 +326,13 @@ button.act-i:hover{background:var(--panel2)}
 .bub .tools button{min-height:44px;padding:10px 8px;margin:-10px 0}
 .att span button{width:44px;height:44px;margin:-10px -10px -10px -4px}
 .chip.cover{height:24px!important;border-radius:12px!important;padding:0 10px!important}
+/* Bloc repliable (Fold) : en-tête cliquable, résumé à droite, chevron. */
+.fold{border:1px solid var(--line2);border-radius:var(--r);background:var(--panel);min-width:0}
+.fold-h{width:100%;display:flex;align-items:center;gap:10px;padding:10px 14px;min-height:48px;background:none;border:0;text-align:left;color:var(--fg);border-radius:var(--r)}
+.fold-t{font-family:var(--f-display);font-size:1.0625rem;white-space:nowrap}
+.fold-m{margin-left:auto;font-size:0.7812rem;color:var(--fg3);text-align:right;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fold-h svg{width:16px;height:16px;flex:0 0 auto;color:var(--fg3);transition:transform .2s}
+.fold.on .fold-h svg{transform:rotate(180deg)}
+.fold-h:hover .fold-t{color:var(--accent)}
+.fold-b{padding:4px 14px 14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.fold-h>svg{margin-left:auto}.fold-m~svg{margin-left:0}

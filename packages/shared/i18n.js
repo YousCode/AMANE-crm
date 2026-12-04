@@ -52,6 +52,74 @@ const DOC = {
   },
 };
 
+// Textes du gabarit A4 des documents (devis, facture, carnet de séjour), repris du CRM historique.
+Object.assign(DOC.FR, { issuer: 'Émis par', house: 'Conciergerie privée · Paris', dueDate: 'Échéance {date}', paidStamp: 'Acquittée', ttcNote: 'Montants en euros, TTC. TVA 20 % sur les prestations de services.', thanks: 'Merci de votre confiance.', print: 'Enregistrer en PDF', yourContact: 'Votre interlocuteur' });
+Object.assign(DOC.EN, { issuer: 'Issued by', house: 'Private concierge · Paris', dueDate: 'Due {date}', paidStamp: 'Paid', ttcNote: 'Amounts in euros, VAT included. VAT 20% on services.', thanks: 'Thank you for your trust.', print: 'Save as PDF', yourContact: 'Your contact' });
+Object.assign(DOC.ES, { issuer: 'Emitido por', house: 'Conserjería privada · París', dueDate: 'Vencimiento {date}', paidStamp: 'Pagada', ttcNote: 'Importes en euros, IVA incluido. IVA 20 % sobre los servicios.', thanks: 'Gracias por su confianza.', print: 'Guardar en PDF', yourContact: 'Su contacto' });
+Object.assign(DOC.AR, { issuer: 'صادر عن', house: 'كونسيرج خاص · باريس', dueDate: 'تاريخ الاستحقاق {date}', paidStamp: 'مدفوعة', ttcNote: 'المبالغ باليورو شاملة الضريبة. ضريبة القيمة المضافة 20٪ على الخدمات.', thanks: 'شكراً لثقتكم.', print: 'حفظ بصيغة PDF', yourContact: 'جهة تواصلكم' });
+
+// Gabarit A4 détaillé des devis et factures : objet, sections, échéancier, planning, inclus, conditions, signatures, pagination.
+Object.assign(DOC.FR, {
+  'unit.nuit': 'nuit', 'unit.personne': 'personne', 'unit.trajet': 'trajet', 'unit.mois': 'mois', 'unit.page': 'page',
+  'units.jour': 'jours', 'units.heure': 'heures', 'units.forfait': 'forfaits', 'units.nuit': 'nuits', 'units.personne': 'personnes', 'units.trajet': 'trajets', 'units.mois': 'mois', 'units.page': 'pages',
+  yourContactF: 'Votre interlocutrice', object: 'Objet', nature: 'Nature', delay: 'Délai', refShort: 'Réf.', puShort: 'PU HT', suite: '(suite)', cont: 'Suite',
+  contQuote: 'Suite du devis page {n}', contInvoice: 'Suite de la facture page {n}', contProg: 'Suite du programme page {n}',
+  schedule: 'Échéancier de paiement', ttcShort: 'TTC', scheduleNote: 'Chaque échéance donne lieu à une facture. Le démarrage de la prestation intervient à réception de l’acompte.',
+  planning: 'Planning prévisionnel', planningNote: 'Délais donnés à compter de l’acompte, sous réserve de la remise dans les temps des éléments nécessaires.', incl: 'Inclus', excl: 'Non inclus',
+  condValid: 'Devis valable {n} jours. Montants exprimés en euros hors taxes, TVA {rate} % en sus.', condAccept: 'Il vaut contrat dès son acceptation : signature précédée de la mention « Bon pour accord », ou acceptation en ligne.',
+  condInvoice: 'Montants exprimés en euros hors taxes, TVA {rate} % en sus. Facture payable au plus tard le {date}.',
+  condB2B: 'Paiement par virement. Pas d’escompte pour paiement anticipé. En cas de retard : pénalités au taux de 3 fois le taux d’intérêt légal et indemnité forfaitaire de {fee} pour frais de recouvrement (art. L441-10 du Code de commerce).',
+  condB2C: 'Acompte de 30 % à la confirmation, solde à la remise des clés ou au début de la prestation. Dépôt de garantie par pré-autorisation bancaire pour les locations.',
+  condB2CSched: 'Règlement selon l’échéancier ci-dessus. Dépôt de garantie par pré-autorisation bancaire pour les locations.',
+  holder: 'Titulaire', payRef: 'Référence à rappeler :', forAmane: 'Pour Amane', dateSign: 'Date et signature', theClient: 'Le client', clientSign: 'Date, signature et mention « Bon pour accord »',
+  capital: 'Capital social {capital}', capitalOf: '{forme} au capital de {capital}', vatNo: 'TVA',
+});
+Object.assign(DOC.EN, {
+  'unit.nuit': 'night', 'unit.personne': 'person', 'unit.trajet': 'trip', 'unit.mois': 'month', 'unit.page': 'page',
+  'units.jour': 'days', 'units.heure': 'hours', 'units.forfait': 'flat fees', 'units.nuit': 'nights', 'units.personne': 'people', 'units.trajet': 'trips', 'units.mois': 'months', 'units.page': 'pages',
+  yourContactF: 'Your contact', object: 'Subject', nature: 'Type', delay: 'Lead time', refShort: 'Ref.', puShort: 'Unit price', suite: '(continued)', cont: 'Continued',
+  contQuote: 'Quotation continues on page {n}', contInvoice: 'Invoice continues on page {n}', contProg: 'Programme continues on page {n}',
+  schedule: 'Payment schedule', ttcShort: 'incl. VAT', scheduleNote: 'Each instalment is invoiced separately. The service starts upon receipt of the deposit.',
+  planning: 'Provisional schedule', planningNote: 'Lead times run from receipt of the deposit, provided the required materials are supplied on time.', incl: 'Included', excl: 'Not included',
+  condValid: 'Quotation valid for {n} days. Amounts in euros excluding VAT, VAT at {rate}% added.', condAccept: 'It becomes binding upon acceptance: signature preceded by the words “Approved”, or online acceptance.',
+  condInvoice: 'Amounts in euros excluding VAT, VAT at {rate}% added. Invoice payable no later than {date}.',
+  condB2B: 'Payment by bank transfer. No discount for early payment. Late payment: penalties at three times the French legal interest rate and a fixed recovery fee of {fee} (art. L441-10 of the French Commercial Code).',
+  condB2C: '30% deposit on confirmation, balance on handover of the keys or at the start of the service. Security deposit by card pre-authorisation for rentals.',
+  condB2CSched: 'Payment according to the schedule above. Security deposit by card pre-authorisation for rentals.',
+  holder: 'Account holder', payRef: 'Payment reference:', forAmane: 'For Amane', dateSign: 'Date and signature', theClient: 'The client', clientSign: 'Date, signature and the words “Approved”',
+  capital: 'Share capital {capital}', capitalOf: '{forme} with share capital of {capital}', vatNo: 'VAT',
+});
+Object.assign(DOC.ES, {
+  'unit.nuit': 'noche', 'unit.personne': 'persona', 'unit.trajet': 'trayecto', 'unit.mois': 'mes', 'unit.page': 'página',
+  'units.jour': 'días', 'units.heure': 'horas', 'units.forfait': 'tarifas fijas', 'units.nuit': 'noches', 'units.personne': 'personas', 'units.trajet': 'trayectos', 'units.mois': 'meses', 'units.page': 'páginas',
+  yourContactF: 'Su contacto', object: 'Objeto', nature: 'Naturaleza', delay: 'Plazo', refShort: 'Ref.', puShort: 'P. unit.', suite: '(continuación)', cont: 'Continuación',
+  contQuote: 'El presupuesto continúa en la página {n}', contInvoice: 'La factura continúa en la página {n}', contProg: 'El programa continúa en la página {n}',
+  schedule: 'Calendario de pagos', ttcShort: 'IVA incl.', scheduleNote: 'Cada vencimiento da lugar a una factura. La prestación comienza a la recepción del anticipo.',
+  planning: 'Planificación prevista', planningNote: 'Plazos contados a partir del anticipo, siempre que los elementos necesarios se entreguen a tiempo.', incl: 'Incluido', excl: 'No incluido',
+  condValid: 'Presupuesto válido {n} días. Importes en euros sin IVA, IVA del {rate} % aparte.', condAccept: 'Tiene valor de contrato desde su aceptación: firma precedida de la mención «Conforme», o aceptación en línea.',
+  condInvoice: 'Importes en euros sin IVA, IVA del {rate} % aparte. Factura pagadera a más tardar el {date}.',
+  condB2B: 'Pago por transferencia. Sin descuento por pronto pago. En caso de retraso: penalizaciones al triple del tipo de interés legal francés e indemnización fija de {fee} por gastos de cobro (art. L441-10 del Código de Comercio francés).',
+  condB2C: 'Anticipo del 30 % a la confirmación, saldo a la entrega de las llaves o al inicio de la prestación. Depósito de garantía mediante preautorización bancaria para los alquileres.',
+  condB2CSched: 'Pago según el calendario anterior. Depósito de garantía mediante preautorización bancaria para los alquileres.',
+  holder: 'Titular', payRef: 'Referencia a indicar:', forAmane: 'Por Amane', dateSign: 'Fecha y firma', theClient: 'El cliente', clientSign: 'Fecha, firma y mención «Conforme»',
+  capital: 'Capital social {capital}', capitalOf: '{forme} con capital social de {capital}', vatNo: 'IVA',
+});
+Object.assign(DOC.AR, {
+  'unit.nuit': 'ليلة', 'unit.personne': 'شخص', 'unit.trajet': 'رحلة', 'unit.mois': 'شهر', 'unit.page': 'صفحة',
+  'units.jour': 'أيام', 'units.heure': 'ساعات', 'units.forfait': 'مبالغ ثابتة', 'units.nuit': 'ليالٍ', 'units.personne': 'أشخاص', 'units.trajet': 'رحلات', 'units.mois': 'أشهر', 'units.page': 'صفحات',
+  yourContactF: 'جهة تواصلكم', object: 'الموضوع', nature: 'الطبيعة', delay: 'المدة', refShort: 'المرجع', puShort: 'سعر الوحدة', suite: '(تتمة)', cont: 'تتمة',
+  contQuote: 'يتبع عرض السعر في الصفحة {n}', contInvoice: 'تتبع الفاتورة في الصفحة {n}', contProg: 'يتبع البرنامج في الصفحة {n}',
+  schedule: 'جدول الدفعات', ttcShort: 'شامل الضريبة', scheduleNote: 'تصدر فاتورة عن كل دفعة. تبدأ الخدمة عند استلام الدفعة المقدمة.',
+  planning: 'الجدول الزمني المتوقع', planningNote: 'تُحسب المدد ابتداءً من استلام الدفعة المقدمة، شرط تسليم العناصر اللازمة في الوقت المحدد.', incl: 'مشمول', excl: 'غير مشمول',
+  condValid: 'العرض صالح لمدة {n} يوماً. المبالغ باليورو دون ضريبة، وتضاف ضريبة القيمة المضافة بنسبة {rate}٪.', condAccept: 'يصبح العرض ملزماً عند قبوله: توقيع مسبوق بعبارة «موافق عليه»، أو قبول عبر الإنترنت.',
+  condInvoice: 'المبالغ باليورو دون ضريبة، وتضاف ضريبة القيمة المضافة بنسبة {rate}٪. تُستحق الفاتورة في موعد أقصاه {date}.',
+  condB2B: 'الدفع بالتحويل البنكي. لا خصم على الدفع المبكر. في حال التأخير: غرامات بثلاثة أضعاف سعر الفائدة القانوني وتعويض ثابت قدره {fee} عن مصاريف التحصيل (المادة L441-10 من القانون التجاري الفرنسي).',
+  condB2C: 'دفعة مقدمة 30٪ عند التأكيد، والباقي عند تسليم المفاتيح أو بداية الخدمة. تأمين عبر حجز مسبق على البطاقة البنكية للتأجير.',
+  condB2CSched: 'الدفع وفق الجدول أعلاه. تأمين عبر حجز مسبق على البطاقة البنكية للتأجير.',
+  holder: 'صاحب الحساب', payRef: 'المرجع المطلوب ذكره:', forAmane: 'عن Amane', dateSign: 'التاريخ والتوقيع', theClient: 'العميل', clientSign: 'التاريخ والتوقيع وعبارة «موافق عليه»',
+  capital: 'رأس المال {capital}', capitalOf: '{forme} برأس مال قدره {capital}', vatNo: 'الرقم الضريبي',
+});
+
 // Réponses rapides WhatsApp (variables : prenom, voiture, heure, lieu, date, chauffeur, montant, lien, numero).
 const QUICK = {
   FR: {

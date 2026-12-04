@@ -12,9 +12,9 @@ export type ContratStatut = 'a_rediger' | 'envoye' | 'signe';
 export type CautionStatut = 'aucune' | 'preautorisee' | 'encaissee' | 'restituee';
 export type PaiementStatut = 'non' | 'acompte' | 'solde';
 export type DevisStatut = 'brouillon' | 'envoye' | 'accepte' | 'refuse';
-export type Unite = 'jour' | 'heure' | 'forfait';
+export type Unite = 'forfait' | 'jour' | 'heure' | 'nuit' | 'personne' | 'trajet' | 'mois' | 'page';
 export type Moyen = 'virement' | 'cb' | 'especes' | 'lien';
-export type PartType = 'chauffeur' | 'restaurant' | 'hotel' | 'boutique' | 'garage' | 'assurance' | 'autre';
+export type PartType = 'chauffeur' | 'loueur' | 'restaurant' | 'hotel' | 'boutique' | 'garage' | 'assurance' | 'autre';
 export type ProgType = 'transfert' | 'restaurant' | 'shopping' | 'visite' | 'hotel' | 'autre';
 export type JournalType = 'entretien' | 'reparation' | 'dommage' | 'pv' | 'controle' | 'autre';
 export type Priorite = 'haute' | 'normale' | 'basse';
@@ -57,13 +57,44 @@ export interface Client extends ServerFields {
   allergies?: string;
   marques?: string;
   attentions?: string[];
+  /** Client professionnel : raison sociale, forme juridique, SIREN, adresse de facturation, TVA intracommunautaire. */
+  societe?: string;
+  forme?: string;
+  siren?: string;
+  adresse?: string;
+  tvaIntra?: string;
   _demo?: number;
 }
 
-export interface Ligne { d: string; q: number | string; u: Unite | string; pu: number | string }
+/**
+ * Ligne de devis. `type: 'section'` : intertitre (A, B, C…) sans montant ; les lignes qui suivent lui appartiennent
+ * et sont numérotées A1, A2… sur le document. `note` : précision en petit sous la désignation.
+ */
+export interface Ligne { d: string; q?: number | string; u?: Unite | string; pu?: number | string; type?: 'ligne' | 'section'; note?: string }
+/** Échéance de paiement : part du TTC (en %) et moment (« À la signature »). */
+export interface Echeance { pct: number | string; label: string }
+/** Étape du planning prévisionnel : quand (« Sem. 1 », « 12 mars »), quoi, précision. */
+export interface EtapePlanning { quand: string; quoi: string; note?: string }
 export interface Reglement { date?: string; moyen?: Moyen | string; montant: number | string; note?: string }
 export interface Devis {
   numero?: string;
+  /** Objet du devis (défaut : titre de la demande). */
+  objet?: string;
+  /** Nature de la prestation (« Prestation de services », « Location de véhicule »). */
+  nature?: string;
+  /** Délai ou durée (« 9 semaines », « 3 jours »). */
+  delai?: string;
+  /** Référence courte affichée à côté de l'objet. */
+  ref?: string;
+  /** Durée de validité du devis en jours (défaut 15). */
+  validite?: number | string;
+  /** Échéancier de paiement ; la somme des parts vaut 100 %. */
+  echeancier?: Echeance[];
+  planning?: EtapePlanning[];
+  inclus?: string[];
+  exclus?: string[];
+  /** Conditions particulières, affichées avant les conditions générales. */
+  conditions?: string;
   date?: string;
   statut?: DevisStatut;
   lignes?: Ligne[];
@@ -93,6 +124,8 @@ export interface Contrat {
 
 export interface Mission extends ServerFields {
   titre: string;
+  /** Demandes de disponibilité envoyées aux prestataires (une par véhicule). */
+  dispoDemandes?: DispoDemande[];
   clientId?: string;
   service?: ServiceId | string;
   vehiculeId?: string;
@@ -123,6 +156,11 @@ export interface Mission extends ServerFields {
 }
 
 export interface JournalEntree { dt: string; type: JournalType | string; cout?: number | string; notes?: string; km?: number | string }
+export interface DispoPeriode { du: string; au: string }
+export type DispoStatut = 'envoyee' | 'oui' | 'non';
+/** Demande de disponibilité envoyée à un prestataire pour une mission. */
+export interface DispoDemande { vehiculeId: string; partenaireId: string; statut: DispoStatut; envoyeAt?: string; reponduAt?: string; canal?: 'whatsapp' | 'lien' | 'portail' | string; par?: string }
+
 export interface Vehicule extends ServerFields {
   nom: string;
   categorie?: string;
@@ -138,6 +176,14 @@ export interface Vehicule extends ServerFields {
   ordre?: number;
   photos?: string[];
   journal?: JournalEntree[];
+  /** Prestataire (partenaire de type « loueur ») propriétaire du véhicule ; vide = véhicule de la maison. */
+  partenaireId?: string;
+  /** Ce que la maison paie au prestataire, par jour. */
+  prixAchatJour?: number | string;
+  /** Jours où le prestataire déclare le véhicule disponible. */
+  dispos?: DispoPeriode[];
+  /** Véhicule proposé par le prestataire depuis son portail, pas encore validé par l'équipe. */
+  aValider?: boolean;
 }
 
 export interface Service extends ServerFields { nom: string; description?: string; tarif?: string; ordre?: number }
@@ -152,6 +198,15 @@ export interface Partenaire extends ServerFields {
   langues?: string;
   adresse?: string;
   commission?: number | string;
+  /** Jeton du portail prestataire (/p/:token), posé par le serveur. */
+  portailToken?: string;
+  portailAt?: string;
+  /** Inscription reçue par le formulaire public, pas encore validée par l'équipe. */
+  aValider?: boolean;
+  /** Société, SIREN et véhicules annoncés à l'inscription. */
+  societe?: string;
+  siren?: string;
+  inscription?: { at: string; vehicules?: string; message?: string };
   notes?: string;
   actif?: boolean;
   photoId?: string;
@@ -268,7 +323,7 @@ export interface Relance {
 }
 
 export interface DevisTotals { ht: number; rem: number; base: number; tva: number; rate: number; ttc: number; paid: number; solde: number }
-export interface VehicleState { k: 'f' | 'b' | 'o' | 'off'; m?: Mission; t?: string }
+export interface VehicleState { k: 'f' | 'b' | 'o' | 'off'; m?: Mission; t?: string; /** véhicule de prestataire hors de ses jours déclarés : il faut lui demander */ ask?: boolean }
 export interface ValidationResult { ok: boolean; errors: Record<string, string> }
 
 export interface SyncResponse {
@@ -414,3 +469,64 @@ export function validateDevis(obj: unknown): ValidationResult;
 export function validateVehicule(obj: unknown): ValidationResult;
 export function validatePartenaire(obj: unknown): ValidationResult;
 export function validateService(obj: unknown): ValidationResult;
+
+// ---------- documents A4 (devis, facture, carnet de séjour) ----------
+export type MaisonKey = 'raison' | 'capital' | 'adresse' | 'siren' | 'rcs' | 'siret' | 'tva' | 'titulaire' | 'iban' | 'bic' | 'tel' | 'email' | 'site';
+export type Maison = Record<MaisonKey, string>;
+export const MAISON_FIELDS: readonly { k: MaisonKey; label: string; placeholder: string }[];
+export const DOC_COLORS: Readonly<Record<string, string>>;
+export function escHtml(s: unknown): string;
+/** reglages/maison complété par des valeurs par défaut (ex. BANK_IBAN côté serveur). */
+export function maisonInfo(raw?: Partial<Record<MaisonKey, unknown>> | null, defaults?: Partial<Record<MaisonKey, unknown>> | null): Maison;
+/** Champs légaux manquants pour une facture conforme. */
+export function maisonMissing(m?: Partial<Maison> | null): MaisonKey[];
+/** Feuille A4 autonome, paginée à l'écran large et à l'impression (script inline) ; `short` = bandeau compact des pages suivantes, `next` = « Suite … page {n} ». */
+export function docShell(o: { lang?: string; title?: string; body?: string; legal?: boolean; kind?: string; num?: string; meta?: string; short?: { title?: string; meta?: string }; next?: string; maison?: Partial<Maison> | null; placeholders?: boolean; after?: string; extraHead?: string }): string;
+/** SIREN (9 chiffres) ou SIRET (14) saisi sans espaces → « 133 180 562 » / « 133 180 562 00018 ». */
+export function fmtId(v: unknown, n: 9 | 14): string;
+/** Lignes numérotées comme sur le document : sections A, B… avec sous-total HT, lignes A1, A2… (hors section : 1, 2…). */
+export function devisRows(dv: Partial<Devis> | null | undefined): { type: 'section' | 'ligne'; code: string; ligne: Ligne; total: number; section?: string }[];
+/** Montants TTC de l'échéancier, au centime ; la dernière échéance absorbe l'écart d'arrondi quand les parts font 100 %. */
+export function echeancierAmounts(dv: Partial<Devis> | null | undefined, ttc?: number): { pct: number; label: string; montant: number }[];
+export function devisDoc(o: { mission: Partial<Mission> & Record<string, any>; client?: Partial<Client> | null; kind?: 'devis' | 'facture'; maison?: Partial<Maison> | null; placeholders?: boolean; after?: string; lang?: string }): string;
+export function programmeSteps<T extends { dt?: string }>(mission: { programme?: T[] } | null | undefined): T[];
+export function carnetDoc(o: { mission: Partial<Mission> & Record<string, any>; client?: Partial<Client> | null; partenaires?: readonly { id?: string; _id?: string; nom?: string; adresse?: string }[]; maison?: Partial<Maison> | null; lang?: string }): string;
+
+// ---------- éditeur de devis (logique pure, partagée avec le CRM historique) ----------
+/** Numéro affiché de chaque ligne : « A », « B »… pour une section, « A1 », « A2 »… pour ses lignes, « 1 », « 2 »… avant toute section. */
+export function lineNums(ls: readonly Ligne[] | null | undefined): string[];
+/** Sous-total HT de chaque section, indexé par la position de la section. */
+export function sectionTotals(ls: readonly Ligne[] | null | undefined): Record<number, number>;
+/** Fin (exclue) du bloc d'une section. */
+export function blockEnd(ls: readonly Ligne[], i: number): number;
+/** Peut-on monter (-1) / descendre (1) l'élément `i` ? */
+export function canMove(ls: readonly Ligne[] | null | undefined, i: number, dir: -1 | 1): boolean;
+/** Monte ou descend une ligne (échange avec la voisine) ou une section avec toutes ses lignes. */
+export function moveLine<T extends Ligne>(ls: readonly T[] | null | undefined, i: number, dir: -1 | 1): { lignes: T[]; index: number };
+/** Duplique une ligne, ou une section avec toutes ses lignes. */
+export function duplicateLine<T extends Ligne>(ls: readonly T[] | null | undefined, i: number): { lignes: T[]; index: number };
+/** Préréglages d'échéancier : « 30 / 70 », « 30 / 40 / 30 », « 100 % à la commande ». */
+export const ECH_PRESETS: readonly { readonly id: string; readonly label: string; readonly items: readonly Echeance[] }[];
+export function echSum(e?: readonly Echeance[] | null): number;
+export function echOk(e?: readonly Echeance[] | null): boolean;
+/** « Les échéances totalisent 90 % : il manque 10 %. » (chaîne vide quand la somme fait 100 %). */
+export function echMessage(e?: readonly Echeance[] | null): string;
+/** Champs copiés par « Reprendre un devis » (jamais numéro, statut, dates, règlements, facture ni lien). */
+export const REPRISE_KEYS: readonly ('lignes' | 'echeancier' | 'planning' | 'inclus' | 'exclus' | 'conditions' | 'nature' | 'delai')[];
+export function reprendreDevis(src: Devis, cible?: Devis | null): Devis;
+
+// ---------- devis exemple D-2026-0003 ----------
+export const EXEMPLE_NUMERO: string;
+export const EXEMPLE_TITRE: string;
+/** « exemples/devis-exemple-D-2026-0003.pdf », relatif à la base du back-office (/app/ en production). */
+export const EXEMPLE_PDF_PATH: string;
+/** Devis modèle complet (4 sections, 18 lignes, 13 750 € HT, 16 500 € TTC), figé. */
+export const EXEMPLE_DEVIS: Readonly<Devis & { lignes: Ligne[] }>;
+
+// ---------- véhicules des prestataires ----------
+export const DISPO_ST: readonly Labelled<DispoStatut>[];
+export function normDispos(list: unknown): DispoPeriode[];
+export function dispoCovers(v: { dispos?: DispoPeriode[] } | null | undefined, a: string | Date, b?: string | Date): boolean;
+export function addDispo(dispos: DispoPeriode[] | undefined, a: string | Date, b?: string | Date): DispoPeriode[];
+export function dispoDemandeOf(m: { dispoDemandes?: DispoDemande[] } | null | undefined, vehiculeId: string): DispoDemande | null;
+export function margePrestataire(m: { debut?: string; fin?: string; montant?: number | string } | null | undefined, v: { partenaireId?: string; prixAchatJour?: number | string } | null | undefined): { cout: number; vente: number; marge: number; taux: number } | null;
