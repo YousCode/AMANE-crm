@@ -140,7 +140,7 @@ test('ancien CRM servi par Express : devis premium (exemple repris, sections, é
   await ctx.close();
 });
 
-test('ancien CRM servi par Express : tâches d’équipe déplacées par glisser-déposer (souris et appui long au doigt)', { skip: !chromium && 'playwright absent' }, async () => {
+test('ancien CRM servi par Express : tâches d’équipe déplacées par glisser-déposer (souris, et appui long au doigt sur téléphone)', { skip: !chromium && 'playwright absent' }, async () => {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 860 } });
   await ctx.route('**', (r) => {
     const u = new URL(r.request().url());
@@ -160,7 +160,7 @@ test('ancien CRM servi par Express : tâches d’équipe déplacées par glisser
   await p.waitForSelector('#login', { state: 'hidden', timeout: 10000 });
   await p.evaluate(() => { location.hash = 'taches'; });
   await p.waitForSelector('.kanban.tk');
-  for (const titre of ['Relancer le carrossier', 'Préparer la Classe V']) {
+  for (const titre of ['Relancer le carrossier', 'Préparer la Classe V', 'Réserver le Ritz']) {
     await p.click('[data-act="tq-new"]');
     await p.fill('#tkTitre', titre);
     await p.click('[data-act="tq-save"]');
@@ -191,22 +191,82 @@ test('ancien CRM servi par Express : tâches d’équipe déplacées par glisser
   await p.keyboard.press('Escape');
   await p.mouse.up();
   assert.equal(await colOf('Préparer la Classe V'), 'afaire', 'Échap : la carte reste à sa place');
-  // Doigt : un appui long puis on glisse jusqu’à « Fait » ; un glissement rapide sans appui long laisse défiler la page
-  const touch = (sel, target, hold) => p.evaluate(async ({ sel, target, hold }) => {
-    const el = [...document.querySelectorAll('.tcard')].find((e) => e.querySelector('.tk-t').textContent.includes(sel));
-    const r = el.getBoundingClientRect(); const to = document.querySelector(`.tcol[data-tcol="${target}"]`).getBoundingClientRect();
-    const ev = (type, x, y, t) => (t || document).dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 7, pointerType: 'touch', isPrimary: true, button: 0, buttons: 1, clientX: x, clientY: y }));
-    const x0 = r.left + 30, y0 = r.top + 20;
-    ev('pointerdown', x0, y0, el);
-    await new Promise((s) => setTimeout(s, hold));
-    for (let i = 1; i <= 8; i++) { ev('pointermove', x0 + (to.left + 60 - x0) * i / 8, y0 + (to.top + 60 - y0) * i / 8); await new Promise((s) => setTimeout(s, 20)); }
-    ev('pointerup', to.left + 60, to.top + 60);
-  }, { sel, target, hold });
-  await touch('Préparer la Classe V', 'fait', 0);
-  assert.equal(await colOf('Préparer la Classe V'), 'afaire', 'sans appui long, le doigt ne déplace rien (la page défile)');
-  await touch('Préparer la Classe V', 'fait', 420);
-  await p.waitForFunction(() => { const c = [...document.querySelectorAll('.tcard .tk-t')].find((e) => e.textContent.includes('Préparer la Classe V')); return c && c.closest('.tcol').dataset.tcol === 'fait'; }, null, { timeout: 5000 });
-  // Le serveur a bien reçu les deux déplacements
+  // Lâchée sous une colonne plus courte que les autres : la colonne visée se lit à l'horizontale
+  const kb = await box(p.locator('.kanban.tk'));
+  const av = await box(p.locator('.tcol[data-tcol="avalider"]'));
+  assert.ok(av.y + av.height < kb.y + kb.height - 30, 'la colonne « À valider » est plus courte que le tableau');
+  const c0 = await box(card('Réserver le Ritz'));
+  await p.mouse.move(c0.x + 20, c0.y + 20);
+  await p.mouse.down();
+  await p.mouse.move(av.x + av.width / 2, kb.y + kb.height - 12, { steps: 10 });
+  assert.equal(await p.locator('.tcol.drop[data-tcol="avalider"]').count(), 1, 'la colonne visée s’éclaire');
+  await p.mouse.up();
+  await p.waitForFunction(() => { const c = [...document.querySelectorAll('.tcard .tk-t')].find((e) => e.textContent.includes('Réserver le Ritz')); return c && c.closest('.tcol').dataset.tcol === 'avalider'; }, null, { timeout: 5000 });
+  // Lâchée dans l'espace entre deux colonnes : la plus proche
+  const c1 = await box(card('Réserver le Ritz'));
+  const fa = await box(p.locator('.tcol[data-tcol="fait"]'));
+  await p.mouse.move(c1.x + 20, c1.y + 20);
+  await p.mouse.down();
+  await p.mouse.move(fa.x - 3, fa.y + 40, { steps: 10 });
+  await p.mouse.up();
+  await p.waitForFunction(() => { const c = [...document.querySelectorAll('.tcard .tk-t')].find((e) => e.textContent.includes('Réserver le Ritz')); return c && c.closest('.tcol').dataset.tcol === 'fait'; }, null, { timeout: 5000 });
+  assert.deepEqual(errs, [], 'aucune erreur JavaScript dans la page (souris)');
+  await ctx.close();
+
+  // Téléphone, vrais événements tactiles (CDP) : le navigateur gère lui-même le défilement et peut reprendre le geste
+  const mctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  await mctx.route('**', (rt) => { const u = new URL(rt.request().url()); if (u.origin === base) return rt.continue(); return rt.fulfill({ body: '', contentType: 'text/css' }); });
+  const m = await mctx.newPage();
+  m.on('pageerror', (e) => errs.push(e.message));
+  await m.goto(base + '/crm');
+  await m.waitForSelector('#login', { timeout: 10000 });
+  await m.tap('#login [data-lgwho="amel"]');
+  await m.waitForSelector('#lgPad');
+  for (const k of '1234') await m.tap(`#login [data-key="${k}"]`);
+  await m.tap('#login [data-key="ok"]');
+  await m.waitForSelector('#login', { state: 'hidden', timeout: 10000 });
+  await m.evaluate(() => { location.hash = 'taches'; });
+  await m.waitForSelector('.kanban.tk .tcard');
+  const cdp = await mctx.newCDPSession(m);
+  const finger = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+  const mcol = (t) => m.evaluate((x) => { const c = [...document.querySelectorAll('.tcard .tk-t')].find((e) => e.textContent.includes(x)); return c ? c.closest('.tcol').dataset.tcol : null; }, t);
+  const mcard = async (t) => {
+    await m.evaluate((x) => { [...document.querySelectorAll('.tcard')].find((e) => e.textContent.includes(x)).scrollIntoView({ block: 'center' }); }, t);
+    await m.waitForTimeout(250);
+    return m.evaluate((x) => { const r = [...document.querySelectorAll('.tcard')].find((e) => e.textContent.includes(x)).getBoundingClientRect(); return { x: r.x + 40, y: r.y + 20 }; }, t);
+  };
+  // Un glissement sans appui long fait défiler la page, sans rien déplacer
+  let q = await mcard('Préparer la Classe V');
+  const y0 = await m.evaluate(() => scrollY);
+  await finger('touchStart', q.x, q.y);
+  for (let i = 1; i <= 8; i++) { await finger('touchMove', q.x, q.y - 25 * i); await m.waitForTimeout(16); }
+  await finger('touchEnd');
+  await m.waitForTimeout(400);
+  assert.equal(await m.locator('.tk-ghost').count(), 0, 'pas de glisser sans appui long');
+  assert.ok((await m.evaluate(() => scrollY)) > y0, 'la page a défilé sous le doigt');
+  assert.equal(await mcol('Préparer la Classe V'), 'afaire');
+  // Une touche brève ouvre la carte
+  q = await mcard('Préparer la Classe V');
+  await finger('touchStart', q.x, q.y);
+  await finger('touchEnd');
+  await m.waitForSelector('.tk-form', { timeout: 3000 });
+  await m.tap('[data-act="tq-cancel"]');
+  await m.waitForFunction(() => !document.querySelector('.tk-form'));
+  // Appui long, puis on glisse au bord droit : le tableau défile seul jusqu'à « Fait », où l'on lâche
+  q = await mcard('Préparer la Classe V');
+  await finger('touchStart', q.x, q.y);
+  await m.waitForTimeout(450);
+  assert.equal(await m.locator('.tk-ghost').count(), 1, 'l’appui long attrape la carte');
+  for (let i = 1; i <= 8; i++) { await finger('touchMove', q.x + (372 - q.x) * i / 8, q.y + 8 * i); await m.waitForTimeout(20); }
+  await m.waitForFunction(() => document.querySelector('.tcol.drop[data-tcol="fait"]'), null, { timeout: 5000, polling: 50 }).catch(() => {});
+  for (let i = 0; i < 4; i++) { await finger('touchMove', 372 + (i % 2), q.y + 64); await m.waitForTimeout(20); }
+  assert.equal(await m.locator('.tcol.drop[data-tcol="fait"]').count(), 1, 'le tableau a défilé jusqu’à « Fait », qui s’éclaire');
+  assert.ok((await m.evaluate(() => document.querySelector('.kanban.tk').scrollLeft)) > 600);
+  await finger('touchEnd');
+  await m.waitForFunction(() => { const c = [...document.querySelectorAll('.tcard .tk-t')].find((e) => e.textContent.includes('Préparer la Classe V')); return c && c.closest('.tcol').dataset.tcol === 'fait'; }, null, { timeout: 5000 });
+  assert.equal(await m.locator('.tk-ghost').count(), 0);
+  assert.equal(await m.locator('.tk-form').count(), 0, 'le dépôt n’ouvre pas la carte');
+  // Le serveur a bien reçu les déplacements
   const login = await fetch(base + '/api/auth/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ userId: 'aziz', pin: '1234' }) });
   const cookie = login.headers.get('set-cookie').split(';')[0];
   const deadline = Date.now() + 8000;
@@ -214,7 +274,8 @@ test('ancien CRM servi par Express : tâches d’équipe déplacées par glisser
   while (Date.now() < deadline) {
     ts = (await (await fetch(base + '/api/sync', { headers: { cookie } })).json()).changes.taches || [];
     const r = ts.find((x) => x.titre === 'Relancer le carrossier'); const c = ts.find((x) => x.titre === 'Préparer la Classe V');
-    if (r && c && r.colonne === 'encours' && c.colonne === 'fait') break;
+    const z = ts.find((x) => x.titre === 'Réserver le Ritz');
+    if (r && c && z && r.colonne === 'encours' && c.colonne === 'fait' && z.colonne === 'fait') break;
     await new Promise((s) => setTimeout(s, 300));
   }
   const r = ts.find((x) => x.titre === 'Relancer le carrossier'); const c = ts.find((x) => x.titre === 'Préparer la Classe V');
@@ -222,6 +283,7 @@ test('ancien CRM servi par Express : tâches d’équipe déplacées par glisser
   assert.equal(c && c.colonne, 'fait');
   assert.equal(c.faitPar, 'amel', '« Fait » note qui l’a terminée');
   assert.ok(c.faitAt);
+  assert.equal((ts.find((x) => x.titre === 'Réserver le Ritz') || {}).colonne, 'fait');
   assert.deepEqual(errs, [], 'aucune erreur JavaScript dans la page');
-  await ctx.close();
+  await mctx.close();
 });

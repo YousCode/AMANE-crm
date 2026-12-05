@@ -222,6 +222,8 @@ body.is-dragging{user-select:none;-webkit-user-select:none}
 .tcol.drop{background:var(--bx-soft);box-shadow:inset 0 0 0 1.5px var(--accent)}
 .tk-ghost{position:fixed;left:0;top:0;z-index:90;margin:0;pointer-events:none;box-shadow:0 18px 40px -12px rgba(17,17,17,.35);animation:none;will-change:transform;opacity:.96;cursor:grabbing}
 html.tk-dragging,html.tk-dragging *{cursor:grabbing!important;-webkit-user-select:none;user-select:none}
+/* Pendant un glisser : colonnes à la même hauteur (la colonne visée s’éclaire sur toute la hauteur du tableau) et pas d’aimantation du défilement horizontal, qui annulerait le défilement automatique. */
+html.tk-dragging .kanban.tk{align-items:stretch;scroll-snap-type:none}
 @media (hover:hover){.kanban.tk .tcard{cursor:grab}}
 .tcard.urg{box-shadow:inset 3px 0 0 var(--bad)}
 .tcard.done{opacity:.82}.tcard.done .tk-t{text-decoration:line-through;text-decoration-color:var(--accent);color:var(--fg-2)}
@@ -2283,10 +2285,13 @@ async function tkSetCol(id,col){const t=byId(S.taches||[],id);if(!t||!TK_COLS.so
   await save('taches',o);if(col==='fait')toast('Bravo, tâche terminée.');else toast('Tâche déplacée dans « '+TK_COLS.find(c=>c.id===col).label+' ».')}
 /* Glisser-déposer des cartes entre les colonnes : à la souris dès 6 px de déplacement, au doigt après un appui long
    (300 ms sans bouger, pour laisser le défilement normal de la page). Une copie de la carte suit le pointeur ; la colonne
-   survolée s'éclaire ; le tableau défile tout seul près des bords. Échap annule. L'état vit dans TK.drag pour survivre
+   visée s'éclaire ; le tableau défile tout seul près des bords. Échap annule. La colonne visée se lit à l'horizontale :
+   lâcher sous une colonne courte ou dans l'espace entre deux colonnes compte. L'état vit dans TK.drag pour survivre
    aux rafraîchissements de la synchronisation (render) pendant le geste. */
-const TKD={p:null,ghost:null,raf:0,timer:0,justDropped:0};
+const TKD={p:null,ghost:null,raf:0,timer:0,justDropped:0,tgt:null};
 function tkDragCard(){return TK.drag&&document.querySelector(`.tcard[data-tkedit="${CSS.escape(TK.drag.id)}"]`)}
+function tkGrab(el){const card=el&&el.closest&&el.closest('.kanban.tk .tcard[data-tkedit]');if(!card||el.closest('button,a,input,select,textarea'))return null;
+  const t=byId(S.taches||[],card.dataset.tkedit);return t?{t,card}:null}
 function tkDragStart(){const p=TKD.p;const card=tkDragCard()||p.card;const r=card.getBoundingClientRect();
   TK.drag.on=true;TK.drag.dx=p.x-r.left;TK.drag.dy=p.y-r.top;
   const g=card.cloneNode(true);g.classList.add('tk-ghost');g.removeAttribute('data-tkedit');g.removeAttribute('tabindex');g.setAttribute('aria-hidden','true');
@@ -2294,8 +2299,13 @@ function tkDragStart(){const p=TKD.p;const card=tkDragCard()||p.card;const r=car
   card.classList.add('dragging');document.documentElement.classList.add('tk-dragging');
   try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}
   tkDragMove(p.x,p.y);TKD.raf=requestAnimationFrame(tkDragScroll)}
-function tkDragOver(x,y){const g=TKD.ghost;if(g)g.style.visibility='hidden';const el=document.elementFromPoint(x,y);if(g)g.style.visibility='';
-  const col=el&&el.closest&&el.closest('.kanban.tk .tcol');return col?col.dataset.tcol:null}
+/* Colonne visée : celle dont la bande verticale contient le pointeur (ou la plus proche, à 24 px près, pour l'espace
+   entre deux colonnes), parmi les colonnes visibles du tableau, tant que le pointeur reste à hauteur du tableau. */
+function tkDragOver(x,y){const kb=document.querySelector('.kanban.tk');if(!kb)return null;const k=kb.getBoundingClientRect();
+  if(y<k.top-40||y>k.bottom+40||x<k.left-40||x>k.right+40)return null;let best=null,bd=Infinity;
+  kb.querySelectorAll('.tcol').forEach(c=>{const r=c.getBoundingClientRect();if(r.right<=k.left||r.left>=k.right)return;
+    const d=x<r.left?r.left-x:x>r.right?x-r.right:0;if(d<bd){bd=d;best=c}});
+  return best&&bd<=24?best.dataset.tcol:null}
 function tkDragMove(x,y){TKD.p.x=x;TKD.p.y=y;const g=TKD.ghost;if(g)g.style.transform=`translate(${x-TK.drag.dx}px,${y-TK.drag.dy}px) rotate(1.5deg)`;
   const over=tkDragOver(x,y);if(over!==TK.drag.over){TK.drag.over=over;document.querySelectorAll('.kanban.tk .tcol').forEach(c=>c.classList.toggle('drop',c.dataset.tcol===over&&over!==TK.drag.from))}}
 /* Défilement automatique près des bords : le tableau horizontalement (téléphone), la page verticalement. */
@@ -2304,21 +2314,32 @@ function tkDragScroll(){if(!TK.drag||!TK.drag.on)return;const {x,y}=TKD.p;const 
   if(y<edge)window.scrollBy(0,-v(edge-y));else if(y>innerHeight-edge)window.scrollBy(0,v(y-(innerHeight-edge)));
   tkDragMove(x,y);TKD.raf=requestAnimationFrame(tkDragScroll)}
 function tkDragEnd(drop){clearTimeout(TKD.timer);cancelAnimationFrame(TKD.raf);const d=TK.drag;TK.drag=null;TKD.p=null;
+  const el=TKD.tgt;if(el){el.removeEventListener('touchmove',tkTouchMove);el.removeEventListener('touchend',tkTouchEnd);el.removeEventListener('touchcancel',tkTouchEnd);TKD.tgt=null}
   if(TKD.ghost){TKD.ghost.remove();TKD.ghost=null}document.documentElement.classList.remove('tk-dragging');
   document.querySelectorAll('.kanban.tk .tcol.drop').forEach(c=>c.classList.remove('drop'));document.querySelectorAll('.tcard.dragging').forEach(c=>c.classList.remove('dragging'));
   if(!d||!d.on)return;TKD.justDropped=Date.now();if(drop&&d.over&&d.over!==d.from)tkSetCol(d.id,d.over)}
-document.addEventListener('pointerdown',e=>{if(e.button!==0||TK.drag||TK.edit)return;const card=e.target.closest&&e.target.closest('.kanban.tk .tcard[data-tkedit]');
-  if(!card||e.target.closest('button,a,input,select,textarea'))return;const t=byId(S.taches||[],card.dataset.tkedit);if(!t)return;
-  TK.drag={id:t.id,from:tkCol(t),over:null,on:false,touch:e.pointerType!=='mouse',pid:e.pointerId};TKD.p={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,card};
-  if(TK.drag.touch)TKD.timer=setTimeout(()=>{if(TK.drag&&!TK.drag.on)tkDragStart()},300)});
-document.addEventListener('pointermove',e=>{const d=TK.drag;if(!d||e.pointerId!==d.pid)return;const p=TKD.p;
-  if(!d.on){const far=Math.hypot(e.clientX-p.x0,e.clientY-p.y0)>6;if(!far)return;
-    if(d.touch){tkDragEnd(false);return}p.x=e.clientX;p.y=e.clientY;tkDragStart();return}
+/* Souris et stylet : pointer events. */
+document.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'||e.button!==0||TK.drag||TK.edit)return;const g=tkGrab(e.target);if(!g)return;
+  TK.drag={id:g.t.id,from:tkCol(g.t),over:null,on:false,touch:false,pid:e.pointerId};TKD.p={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,card:g.card}});
+document.addEventListener('pointermove',e=>{const d=TK.drag;if(!d||d.touch||e.pointerId!==d.pid)return;const p=TKD.p;
+  if(!d.on){if(Math.hypot(e.clientX-p.x0,e.clientY-p.y0)<=6)return;p.x=e.clientX;p.y=e.clientY;tkDragStart();return}
   e.preventDefault();tkDragMove(e.clientX,e.clientY)});
-document.addEventListener('pointerup',e=>{if(TK.drag&&e.pointerId===TK.drag.pid)tkDragEnd(true)});
-document.addEventListener('pointercancel',e=>{if(TK.drag&&e.pointerId===TK.drag.pid)tkDragEnd(false)});
+document.addEventListener('pointerup',e=>{const d=TK.drag;if(d&&!d.touch&&e.pointerId===d.pid)tkDragEnd(true)});
+document.addEventListener('pointercancel',e=>{const d=TK.drag;if(d&&!d.touch&&e.pointerId===d.pid)tkDragEnd(false)});
+/* Doigt : touch events plutôt que pointer events, que le navigateur annule (pointercancel) dès qu'il croit à un défilement.
+   Ils sont écoutés sur l'élément touché lui-même, où ils continuent d'arriver même si la synchronisation redessine le
+   tableau pendant le geste. Un doigt qui bouge avant l'appui long fait défiler la page normalement. */
+function tkTouch(e){const d=TK.drag;return d&&d.touch?[...e.changedTouches].find(t=>t.identifier===d.tid)||null:null}
+function tkTouchMove(e){const c=tkTouch(e);if(!c)return;const d=TK.drag,p=TKD.p;
+  if(!d.on){if(Math.hypot(c.clientX-p.x0,c.clientY-p.y0)>8)tkDragEnd(false);return}
+  if(e.cancelable)e.preventDefault();tkDragMove(c.clientX,c.clientY)}
+function tkTouchEnd(e){const c=tkTouch(e);if(!c)return;if(TK.drag.on&&e.cancelable)e.preventDefault();tkDragEnd(e.type==='touchend')}
+document.addEventListener('touchstart',e=>{if(TK.drag||TK.edit||e.touches.length!==1)return;const g=tkGrab(e.target);if(!g)return;const c=e.touches[0];
+  TK.drag={id:g.t.id,from:tkCol(g.t),over:null,on:false,touch:true,tid:c.identifier};TKD.p={x:c.clientX,y:c.clientY,x0:c.clientX,y0:c.clientY,card:g.card};
+  const el=e.target;TKD.tgt=el;el.addEventListener('touchmove',tkTouchMove,{passive:false});el.addEventListener('touchend',tkTouchEnd);el.addEventListener('touchcancel',tkTouchEnd);
+  TKD.timer=setTimeout(()=>{if(TK.drag&&!TK.drag.on)tkDragStart()},300)},{passive:true});
 /* Pendant un glisser au doigt, la page ne défile pas sous le doigt (le défilement automatique prend le relais). */
-document.addEventListener('touchmove',e=>{if(TK.drag&&TK.drag.on)e.preventDefault()},{passive:false});
+document.addEventListener('touchmove',e=>{if(TK.drag&&TK.drag.on&&e.cancelable)e.preventDefault()},{passive:false});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&TK.drag&&TK.drag.on){e.preventDefault();tkDragEnd(false)}});
 document.addEventListener('contextmenu',e=>{if(TK.drag&&e.target.closest&&e.target.closest('.kanban.tk .tcard'))e.preventDefault()});
 /* Le clic qui suit un dépôt n'ouvre pas la carte. */
