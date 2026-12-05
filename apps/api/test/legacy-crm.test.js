@@ -237,13 +237,15 @@ test('ancien CRM servi par Express : tâches d’équipe déplacées par glisser
   };
   // Un glissement sans appui long fait défiler la page, sans rien déplacer
   let q = await mcard('Préparer la Classe V');
-  const y0 = await m.evaluate(() => scrollY);
+  // Sur le bureau, la rubrique s'ouvre en plein écran : c'est sa fenêtre qui défile, pas la page.
+  const sy = () => m.evaluate(() => { const f = document.querySelector('.kanban.tk').closest('.fen-b'); return f ? f.scrollTop : scrollY; });
+  const y0 = await sy();
   await finger('touchStart', q.x, q.y);
   for (let i = 1; i <= 8; i++) { await finger('touchMove', q.x, q.y - 25 * i); await m.waitForTimeout(16); }
   await finger('touchEnd');
   await m.waitForTimeout(400);
   assert.equal(await m.locator('.tk-ghost').count(), 0, 'pas de glisser sans appui long');
-  assert.ok((await m.evaluate(() => scrollY)) > y0, 'la page a défilé sous le doigt');
+  assert.ok((await sy()) > y0, 'la page a défilé sous le doigt');
   assert.equal(await mcol('Préparer la Classe V'), 'afaire');
   // Une touche brève ouvre la carte
   q = await mcard('Préparer la Classe V');
@@ -284,6 +286,128 @@ test('ancien CRM servi par Express : tâches d’équipe déplacées par glisser
   assert.equal(c.faitPar, 'amel', '« Fait » note qui l’a terminée');
   assert.ok(c.faitAt);
   assert.equal((ts.find((x) => x.titre === 'Réserver le Ritz') || {}).colonne, 'fait');
+  assert.deepEqual(errs, [], 'aucune erreur JavaScript dans la page');
+  await mctx.close();
+});
+
+test('ancien CRM servi par Express : bureau (icônes en fenêtres déplaçables, widgets Aujourd’hui et Relances, bulle Messages, plein écran sur téléphone)', { skip: !chromium && 'playwright absent' }, async () => {
+  const errs = [];
+  const route = (r) => { const u = new URL(r.request().url()); if (u.origin === base) return r.continue(); return r.fulfill({ body: '', contentType: 'text/css' }); };
+  const login = async (pg, tap) => {
+    await pg.goto(base + '/crm');
+    await pg.waitForSelector('#login', { timeout: 10000 });
+    const press = (sel) => (tap ? pg.tap(sel) : pg.click(sel));
+    await press('#login [data-lgwho="amel"]');
+    await pg.waitForSelector('#lgPad');
+    for (const k of '1234') await press(`#login [data-key="${k}"]`);
+    await press('#login [data-key="ok"]');
+    await pg.waitForSelector('#login', { state: 'hidden', timeout: 10000 });
+  };
+  // Un message WhatsApp entrant pour la bulle Messages
+  await fetch(base + '/__dev/inbound', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ from: '33699887766', name: 'Mme Bureau', text: 'Bonjour, une voiture pour ce soir ?' }) });
+
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  await ctx.route('**', route);
+  const p = await ctx.newPage();
+  p.on('pageerror', (e) => errs.push(e.message));
+  await login(p);
+  await p.waitForSelector('.desk');
+  assert.ok(await p.evaluate(() => document.body.classList.contains('bureau')), 'le bureau remplace la navigation');
+  assert.equal(await p.locator('.rail').isVisible(), false, 'plus de barre latérale');
+  const icons = await p.$$eval('.d-icons .d-ic', (els) => els.map((e) => e.dataset.r));
+  for (const k of ['demandes', 'taches', 'clients', 'carnet', 'flotte', 'finances', 'contrats', 'services', 'reglages', 'aide']) assert.ok(icons.includes(k), `icône ${k}`);
+  for (const k of ['salon', 'planning', 'messages']) assert.ok(!icons.includes(k), `${k} n’est pas une icône`);
+  assert.equal(await p.locator('#wToday').count(), 1, 'widget Aujourd’hui');
+  assert.equal(await p.locator('#wRel').count(), 1, 'widget Relances');
+  const wt = await p.locator('#wToday').boundingBox(); const wr = await p.locator('#wRel').boundingBox();
+  assert.ok(wt.x > 900 && wr.y > wt.y, 'Aujourd’hui en haut à droite, Relances en dessous');
+
+  // Une icône ouvre sa fenêtre ; on la déplace par sa barre de titre
+  await p.click('.d-icons .d-ic[data-r="clients"]');
+  const fen = p.locator('.fen[data-fen="clients"]');
+  await fen.waitFor();
+  assert.equal(await fen.locator('.fen-b .view-h h2').textContent(), 'Clients');
+  const g0 = await fen.boundingBox();
+  const bar = await fen.locator('.fen-bar').boundingBox();
+  await p.mouse.move(bar.x + 300, bar.y + 20);
+  await p.mouse.down();
+  await p.mouse.move(bar.x + 420, bar.y + 120, { steps: 6 });
+  await p.mouse.up();
+  const g1 = await fen.boundingBox();
+  assert.ok(Math.abs(g1.x - g0.x - 120) < 3 && Math.abs(g1.y - g0.y - 100) < 3, 'la fenêtre suit la souris');
+  // Deuxième fenêtre par le dock, puis un clic sur la première la remet au premier plan
+  await p.click('.d-dock .d-ic[data-r="flotte"]');
+  await p.locator('.fen[data-fen="flotte"]').waitFor();
+  assert.ok(await p.evaluate(() => document.querySelector('.fen[data-fen="flotte"]').classList.contains('top')));
+  await p.mouse.click(g1.x + g1.width - 30, g1.y + g1.height / 2); // bord droit, hors de la fenêtre Flotte
+  assert.ok(await p.evaluate(() => document.querySelector('.fen[data-fen="clients"]').classList.contains('top')), 'premier plan au clic');
+  // Position et fenêtres ouvertes retrouvées après rechargement
+  await p.reload();
+  await p.waitForSelector('.fen[data-fen="clients"]');
+  const g2 = await fen.boundingBox();
+  assert.ok(Math.abs(g2.x - g1.x) < 3 && Math.abs(g2.y - g1.y) < 3, 'position mémorisée');
+  // Réduire, puis rouvrir depuis l'icône ; fermer avec la croix
+  await fen.locator('[data-bz="min"]').click();
+  await p.waitForFunction(() => document.querySelector('.fen[data-fen="clients"]').hidden);
+  await p.click('.d-dock .d-ic[data-r="clients"]');
+  await p.waitForFunction(() => !document.querySelector('.fen[data-fen="clients"]').hidden);
+  await fen.locator('.fen-x [data-bz="close"]').click();
+  await p.waitForFunction(() => !document.querySelector('.fen[data-fen="clients"]'));
+  // Échap ferme la fenêtre au premier plan
+  await p.keyboard.press('Escape');
+  await p.waitForFunction(() => !document.querySelector('.fen[data-fen="flotte"]'));
+  // Le widget Aujourd'hui ouvre la journée, avec le planning dans la même fenêtre
+  await p.click('#wToday .w-now');
+  const today = p.locator('.fen[data-fen="salon"]');
+  await today.waitFor();
+  assert.equal(await today.locator('.fen-t').textContent(), 'Aujourd’hui');
+  await today.locator('[data-bztab="planning"]').click();
+  await p.waitForFunction(() => document.querySelector('.fen[data-fen="salon"] [data-bztab="planning"]').getAttribute('aria-pressed') === 'true');
+  assert.ok(await p.evaluate(() => location.hash === '#salon'));
+  await p.evaluate(() => { location.hash = 'planning'; });
+  await p.waitForTimeout(200);
+  assert.equal(await p.locator('.fen[data-fen="planning"]').count(), 0, 'le planning vit dans la fenêtre Aujourd’hui');
+  // Bulle Messages en bas à droite : la liste des contacts, puis une fenêtre de discussion
+  const bub = await p.locator('.chat-b').boundingBox();
+  assert.ok(bub.x > 1300 && bub.y > 780, 'bulle en bas à droite');
+  await p.click('.chat-b');
+  await p.locator('.chat-l .cv', { hasText: 'Mme Bureau' }).click();
+  await p.waitForSelector('.chat-w #cmpIn');
+  assert.ok((await p.locator('.chat-w .chat-wh b').textContent()).includes('Mme Bureau'));
+  await p.click('.chat-w [data-bz="chat-x"]');
+  await p.waitForFunction(() => !document.querySelector('.chat-w'));
+  // Affichage classique au choix, et retour au bureau
+  await p.click('#meBtn2');
+  await p.click('[data-act="bz-toggle"]');
+  await p.waitForFunction(() => !document.body.classList.contains('bureau'));
+  assert.equal(await p.locator('.rail').isVisible(), true);
+  assert.ok((await p.locator('#view').textContent()).length > 0, 'la rubrique s’affiche en classique');
+  await p.click('#meBtn');
+  await p.click('[data-act="bz-toggle"]');
+  await p.waitForSelector('.desk');
+  await ctx.close();
+
+  // Téléphone : grille d'icônes ; une rubrique s'ouvre en plein écran, « Bureau » ramène à l'accueil
+  const mctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  await mctx.route('**', route);
+  const m = await mctx.newPage();
+  m.on('pageerror', (e) => errs.push(e.message));
+  await login(m, true);
+  await m.waitForSelector('.desk .d-icons .d-ic');
+  assert.equal(await m.locator('.tabbar').isVisible(), false, 'pas de barre d’onglets sur le bureau');
+  await m.tap('.d-icons .d-ic[data-r="clients"]');
+  const mf = m.locator('.fen[data-fen="clients"]');
+  await mf.waitFor();
+  await m.waitForFunction(() => !document.querySelector('.fen[data-fen="clients"]').getAnimations().length); // fin de l'animation d'ouverture
+  const mb = await mf.boundingBox();
+  assert.ok(mb.x === 0 && mb.y === 0 && mb.width === 390, 'plein écran');
+  await m.tap('.fen[data-fen="clients"] .fen-back');
+  await m.waitForFunction(() => !document.querySelector('.fen'));
+  assert.ok(await m.locator('.chat-b').isVisible(), 'bulle Messages sur l’accueil');
+  await m.tap('.chat-b');
+  await m.waitForSelector('.fen[data-fen="messages"] .cv');
+  await m.goBack();
+  await m.waitForFunction(() => !document.querySelector('.fen'));
   assert.deepEqual(errs, [], 'aucune erreur JavaScript dans la page');
   await mctx.close();
 });

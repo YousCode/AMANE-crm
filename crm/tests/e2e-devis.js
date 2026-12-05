@@ -13,7 +13,8 @@ const Y=new Date().getFullYear();
 const sp=s=>String(s||'').replace(/[\u00a0\u202f]/g,' ');
 
 (async()=>{const b=await chromium.launch();const errs=[];let p;
-const open=async(w,h)=>{const ctx=await b.newContext({viewport:{width:w,height:h}});const pg=await ctx.newPage();
+// Affichage classique : ce parcours vérifie les devis ; le bureau a son propre test (apps/api/test/legacy-crm.test.js).
+const open=async(w,h)=>{const ctx=await b.newContext({viewport:{width:w,height:h}});await ctx.addInitScript(()=>{try{localStorage.setItem('amane.bureau.v1',JSON.stringify({off:true}))}catch(_){}});const pg=await ctx.newPage();
   pg.on('pageerror',e=>errs.push(e.message));pg.on('console',m=>{if(m.type()==='error'&&!/Failed to load resource/.test(m.text()))errs.push('console '+m.text())});
   await pg.route('**/*',r=>{const u=r.request().url();if(u.startsWith('http://crm.test/'))return r.fulfill({body:'<!doctype html><meta charset=utf-8>'+VP+'<script>'+mock+'</script>'+html,contentType:'text/html; charset=utf-8'});if(u.includes('fonts.g'))return r.fulfill({body:'',contentType:'text/css'});return r.abort()});
   await pg.goto('http://crm.test/');await pg.waitForTimeout(1100);return pg};

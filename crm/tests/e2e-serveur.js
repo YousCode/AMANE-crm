@@ -32,7 +32,9 @@ const overflow=p=>p.evaluate(()=>{const W=innerWidth;const bad=[];
 let p;
 try{
 /* ====== Bureau 1280×860 ====== */
-const api=createApi();const ctx=await b.newContext({viewport:{width:1280,height:860}});await wire(ctx,api);p=await ctx.newPage();watch(p);
+// Ce parcours vérifie l'affichage classique (rail, onglets) ; le bureau a son propre test (apps/api/test/legacy-crm.test.js).
+const classique=c=>c.addInitScript(()=>{try{localStorage.setItem('amane.bureau.v1',JSON.stringify({off:true}))}catch(_){}});
+const api=createApi();const ctx=await b.newContext({viewport:{width:1280,height:860}});await classique(ctx);await wire(ctx,api);p=await ctx.newPage();watch(p);
 await p.goto('http://amane.test/crm/');await W(p,900);
 ok('écran de connexion affiché (pas de session)',await p.isVisible('#login')&&(await p.$$('#login .tile')).length===4);
 ok('pas de fenêtre « Qui êtes-vous ? » en mode serveur',!(await p.isVisible('#whoM')));
@@ -184,7 +186,7 @@ const txt=await p.evaluate(()=>document.body.innerText);ok('aucun "undefined"/"N
 await ctx.close();
 
 /* ====== Téléphone 390×844 ====== */
-const api2=createApi();const mctx=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true,userAgent:'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Mobile Safari/537.36'});
+const api2=createApi();const mctx=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true,userAgent:'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Mobile Safari/537.36'});await classique(mctx);
 await wire(mctx,api2);p=await mctx.newPage();watch(p);
 await p.goto('http://amane.test/crm/');await W(p,900);await shot(p,'1-connexion');
 await p.tap('#login [data-lgwho="amel"]');await W(p,250);await typePin(p,'12');await shot(p,'2-code');await typePin(p,'34');await p.tap('#login [data-key="ok"]');await W(p,1200);
