@@ -1,0 +1,464 @@
+{
+ "seedAt": "2026-12-05T17:49:09Z",
+ "base": {
+  "clients": [
+   {
+    "id": "c3",
+    "nom": "Mrs Carter",
+    "tel": "+1 212 555 0101",
+    "statut": "prospect",
+    "pays": "États-Unis",
+    "telNorm": "12125550101",
+    "updatedAt": "2026-12-05T17:49:09.135Z",
+    "updatedBy": "amel",
+    "createdAt": "2026-12-05T17:49:09.135Z"
+   },
+   {
+    "id": "c1",
+    "nom": "Mme Laurent",
+    "tel": "+33 6 39 98 12 34",
+    "statut": "vip",
+    "pays": "France",
+    "telNorm": "33639981234",
+    "updatedAt": "2026-12-05T17:49:09.167Z",
+    "updatedBy": "whatsapp",
+    "createdAt": "2026-12-05T17:49:09.128Z",
+    "langue": "FR"
+   },
+   {
+    "id": "c2",
+    "nom": "M. Al Thani",
+    "tel": "+974 5555 1234",
+    "statut": "client",
+    "pays": "Qatar",
+    "telNorm": "97455551234",
+    "updatedAt": "2026-12-05T17:49:09.181Z",
+    "updatedBy": "whatsapp",
+    "createdAt": "2026-12-05T17:49:09.132Z",
+    "langue": "EN"
+   }
+  ],
+  "vehicules": [
+   {
+    "id": "urus",
+    "nom": "Urus SE",
+    "categorie": "Super SUV",
+    "tarifJour": 1000,
+    "loyerMois": 2430,
+    "chargesMois": 500,
+    "statut": "disponible",
+    "ordre": 1,
+    "createdAt": "2026-12-05T17:47:19.657Z",
+    "updatedAt": "2026-12-05T17:47:19.657Z",
+    "updatedBy": "systeme"
+   },
+   {
+    "id": "f296",
+    "nom": "Ferrari 296 GTB",
+    "categorie": "Supercar",
+    "tarifJour": 1300,
+    "loyerMois": 2240,
+    "chargesMois": 500,
+    "statut": "disponible",
+    "ordre": 2,
+    "createdAt": "2026-12-05T17:47:19.657Z",
+    "updatedAt": "2026-12-05T17:47:19.657Z",
+    "updatedBy": "systeme"
+   },
+   {
+    "id": "g63",
+    "nom": "G 63",
+    "categorie": "SUV",
+    "tarifJour": 650,
+    "loyerMois": 1670,
+    "chargesMois": 500,
+    "statut": "disponible",
+    "ordre": 3,
+    "createdAt": "2026-12-05T17:47:19.657Z",
+    "updatedAt": "2026-12-05T17:47:19.657Z",
+    "updatedBy": "systeme"
+   },
+   {
+    "id": "m5",
+    "nom": "M5 Touring",
+    "categorie": "Break sport",
+    "tarifJour": 450,
+    "loyerMois": 1480,
+    "chargesMois": 500,
+    "statut": "disponible",
+    "ordre": 4,
+    "createdAt": "2026-12-05T17:47:19.657Z",
+    "updatedAt": "2026-12-05T17:47:19.657Z",
+    "updatedBy": "systeme"
+   },
+   {
+    "id": "classev",
+    "nom": "Classe V VIP",
+    "categorie": "Van 7-8 places",
+    "tarifJour": 300,
+    "loyerMois": 930,
+    "chargesMois": 500,
+    "statut": "disponible",
+    "ordre": 5,
+    "createdAt": "2026-12-05T17:47:19.657Z",
+    "updatedAt": "2026-12-05T17:47:19.657Z",
+    "updatedBy": "systeme"
+   }
+  ],
+  "services": [
+   {
+    "id": "location",
+    "nom": "Voiture d’exception",
+    "ordre": 1,
+    "tarif": "x",
+    "createdAt": "2026-12-05T17:47:19.657Z",
+    "updatedAt": "2026-12-05T17:47:19.657Z",
+    "updatedBy": "systeme"
+   },
+   {
+    "id": "chauffeur",
+    "nom": "Chauffeur VIP",
+    "ordre": 2,
+    "createdAt": "2026-12-05T17:47:19.657Z",
+    "updatedAt": "2026-12-05T17:47:19.657Z",
+    "updatedBy": "systeme"
+   },
+   {
+    "id": "van",
+    "nom": "Van VIP",
+    "ordre": 3,
+    "createdAt": "2026-12-05T17:47:19.657Z",
+    "updatedAt": "2026-12-05T17:47:19.657Z",
+    "updatedBy": "systeme"
+   },
+   {
+    "id": "transfert",
+    "nom": "Transfert aéroport",
+    "ordre": 4,
+    "createdAt": "2026-12-05T17:47:19.657Z",
+    "updatedAt": "2026-12-05T17:47:19.657Z",
+    "updatedBy": "systeme"
+   },
+   {
+    "id": "shopping",
+    "nom": "Personal shopping",
+    "ordre": 5,
+    "createdAt": "2026-12-05T17:47:19.657Z",
+    "updatedAt": "2026-12-05T17:47:19.657Z",
+    "updatedBy": "systeme"
+   },
+   {
+    "id": "sejour",
+    "nom": "Séjour clé en main",
+    "ordre": 6,
+    "createdAt": "2026-12-05T17:47:19.657Z",
+    "updatedAt": "2026-12-05T17:47:19.657Z",
+    "updatedBy": "systeme"
+   },
+   {
+    "id": "conciergerie",
+    "nom": "Conciergerie sur demande",
+    "ordre": 7,
+    "createdAt": "2026-12-05T17:47:19.657Z",
+    "updatedAt": "2026-12-05T17:47:19.657Z",
+    "updatedBy": "systeme"
+   },
+   {
+    "id": "clip",
+    "nom": "Clip souvenir",
+    "ordre": 8,
+    "createdAt": "2026-12-05T17:47:19.657Z",
+    "updatedAt": "2026-12-05T17:47:19.657Z",
+    "updatedBy": "systeme"
+   }
+  ],
+  "reglages": [
+   {
+    "id": "templates",
+    "modeles": [
+     {
+      "name": "amane_relance",
+      "label": "Relance",
+      "vars": [
+       "prenom",
+       "objet"
+      ],
+      "langs": [
+       "fr",
+       "en",
+       "es",
+       "ar",
+       "ru"
+      ],
+      "body": "Bonjour {{1}}, Amel de la maison Amane. Je reviens vers vous au sujet de : {{2}}. Répondez à ce message pour reprendre la conversation."
+     },
+     {
+      "name": "amane_rappel",
+      "label": "Rappel de mission",
+      "vars": [
+       "prenom",
+       "service",
+       "date",
+       "heure",
+       "lieu"
+      ],
+      "langs": [
+       "fr",
+       "en",
+       "es",
+       "ar",
+       "ru"
+      ],
+      "body": "Bonjour {{1}}, nous vous attendons pour votre {{2}} le {{3}} à {{4}}, {{5}}. Toute la maison Amane se réjouit de vous accueillir."
+     },
+     {
+      "name": "amane_devis",
+      "label": "Devis à consulter",
+      "vars": [
+       "prenom",
+       "numero",
+       "lien"
+      ],
+      "langs": [
+       "fr",
+       "en",
+       "es",
+       "ar",
+       "ru"
+      ],
+      "body": "Bonjour {{1}}, votre devis {{2}} est prêt : {{3}}. Vous pouvez l’accepter en un geste ou nous poser une question en répondant ici."
+     },
+     {
+      "name": "amane_alerte",
+      "label": "Alerte équipe",
+      "vars": [
+       "nom",
+       "extrait"
+      ],
+      "langs": [
+       "fr"
+      ],
+      "body": "Amane — nouvelle demande de {{1}} : « {{2}} ». Ouvrez le CRM pour répondre."
+     },
+     {
+      "name": "amane_dispo",
+      "label": "Demande de disponibilité (prestataire)",
+      "vars": [
+       "prenom",
+       "vehicule",
+       "periode",
+       "lien"
+      ],
+      "langs": [
+       "fr"
+      ],
+      "body": "Bonjour {{1}}, Amane a une demande pour votre {{2}}, {{3}}. Est-il disponible ? Répondez OUI ou NON, ou ouvrez votre espace : {{4}}"
+     }
+    ],
+    "createdAt": "2026-12-05T17:47:19.657Z",
+    "updatedAt": "2026-12-05T17:47:19.657Z",
+    "updatedBy": "systeme"
+   }
+  ],
+  "conversations": [
+   {
+    "id": "33639981234",
+    "phone": "33639981234",
+    "nom": "Mme Laurent",
+    "lang": "FR",
+    "lastAt": "2026-12-05T17:49:09.173Z",
+    "lastText": "Bonjour Mme, merci pour votre message. Amel, de la maison Amane, vous répond personnellement dans quelques minutes.",
+    "lastDir": "out",
+    "lastInAt": "2026-12-05T17:49:09.000Z",
+    "lastInId": "wamid.DEVe0e2e1f96cfcf9f150f0",
+    "windowUntil": "2026-12-06T17:49:09.000Z",
+    "updatedAt": "2026-12-05T17:49:09.173Z",
+    "updatedBy": "auto",
+    "profil": "Mme Laurent",
+    "clientId": "c1",
+    "missionId": "m4",
+    "unread": 1,
+    "createdAt": "2026-12-05T17:49:09.166Z",
+    "lastOutAt": "2026-12-05T17:49:09.173Z"
+   },
+   {
+    "id": "97455551234",
+    "phone": "97455551234",
+    "nom": "M. Al Thani",
+    "lang": "EN",
+    "lastAt": "2026-12-05T17:49:09.182Z",
+    "lastText": "Hello Al, thank you for your message. Amel, from the house of Amane, will reply to you personally within a few minutes.",
+    "lastDir": "out",
+    "lastInAt": "2026-12-05T17:49:09.000Z",
+    "lastInId": "wamid.DEV1221e089acdbe6119fe7",
+    "windowUntil": "2026-12-06T17:49:09.000Z",
+    "updatedAt": "2026-12-05T17:49:22.679Z",
+    "updatedBy": "amel",
+    "profil": "Al Thani",
+    "clientId": "c2",
+    "missionId": "m1",
+    "unread": 0,
+    "createdAt": "2026-12-05T17:49:09.180Z",
+    "lastOutAt": "2026-12-05T17:49:09.182Z",
+    "lastReadId": "wamid.DEV1221e089acdbe6119fe7"
+   }
+  ],
+  "messages": [
+   {
+    "id": "wamid.DEVe0e2e1f96cfcf9f150f0",
+    "convId": "33639981234",
+    "dir": "in",
+    "type": "text",
+    "text": "Bonjour, pouvez-vous confirmer le chauffeur de ce soir ?",
+    "at": "2026-12-05T17:49:09.000Z",
+    "status": "recu",
+    "by": "client",
+    "createdAt": "2026-12-05T17:49:09.166Z",
+    "updatedAt": "2026-12-05T17:49:09.166Z",
+    "updatedBy": "whatsapp"
+   },
+   {
+    "id": "wamid.DEVOUT21d9b422327852b93467",
+    "convId": "33639981234",
+    "dir": "out",
+    "type": "text",
+    "text": "Bonjour Mme, merci pour votre message. Amel, de la maison Amane, vous répond personnellement dans quelques minutes.",
+    "at": "2026-12-05T17:49:09.173Z",
+    "status": "envoye",
+    "by": "auto",
+    "createdAt": "2026-12-05T17:49:09.173Z",
+    "updatedAt": "2026-12-05T17:49:09.173Z",
+    "updatedBy": "auto"
+   },
+   {
+    "id": "wamid.DEV1221e089acdbe6119fe7",
+    "convId": "97455551234",
+    "dir": "in",
+    "type": "text",
+    "text": "Flight lands at 19:20, thank you.",
+    "at": "2026-12-05T17:49:09.000Z",
+    "status": "recu",
+    "by": "client",
+    "createdAt": "2026-12-05T17:49:09.180Z",
+    "updatedAt": "2026-12-05T17:49:09.180Z",
+    "updatedBy": "whatsapp"
+   },
+   {
+    "id": "wamid.DEVOUT1d640acde2fc8965a853",
+    "convId": "97455551234",
+    "dir": "out",
+    "type": "text",
+    "text": "Hello Al, thank you for your message. Amel, from the house of Amane, will reply to you personally within a few minutes.",
+    "at": "2026-12-05T17:49:09.182Z",
+    "status": "envoye",
+    "by": "auto",
+    "createdAt": "2026-12-05T17:49:09.182Z",
+    "updatedAt": "2026-12-05T17:49:09.182Z",
+    "updatedBy": "auto"
+   }
+  ]
+ },
+ "activite": [
+  {
+   "id": "a0mxapin5p0009lfDi",
+   "at": "2026-12-05T17:49:09.181Z",
+   "user": "whatsapp",
+   "col": "conversations",
+   "docId": "97455551234",
+   "action": "whatsapp",
+   "resume": "Nouvelle conversation WhatsApp : M. Al Thani"
+  },
+  {
+   "id": "a0mxapin5b00088RBV",
+   "at": "2026-12-05T17:49:09.167Z",
+   "user": "whatsapp",
+   "col": "conversations",
+   "docId": "33639981234",
+   "action": "whatsapp",
+   "resume": "Nouvelle conversation WhatsApp : Mme Laurent"
+  },
+  {
+   "id": "a0mxapin4q0007sk84",
+   "at": "2026-12-05T17:49:09.146Z",
+   "user": "amel",
+   "col": "missions",
+   "docId": "m4",
+   "action": "create",
+   "resume": "Création : Week-end Deauville"
+  },
+  {
+   "id": "a0mxapin4n0006mxks",
+   "at": "2026-12-05T17:49:09.143Z",
+   "user": "amel",
+   "col": "missions",
+   "docId": "m3",
+   "action": "create",
+   "resume": "Création : Shopping avenue Montaigne"
+  },
+  {
+   "id": "a0mxapin4k0005C8fF",
+   "at": "2026-12-05T17:49:09.141Z",
+   "user": "amel",
+   "col": "missions",
+   "docId": "m2",
+   "action": "create",
+   "resume": "Création : Dîner au Ritz — G 63"
+  },
+  {
+   "id": "a0mxapin4i00045PIp",
+   "at": "2026-12-05T17:49:09.138Z",
+   "user": "amel",
+   "col": "missions",
+   "docId": "m1",
+   "action": "create",
+   "resume": "Création : Transfert CDG → Plaza Athénée"
+  },
+  {
+   "id": "a0mxapin4f0003ihK2",
+   "at": "2026-12-05T17:49:09.135Z",
+   "user": "amel",
+   "col": "clients",
+   "docId": "c3",
+   "action": "create",
+   "resume": "Création : Mrs Carter"
+  },
+  {
+   "id": "a0mxapin4c0002twCd",
+   "at": "2026-12-05T17:49:09.133Z",
+   "user": "amel",
+   "col": "clients",
+   "docId": "c2",
+   "action": "create",
+   "resume": "Création : M. Al Thani"
+  },
+  {
+   "id": "a0mxapin490001JRZo",
+   "at": "2026-12-05T17:49:09.129Z",
+   "user": "amel",
+   "col": "clients",
+   "docId": "c1",
+   "action": "create",
+   "resume": "Création : Mme Laurent"
+  }
+ ],
+ "health": {
+  "ok": true,
+  "db": true,
+  "auth": true,
+  "whatsapp": true,
+  "ia": false,
+  "version": "2.0.0",
+  "transcription": false,
+  "push": true,
+  "ws": true,
+  "cron": false,
+  "fake": true,
+  "rapports": {
+   "evan": [
+    1,
+    2,
+    3
+   ]
+  }
+ }
+}
