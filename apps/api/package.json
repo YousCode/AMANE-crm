@@ -14,8 +14,8 @@
     "@amane/shared": "^2.0.0",
     "express": "^5.1.0",
     "mongodb": "^6.10.0",
-    "node-cron": "^4.2.0",
-    "ws": "^8.18.0"
+    "node-cron": "^4.6.2",
+    "ws": "^8.23.4"
   },
   "engines": { "node": ">=20" }
 }
